@@ -14,7 +14,6 @@ async function check(engine) {
   const errors = [];
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
-    page.setDefaultTimeout(15_000);
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -48,16 +47,29 @@ async function check(engine) {
     // Delay font readiness for one frame. Blocking the font request itself can
     // also block WebKit's first paint until the CSS fallback has already fired.
     await page.addInitScript(() => {
+      // Freeze the two-second fail-open animation at its first frame, even
+      // when the CI runner takes longer than two seconds to hydrate.
+      const sheet = new CSSStyleSheet();
+      sheet.replaceSync(
+        '.home[data-pending] main > section { animation-play-state: paused !important; }',
+      );
+      document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       const { load } = FontFaceSet.prototype;
       FontFaceSet.prototype.load = async function (font, text) {
         const loaded = load.call(this, font, text);
         if (font.includes('Fira Code')) {
           FontFaceSet.prototype.load = load;
           await new Promise((resolve) => requestAnimationFrame(resolve));
+          const setup = getComputedStyle(document.querySelector('#setup'));
           window.pendingLayout = {
+            animation: getComputedStyle(document.querySelector('.home main > section'))
+              .animationName,
             intro: getComputedStyle(document.querySelector('.intro')).visibility,
-            setup: getComputedStyle(document.querySelector('#setup')).visibility,
+            setup: setup.visibility,
           };
+          document.adoptedStyleSheets = document.adoptedStyleSheets.filter(
+            (item) => item !== sheet,
+          );
         }
         return loaded;
       };
@@ -71,6 +83,7 @@ async function check(engine) {
     ]);
     await page.waitForFunction(() => window.pendingLayout);
     assert.deepEqual(await page.evaluate(() => window.pendingLayout), {
+      animation: 'await-setup',
       intro: 'visible',
       setup: 'hidden',
     });
