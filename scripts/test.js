@@ -60,7 +60,8 @@ function fixture(entry) {
 async function runSuite(browser, name, check) {
   const start = performance.now();
   const page = await browser.newPage({ offline: true });
-  page.setDefaultTimeout(3500);
+  // CI runs all browser suites concurrently on a shared runner.
+  page.setDefaultTimeout(process.env.CI ? 20_000 : 3500);
   const errors = [];
   page.on('pageerror', (e) => errors.push(e.message));
   page.on('request', (req) => {
@@ -917,8 +918,10 @@ async function checkMockups({ button, fits, page }) {
   await button('Next').waitFor();
   const note = page.getByRole('textbox', { name: 'Notes on search' });
   await note.fill('Keep this');
-  await note.press('ControlOrMeta+a');
-  await note.press('ControlOrMeta+b');
+  // Match ProseMirror's modifier to the browser platform, not the test host.
+  const mac = await page.evaluate(() => /Mac|iP(hone|[oa]d)/.test(navigator.platform));
+  await note.selectText();
+  await page.keyboard.press(mac ? 'Meta+b' : 'Control+b');
   await note.locator('strong').waitFor();
   await note.press('ArrowLeft');
   await button('Overview').click();

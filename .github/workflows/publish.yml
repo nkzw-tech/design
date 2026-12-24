@@ -38,7 +38,7 @@ jobs:
             version=${version%-retry.*}
             # A retry may fix CI but must publish the original release contents.
             git diff --exit-code "refs/tags/v$version" HEAD -- . \
-              ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-site.js'
+              ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-site.js' ':(exclude)scripts/test.js'
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           for folder in design editor; do
