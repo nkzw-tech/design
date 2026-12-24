@@ -1,0 +1,44 @@
+@layer nkzw {
+  .nkzw-interactive-equation {
+    width: 100%;
+    container: nkzw-equation / inline-size;
+  }
+  .nkzw-equation-inputs {
+    font-weight: 540;
+    font-size: clamp(17px, 4.6cqw, 26px);
+    letter-spacing: -0.03em;
+    line-height: 1.7;
+    font-variant-numeric: tabular-nums;
+    margin-bottom: 24px;
+  }
+  .nkzw-interactive-equation[data-variant='curve'] .nkzw-equation-inputs {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 12px;
+  }
+  .nkzw-interactive-equation .nkzw-plot-area {
+    height: clamp(160px, 34cqw, 220px);
+    cursor: ew-resize;
+  }
+  .nkzw-interactive-equation .nkzw-plot-handle {
+    width: 20px;
+    height: 20px;
+  }
+  .nkzw-interactive-equation[data-variant='curve'] .nkzw-plot-handle {
+    width: 24px;
+    height: 24px;
+    box-shadow:
+      0 0 0 1px currentColor,
+      0 0 0 9px var(--nkzw-selected);
+  }
+  .nkzw-interactive-equation .nkzw-plot-reading strong {
+    font-size: 13px;
+    color: var(--nkzw-muted);
+    font-weight: 500;
+  }
+  @container nkzw-equation (width < 340px) {
+    .nkzw-interactive-equation[data-variant='curve'] .nkzw-equation-inputs {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+}

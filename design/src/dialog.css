@@ -1,0 +1,261 @@
+@layer nkzw {
+  .nkzw-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 90;
+  }
+  .nkzw-dialog {
+    box-sizing: border-box;
+    position: fixed;
+    inset-block-start: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    z-index: 91;
+    display: flex;
+    flex-direction: column;
+    width: min(528px, 100% - 24px);
+    max-height: calc(100dvh - 48px);
+    border: 1px solid var(--nkzw-border);
+    background: color-mix(in srgb, var(--nkzw-surface) 95%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(1.35);
+    backdrop-filter: blur(28px) saturate(1.35);
+    border-radius: var(--nkzw-panel-radius);
+    color: var(--nkzw-text);
+    box-shadow:
+      0 18px 80px -54px #000c,
+      0 16px 46px -30px #000b,
+      0 12px 24px -18px #0009;
+    font: 400 14px/1.5 var(--nkzw-font);
+    overflow: hidden;
+    overflow-wrap: anywhere;
+    outline: none;
+  }
+  dialog.nkzw-dialog {
+    inset: 0;
+    margin: auto;
+    translate: none;
+    display: block;
+    overflow: auto;
+    padding: var(--nkzw-space-16);
+  }
+  dialog.nkzw-dialog:not([open]) {
+    display: none;
+  }
+  .nkzw-dialog[data-size='small'] {
+    width: min(400px, 100% - 24px);
+  }
+  .nkzw-dialog[data-size='wide'] {
+    width: min(736px, 100% - 24px);
+  }
+  .nkzw-dialog-header,
+  .nkzw-dialog-footer {
+    display: flex;
+    flex: none;
+    gap: var(--nkzw-space-8);
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--nkzw-space-12) var(--nkzw-space-16);
+    border-block-end: 1px solid var(--nkzw-border);
+  }
+  .nkzw-dialog-header h2 {
+    margin: 0;
+    margin-inline-end: auto;
+    font-size: 16px;
+    letter-spacing: -0.025em;
+    font-weight: 640;
+  }
+  .nkzw-dialog-header > button {
+    padding: 0;
+    width: var(--nkzw-height);
+    flex: none;
+  }
+  .nkzw-dialog-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--nkzw-space-16);
+    padding: var(--nkzw-space-20);
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .nkzw-dialog-content > * {
+    flex: none;
+  }
+  .nkzw-dialog-content > p {
+    margin: 0;
+  }
+  .nkzw-dialog-footer {
+    border-block-end: 0;
+    border-block-start: 1px solid var(--nkzw-border);
+    justify-content: flex-end;
+    flex-wrap: wrap;
+  }
+  .nkzw-dialog:has(.nkzw-command-search) {
+    top: min(16dvh, 112px);
+    translate: -50% 0;
+    max-height: min(420px, 75dvh);
+    padding: var(--nkzw-space-12);
+    gap: var(--nkzw-space-8);
+    background: color-mix(in srgb, var(--nkzw-surface) 92%, transparent);
+  }
+  .nkzw-hidden-heading:not(:focus-within) {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .nkzw-hidden-heading:focus-within {
+    display: flex;
+    justify-content: end;
+  }
+  .nkzw-hidden-heading h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    margin: 0;
+  }
+  .nkzw-command-search {
+    display: flex;
+    align-items: center;
+    flex: none;
+    gap: var(--nkzw-space-8);
+    padding-inline: var(--nkzw-space-12);
+    background: var(--nkzw-hover);
+    border-radius: var(--nkzw-radius);
+    color: var(--nkzw-muted);
+  }
+  .nkzw-command-search input {
+    background: transparent;
+    color: var(--nkzw-text);
+    border: 0;
+    outline: none;
+    width: 100%;
+    min-width: 0;
+    padding: 0;
+    height: calc(var(--nkzw-height) + 8px);
+    font: inherit;
+  }
+  .nkzw-command-list {
+    overflow: auto;
+    overscroll-behavior: contain;
+  }
+  .nkzw-command-list:empty,
+  .nkzw-command-empty:empty {
+    display: none;
+  }
+  .nkzw-command-empty {
+    text-align: center;
+    padding: var(--nkzw-space-24);
+    color: var(--nkzw-muted);
+  }
+  .nkzw-command-list [role='option'] {
+    cursor: pointer;
+    font-size: var(--nkzw-size);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: var(--nkzw-space-8) var(--nkzw-space-12);
+    gap: var(--nkzw-space-12);
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-command-list [data-highlighted] {
+    background: var(--nkzw-selected);
+    box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--nkzw-focus) 40%, transparent);
+  }
+  .nkzw-command-list small {
+    font-size: inherit;
+    color: var(--nkzw-muted);
+    margin-inline-start: var(--nkzw-space-8);
+  }
+  .nkzw-command-list kbd {
+    font: 12px var(--nkzw-mono);
+    padding: 2px 6px;
+    border-radius: calc(8px * var(--nkzw-radius-scale));
+    background: var(--nkzw-hover);
+    color: color-mix(in srgb, var(--nkzw-muted) 85%, var(--nkzw-text));
+    white-space: nowrap;
+  }
+  .nkzw-settings {
+    display: grid;
+    grid-template-columns: minmax(168px, 25%) minmax(0, 1fr);
+    min-width: 0;
+    grid-template-rows: auto minmax(0, 1fr);
+    container: nkzw-settings / inline-size;
+  }
+  .nkzw-settings > nav {
+    grid-row: 1/-1;
+    padding: var(--nkzw-space-12);
+    display: flex;
+    flex-direction: column;
+    gap: var(--nkzw-space-4);
+    background: var(--nkzw-canvas);
+    border-inline-end: 1px solid var(--nkzw-border);
+    overflow: auto;
+  }
+  .nkzw-settings > nav .nkzw-button {
+    color: var(--nkzw-text);
+    justify-content: start;
+    gap: var(--nkzw-space-8);
+    text-align: start;
+  }
+  .nkzw-settings > nav .nkzw-button[aria-current] {
+    background: var(--nkzw-nav-selected);
+    box-shadow: none;
+    color: var(--nkzw-accent);
+  }
+  .nkzw-settings > section {
+    grid-row: 1 / -1;
+    min-width: 0;
+    min-height: 0;
+    overflow: auto;
+    padding: var(--nkzw-space-20);
+    gap: var(--nkzw-space-16);
+  }
+  .nkzw-dialog-content:has(> .nkzw-settings:only-child) {
+    padding: 0;
+  }
+  .nkzw-dialog-content > .nkzw-settings {
+    min-height: min(320px, 60dvh);
+  }
+  @container nkzw-settings (width < 540px) {
+    .nkzw-settings > nav {
+      grid-column: 1/-1;
+      grid-row: 1;
+      align-self: start;
+      flex-direction: row;
+      border-inline-end: none;
+      border-block-end: 1px solid var(--nkzw-border);
+    }
+    .nkzw-settings > nav .nkzw-button {
+      flex: none;
+      white-space: nowrap;
+    }
+    .nkzw-settings > section {
+      grid-column: 1/-1;
+      grid-row: 2;
+      padding: var(--nkzw-space-16);
+    }
+  }
+  @media (prefers-reduced-transparency: reduce) {
+    .nkzw-dialog,
+    .nkzw-dialog:has(.nkzw-command-search) {
+      background: var(--nkzw-surface);
+      -webkit-backdrop-filter: none;
+      backdrop-filter: none;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-dialog,
+    .nkzw-backdrop {
+      transition:
+        opacity var(--nkzw-duration-normal) var(--nkzw-ease),
+        scale var(--nkzw-duration-normal) var(--nkzw-ease);
+    }
+    .nkzw-dialog:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+      scale: 0.985;
+    }
+    .nkzw-backdrop:is([data-starting-style], [data-ending-style]) {
+      opacity: 0;
+    }
+  }
+}

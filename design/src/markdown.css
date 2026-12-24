@@ -1,0 +1,92 @@
+.nkzw-markdown {
+  min-width: 0;
+  color: var(--nkzw-text);
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+}
+.nkzw-markdown :where(h1, h2, h3, h4, h5, h6, p, ol, ul, blockquote, hr) {
+  margin: 0;
+}
+.nkzw-markdown :where(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.25;
+  font-weight: 650;
+  letter-spacing: -0.035em;
+  text-wrap: balance;
+}
+.nkzw-markdown h1 {
+  font-size: 1.85em;
+}
+.nkzw-markdown h2 {
+  font-size: 1.45em;
+}
+.nkzw-markdown h3 {
+  font-size: 1.2em;
+}
+.nkzw-markdown :is(h4, h5, h6) {
+  font-size: 1em;
+}
+.nkzw-markdown .nkzw-note-content > :not(.nkzw-note-title) + *,
+.nkzw-markdown > * + *,
+.nkzw-markdown :where(blockquote, li, .nkzw-disclosure > div) > * + * {
+  margin-block-start: var(--nkzw-space-12);
+}
+.nkzw-markdown > * + :is(h1, h2, h3, h4, h5, h6) {
+  margin-block-start: var(--nkzw-space-24);
+}
+.nkzw-markdown :where(ul, ol) {
+  padding-inline-start: 1.5em;
+}
+.nkzw-markdown li + li {
+  margin-block-start: var(--nkzw-space-4);
+}
+.nkzw-markdown li::marker {
+  color: var(--nkzw-muted);
+}
+.nkzw-markdown ul:has(> li.nkzw-markdown-task, > li > p.nkzw-markdown-task) {
+  padding-inline-start: 0;
+  list-style: none;
+}
+.nkzw-markdown .nkzw-markdown-task .nkzw-checkbox {
+  opacity: 1;
+  cursor: default;
+  align-items: baseline;
+}
+.nkzw-markdown .nkzw-markdown-task input {
+  align-self: flex-start;
+  margin-block-start: 0.2em;
+  cursor: default;
+}
+.nkzw-markdown blockquote {
+  border-inline-start: 3px solid var(--nkzw-accent-fill);
+  padding-inline-start: var(--nkzw-space-16);
+  color: var(--nkzw-muted);
+}
+.nkzw-markdown hr,
+.nkzw-markdown .nkzw-footnotes {
+  border: 0;
+  border-top: 1px solid var(--nkzw-border);
+}
+.nkzw-markdown .nkzw-footnotes {
+  font-size: 0.875em;
+  padding-top: var(--nkzw-space-12);
+}
+.nkzw-markdown a {
+  color: var(--nkzw-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+.nkzw-markdown img {
+  max-width: 100%;
+  height: auto;
+  border-radius: var(--nkzw-radius);
+}
+.nkzw-markdown :not(pre) > code {
+  background: var(--nkzw-hover);
+  border-radius: calc(8px * var(--nkzw-radius-scale));
+  padding: 0.08em 0.32em;
+  box-decoration-break: clone;
+}
+.nkzw-markdown .nkzw-table > div:focus-visible {
+  outline: 2px solid var(--nkzw-focus);
+  outline-offset: -2px;
+}

@@ -1,0 +1,264 @@
+.overview {
+  container: overview / inline-size;
+}
+.overview-grid {
+  margin-top: var(--nkzw-space-24);
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@container overview (width >= 720px) {
+  .overview-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+@container overview (width >= 1008px) {
+  .overview-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+.overview-card {
+  --nkzw-card-padding: 0;
+  position: relative;
+  isolation: isolate;
+  container: preview / inline-size;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.overview-link {
+  padding: var(--nkzw-space-12) var(--nkzw-space-16);
+  font-size: 14px;
+  font-weight: 590;
+  letter-spacing: -0.02em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--nkzw-space-4);
+  flex: 1;
+}
+.overview-link svg {
+  color: var(--nkzw-muted);
+  flex: none;
+}
+.overview-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.overview-card:has(:focus-visible) {
+  outline: 2px solid var(--nkzw-focus);
+  outline-offset: 3px;
+}
+.overview-link:focus-visible {
+  outline: none;
+}
+.overview-link:is(:hover, :focus-visible) svg {
+  color: var(--nkzw-accent);
+}
+.overview-preview {
+  --nkzw-preview-inset: var(--nkzw-space-20);
+  display: grid;
+  place-items: center;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+  height: clamp(156px, 68cqw, 184px);
+  background: color-mix(in srgb, var(--nkzw-surface) 32%, var(--nkzw-subtle));
+  pointer-events: none;
+  -webkit-user-select: none;
+  user-select: none;
+  overflow: clip;
+}
+/* The preview is a window onto a full-size component. Keep the plot or
+   controls centered, and anchor reading surfaces at their first line. */
+.overview-preview > div {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
+  width: max-content;
+}
+.overview-preview[data-preview='card-stack'] > div {
+  width: min(92%, 352px);
+}
+.overview-preview[data-preview='image-accent'] > div {
+  width: 100%;
+  height: 100%;
+}
+.overview-prints {
+  display: grid;
+  width: 100%;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.overview-prints > div {
+  display: grid;
+  place-items: center;
+  background: color-mix(in srgb, var(--nkzw-accent-fill) 26%, var(--nkzw-surface));
+}
+.overview-prints img {
+  display: block;
+  width: 78%;
+  max-width: 96px;
+  box-shadow: 0 6px 12px -4px color-mix(in srgb, var(--nkzw-accent) 44%, transparent);
+  border-radius: var(--nkzw-radius);
+}
+.overview-preview[data-preview='scrubber'] {
+  font-size: clamp(18px, 11cqw, 28px);
+  letter-spacing: -0.045em;
+}
+.overview-preview[data-preview='generative-mark'] > div {
+  width: 100%;
+}
+.overview-preview[data-preview='generative-mark'] svg {
+  max-width: 90%;
+  height: auto;
+}
+.overview-preview[data-preview='ranked-bars'] > div {
+  width: 100%;
+}
+.overview-preview:has(.nkzw-plot) > div {
+  width: max(392px, 154%);
+}
+.overview-preview .nkzw-chart {
+  background: transparent;
+  border: none;
+}
+.overview-preview :is(.nkzw-chart figcaption, .nkzw-legend, .nkzw-plot output) {
+  display: none;
+}
+.overview-preview:is(
+    [data-preview='text-editing'],
+    [data-preview='code-block'],
+    [data-preview='tree']
+  )
+  > div {
+  place-self: start;
+  margin: var(--nkzw-preview-inset);
+  width: max(380px, 100%);
+}
+/* Tiptap mounts the editable document after hydration. Hide the empty editor frame. */
+.overview-preview .nkzw-markdown-editor:not(:has(.ProseMirror)) {
+  visibility: hidden;
+}
+.overview-preview[data-preview='tag-input'] > div {
+  justify-self: start;
+  margin-inline-start: var(--nkzw-preview-inset);
+  width: max(360px, 100%);
+}
+.overview-preview[data-preview='slider'] > div {
+  margin-inline-start: var(--nkzw-preview-inset);
+  justify-self: start;
+  width: max(184px, 100% - 2 * var(--nkzw-preview-inset));
+}
+.overview-preview .nkzw-holo {
+  font: 745 clamp(40px, 28cqw, 60px)/1.18 var(--nkzw-font);
+  letter-spacing: -0.066em;
+}
+.overview-preview[data-preview='holo'] {
+  background:
+    radial-gradient(ellipse at 70% 85%, light-dark(#ffebf5, #342537), transparent 72%),
+    linear-gradient(135deg, light-dark(#e6edff, #20283d), light-dark(#f6f0ff, #292239));
+}
+.overview-avatars {
+  display: flex;
+  gap: var(--nkzw-space-8);
+  align-items: center;
+}
+.overview-preview[data-preview='button'] > div {
+  width: calc(100% - var(--nkzw-space-16));
+}
+.overview-preview .nkzw-row {
+  justify-content: center;
+}
+@container preview (width < 207px) {
+  .overview-preview {
+    --nkzw-preview-inset: var(--nkzw-space-12);
+  }
+  .overview-link {
+    font-size: 13px;
+    padding: var(--nkzw-space-12);
+  }
+}
+@container preview (width < 168px) {
+  .overview-link {
+    padding: var(--nkzw-space-8);
+  }
+}
+@container overview (width < 440px) {
+  .overview-grid {
+    gap: var(--nkzw-space-12);
+    margin-top: var(--nkzw-space-16);
+  }
+}
+
+.overview-preview[data-preview='exploded-view'] > div {
+  width: min(88%, 152px);
+}
+.overview-preview[data-preview='image-atmosphere'] > div {
+  width: 100%;
+  height: 100%;
+}
+.overview-preview .nkzw-image-atmosphere {
+  display: grid;
+  place-items: center;
+  border-radius: 0;
+}
+.overview-preview .nkzw-image-atmosphere > img:last-child {
+  width: min(55%, 108px);
+  box-shadow: var(--nkzw-shadow-popup);
+  border-radius: var(--nkzw-radius);
+}
+.overview-preview:is([data-preview='linked-exploration'], [data-preview='interactive-equation'])
+  > div {
+  width: calc(100% - 40px);
+}
+.overview-preview
+  :is(.nkzw-plot-ticks, .nkzw-plot-reading, .nkzw-plot-axis, .nkzw-linked-controls) {
+  display: none;
+}
+.overview-preview .nkzw-linked-graphs {
+  gap: 12px;
+}
+.overview-preview .nkzw-linked-graphs .nkzw-plot-area {
+  height: 56px;
+}
+.overview-preview .nkzw-interactive-equation .nkzw-plot-area {
+  height: 106px;
+}
+.overview-preview:is(
+    [data-preview='direct-manipulation'],
+    [data-preview='shared-framing'],
+    [data-preview='selective-undo']
+  )
+  > div {
+  width: max(224px, 100%);
+}
+.overview-preview:is(
+    [data-preview='direct-manipulation'],
+    [data-preview='shared-framing'],
+    [data-preview='selective-undo']
+  )
+  :is(
+    .nkzw-direct-ticks,
+    .nkzw-direct-track,
+    .nkzw-frame-heading,
+    .nkzw-frame-result,
+    .nkzw-frame-crops,
+    .nkzw-undo-line
+  ) {
+  display: none;
+}
+.overview-preview[data-preview='elastic-budget'] > div {
+  width: 176px;
+}
+.overview-preview[data-preview='elastic-budget']
+  :is(.nkzw-allocation-heading, .nkzw-allocation-bar, .nkzw-allocations) {
+  display: none;
+}
+.overview-preview[data-preview='elastic-budget'] .nkzw-mixer button {
+  font-size: 11px;
+}
+.overview-preview[data-preview='selective-undo'] .nkzw-undo-edit {
+  font-size: 10px;
+  gap: 2px;
+  padding: 4px 6px;
+}

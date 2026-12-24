@@ -1,0 +1,461 @@
+@font-face {
+  font-family: 'Busy Port Exo';
+  src: url('./assets/exo2.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+.portScene {
+  aspect-ratio: 1040/552;
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  container: scene/inline-size;
+  color: white;
+  background: #273e3a;
+  font:
+    450 1em/1.2 'Busy Port Exo',
+    sans-serif;
+  letter-spacing: normal;
+  font-synthesis: none;
+}
+.portReview .mock-fit .portScene,
+.portReview .nkzw-direct-track .portScene {
+  height: 100%;
+  width: 100%;
+}
+.portScene .portArt,
+.portOpening,
+.portShade,
+.portGrid,
+.portFlight,
+.portFire {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.portScene .portArt {
+  object-fit: cover;
+  object-position: 30% 36%;
+}
+.portShade {
+  background: linear-gradient(0deg, #041916c9, transparent 77%);
+}
+.portTitle,
+.portPowerTitle,
+.portResult {
+  position: absolute;
+}
+.portScene small {
+  display: block;
+  letter-spacing: 0.14em;
+  font-size: 1.65cqw;
+  font-weight: 720;
+}
+.portTitle strong,
+.portPowerTitle strong {
+  display: block;
+  font-size: 8.2cqw;
+  line-height: 0.98;
+  letter-spacing: -0.055em;
+  font-weight: 760;
+  margin-top: 0.32cqw;
+}
+.portTitle small {
+  font-size: 2.35cqw;
+  letter-spacing: 0.04em;
+}
+[data-take='atlas'] .portTitle {
+  left: 7%;
+  bottom: 11%;
+  border-left: 0.5cqw solid #e7fa91;
+  padding-left: 2.2%;
+}
+[data-take='atlas'] .portTitle small {
+  color: #e2f68f;
+}
+.portGrid {
+  background-image:
+    linear-gradient(#d4ffdf50 1px, transparent 1px),
+    linear-gradient(90deg, #d4ffdf50 1px, transparent 1px);
+  background-size: 5% 10%;
+}
+.portScan {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 18%;
+  background: linear-gradient(90deg, transparent, #d5ffd95a);
+  border-right: 1px solid #cfffdb;
+}
+.portBracket {
+  position: absolute;
+  inset: 12%;
+  border: 1px solid #dcefbdbb;
+  clip-path: polygon(
+    0 0,
+    16% 0,
+    16% 3%,
+    84% 3%,
+    84% 0,
+    100% 0,
+    100% 100%,
+    84% 100%,
+    84% 97%,
+    16% 97%,
+    16% 100%,
+    0 100%
+  );
+}
+[data-take='focus'] .portTitle {
+  width: 100%;
+  text-align: center;
+  top: 38%;
+  text-shadow: 0 2px 10px #0a202b;
+}
+[data-take='focus'] .portTitle small {
+  background: #132b2b;
+  padding: 0.5cqw 1.3cqw;
+  color: #e4ffcc;
+  display: inline-block;
+  margin-bottom: 1cqw;
+}
+.portBand {
+  position: absolute;
+  inset: 26% -4%;
+  background: #0c252aeb;
+  transform: skewY(-6deg);
+  border-block: 1px solid #a4d8ce;
+}
+[data-take='slash'] .portTitle {
+  top: 36%;
+  width: 100%;
+  text-align: center;
+  transform: rotate(-6deg);
+}
+[data-take='slash'] .portTitle strong {
+  font-style: italic;
+  font-synthesis: style;
+}
+.portSpeaker,
+.portEmote {
+  position: absolute;
+  top: 37.8%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+.portSpeaker {
+  width: 6.15%;
+  aspect-ratio: 1.1;
+  transform: translate(-50%, -50%) skew(-4deg);
+  background: url('./assets/speaker-cursor.png') 0 0/400% 100% no-repeat;
+}
+.portEmote {
+  width: 4.3%;
+  aspect-ratio: 1;
+  transform: translate(-50%, -110%);
+  background: url('./assets/emotes.png') 0 0/800% 1500% no-repeat;
+}
+.portScene .portSpeech {
+  display: flex;
+  gap: 1.3cqw;
+  align-items: center;
+  position: absolute;
+  top: 37.8%;
+  left: 32.7%;
+  transform: translateY(-50%);
+  width: 46%;
+  color: #f5f6e9;
+  background: #122727;
+  border: 1px solid #83978a;
+  border-left: 0.38cqw solid #daef86;
+  border-radius: 0.6cqw;
+  box-shadow: 0 0.4cqw 1.5cqw #0a1b2345;
+  text-align: left;
+  padding: 1.05cqw;
+  font:
+    450 2.25cqw/1.32 'Busy Port Exo',
+    sans-serif;
+  letter-spacing: normal;
+}
+.portScene .portSpeech[data-mode='balloon'][data-speaker='1'] {
+  left: 38.7%;
+}
+.portSpeech[data-mode='balloon']:before {
+  position: absolute;
+  content: '';
+  left: -1.4cqw;
+  top: 48%;
+  border-block: 1cqw solid transparent;
+  border-right: 1.2cqw solid #d6eea6;
+}
+.portSpeech b {
+  display: block;
+  font-size: 0.68em;
+  letter-spacing: 0.04em;
+  color: #d6eea6;
+  margin-bottom: 0.2em;
+}
+.portSpeech svg {
+  color: #c4df82;
+  font-size: 0.65em;
+  float: right;
+  margin: 0.4em 0 0 1em;
+}
+.portScene .portSpeech img {
+  flex: none;
+  width: 7cqw;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 0.24cqw;
+}
+.portScene .portSpeech[data-mode='portrait'] {
+  inset: auto 0 0;
+  width: 100%;
+  transform: none;
+  background: linear-gradient(105deg, #102123 25%, #102727f5 74%, #173331ee);
+  border: 0;
+  border-top: 0.24cqw solid #d6eea6;
+  border-radius: 0;
+  min-height: 14cqw;
+  padding: 2cqw 5cqw 2cqw 24cqw;
+  font-size: 2.6cqw;
+}
+.portScene .portSpeech[data-mode='portrait'] img {
+  position: absolute;
+  width: 20cqw;
+  bottom: 0;
+  left: 1cqw;
+  clip-path: polygon(9% 0, 100% 0, 91% 100%, 0 100%);
+  border-top: 0.36cqw solid #d6eea6;
+}
+.portScene .portSpeech[data-mode='rail'] {
+  inset: 6% 0 auto;
+  transform: none;
+  margin: auto;
+  width: fit-content;
+  max-width: 94%;
+  font-size: 2.05cqw;
+  padding: 1cqw 2cqw;
+  background: #101d20f2;
+  border: 1px solid #a5b5a88c;
+  border-bottom: 0.25cqw solid #daef86;
+}
+.portSpeech[data-mode='rail'] b {
+  display: inline;
+  margin-right: 1.4cqw;
+  font-size: 0.94em;
+  letter-spacing: 0;
+}
+.portScene .portSpeech[data-mode='radio'] {
+  left: 6%;
+  top: auto;
+  bottom: 6%;
+  transform: none;
+  width: 75%;
+  padding: 1.5cqw;
+}
+.portSpeech small {
+  color: #aac2c0;
+  font-size: 0.62em;
+  margin-bottom: 0.3em;
+}
+.portResult {
+  --event: #dcfa84;
+  display: flex;
+  align-items: center;
+  gap: 1.6cqw;
+  font-size: 3.1cqw;
+  line-height: 1.1;
+  font-weight: 520;
+}
+.portResult small {
+  color: var(--event);
+  font-size: 0.52em;
+  letter-spacing: 0.07em;
+  margin-bottom: 0.42em;
+}
+.portResult span {
+  display: grid;
+  place-items: center;
+  width: 1.35em;
+  height: 1.35em;
+  color: var(--event);
+  border: 1px solid currentColor;
+}
+[data-take='receipt'] .portResult {
+  top: 7%;
+  left: 4%;
+  background: #102623f7;
+  border-left: 0.55cqw solid var(--event);
+  border-radius: 0.25cqw;
+  padding: 1.6cqw 2.5cqw;
+  box-shadow: 0 4px 16px #081d1f55;
+}
+[data-take='seal'] .portResult {
+  width: 100%;
+  top: 32%;
+  flex-direction: column;
+  text-align: center;
+  text-shadow: 0 2px 10px #0a1c1c;
+  font-weight: 760;
+  font-size: 5.7cqw;
+  letter-spacing: -0.055em;
+}
+[data-take='seal'] .portResult small {
+  font-size: 1.9cqw;
+  margin-top: 0.8cqw;
+}
+[data-take='seal'] .portResult span {
+  font-size: 3.2cqw;
+  width: 5.5cqw;
+  height: 5.5cqw;
+  transform: rotate(45deg);
+  border-width: 0.25cqw;
+}
+[data-take='seal'] .portResult svg {
+  transform: rotate(-45deg);
+}
+[data-take='ribbon'] .portResult {
+  top: 15%;
+  inset-inline: 0;
+  padding: 1.8cqw 6%;
+  border-block: 1px solid #dbe3c9aa;
+  background: linear-gradient(90deg, #142821f5, #13231cbd 70%, #13231c55);
+  gap: 2cqw;
+  font-size: 4cqw;
+  font-weight: 620;
+  letter-spacing: -0.03em;
+}
+.portFire {
+  background: url('./assets/inferno-field.webp') 0 0 / 800% 800% no-repeat;
+  image-rendering: pixelated;
+}
+.portFlight i {
+  position: absolute;
+  width: 5.4%;
+  aspect-ratio: 1;
+  background: url('./assets/inferno-flight.png') 0 0 / 400% 100% no-repeat;
+  image-rendering: pixelated;
+  transform: translate(-50%, -56%) rotate(-13deg) scaleX(-1);
+  filter: drop-shadow(0 1px 1px #f5b464);
+}
+.portCommander {
+  position: absolute;
+  right: 0;
+  bottom: 1.8%;
+  width: 32%;
+  height: 33%;
+  overflow: hidden;
+  background:
+    radial-gradient(ellipse at 76% 58%, #ff654fa3, transparent 71%),
+    linear-gradient(167deg, #ff654f 0%, #142736 24%, #071825 73%, #ff654f 150%);
+}
+.portCommander::before,
+.portCommander::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+.portCommander::before {
+  background: repeating-linear-gradient(
+    165deg,
+    transparent 0 8%,
+    #ff654f52 8.2% 8.8%,
+    transparent 9.1% 12%
+  );
+  mask-image: linear-gradient(90deg, transparent, #000 24%, #000 78%, transparent);
+}
+.portCommander::after {
+  background: #ff654f;
+  clip-path: polygon(0 14.6%, 100% 0, 100% 1.8%, 0 16.4%, 0 100%, 100% 92.5%, 100% 95%, 0 100%);
+  opacity: 0.92;
+}
+.portScene .portCommander img {
+  position: absolute;
+  height: 130%;
+  width: auto;
+  right: 4%;
+  bottom: -24%;
+  filter: drop-shadow(-0.36cqw 0.14cqw 0 #09202ac7);
+}
+.portPowerTitle {
+  left: 6%;
+  bottom: 8%;
+  text-shadow:
+    0 2px 12px #020b16,
+    0 1px 3px #020b16;
+}
+.portPowerTitle small {
+  display: inline-block;
+  color: #ff9582;
+  border-top: 0.28cqw solid #ff654f;
+  padding-top: 0.4em;
+  letter-spacing: 0.06em;
+  font-size: 1.95cqw;
+}
+.portPowerTitle strong {
+  font-size: 6.6cqw;
+  font-weight: 820;
+  font-style: italic;
+  letter-spacing: -0.045em;
+}
+@container scene (width < 530px) {
+  .portScene .portSpeech[data-mode='balloon'] {
+    left: 3%;
+    top: 45%;
+    width: 94%;
+    padding: 1.6cqw 2cqw;
+    font-size: 3.9cqw;
+    transform: none;
+  }
+  .portScene .portSpeech[data-mode='radio'] {
+    width: 88%;
+    font-size: 3.8cqw;
+  }
+  .portSpeech[data-mode='balloon']:before {
+    left: 25%;
+    top: -1.9cqw;
+    border: 2cqw solid transparent;
+    border-top: 0;
+    border-bottom-color: #d6eea6;
+  }
+  .portSpeech[data-speaker='1']:before {
+    left: 31%;
+  }
+  .portScene .portSpeech img {
+    width: 10cqw;
+  }
+  .portScene .portSpeech[data-mode='portrait'] {
+    min-height: 20cqw;
+    padding-left: 26cqw;
+    font-size: 4cqw;
+  }
+  .portScene .portSpeech[data-mode='portrait'] img {
+    width: 23cqw;
+  }
+  .portScene .portSpeech[data-mode='rail'] {
+    font-size: 3.5cqw;
+    top: 4%;
+    padding: 1.4cqw 2cqw;
+  }
+  .portTitle small,
+  .portPowerTitle small {
+    font-size: 3.3cqw;
+  }
+  .portTitle strong {
+    font-size: 10cqw;
+  }
+  .portPowerTitle strong {
+    font-size: 8.4cqw;
+  }
+  .portScene .portResult {
+    font-size: 5cqw;
+  }
+  .portScene .portResult small {
+    font-size: 2.9cqw;
+  }
+  .portEmote {
+    width: 6.4%;
+  }
+}

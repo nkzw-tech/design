@@ -1,0 +1,86 @@
+{
+  "name": "@nkzw/design-editor",
+  "version": "0.1.0",
+  "description": "An optional Tiptap Markdown editor for Apollo.",
+  "homepage": "https://design.nakazawa.tech/",
+  "bugs": {
+    "url": "https://github.com/nkzw-tech/design/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nkzw-tech/design.git",
+    "directory": "editor"
+  },
+  "files": [
+    "dist"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/source.js",
+    "**/*.css"
+  ],
+  "imports": {
+    "#styles/*": {
+      "types": "./dist/styles.d.ts",
+      "node": "./dist/styles.js",
+      "default": "./dist/*.css"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./source": {
+      "types": "./dist/source.d.ts",
+      "default": "./dist/source.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../scripts/prepare-package.js && tsrs -p tsconfig.build.json && node ../scripts/compile.js && node scripts/package.js",
+    "prepack": "vp -C .. run build:package"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/language": "^6.13.1",
+    "@codemirror/state": "^6.7.6",
+    "@codemirror/view": "^6.44.4",
+    "@lezer/markdown": "^1.8.3",
+    "@phosphor-icons/react": "2.1.10",
+    "@tiptap/core": "3.35.3",
+    "@tiptap/extension-code-block": "3.35.3",
+    "@tiptap/extension-image": "3.35.3",
+    "@tiptap/extension-list": "3.35.3",
+    "@tiptap/extension-table": "3.35.3",
+    "@tiptap/pm": "3.35.3",
+    "@tiptap/react": "3.35.3",
+    "@tiptap/starter-kit": "3.35.3",
+    "mdast-util-from-markdown": "^2.1.0",
+    "mdast-util-frontmatter": "^2.0.1",
+    "mdast-util-gfm": "^3.1.0",
+    "mdast-util-to-markdown": "^2.2.6",
+    "micromark-extension-frontmatter": "^2.0.0",
+    "micromark-extension-gfm": "^3.0.0"
+  },
+  "devDependencies": {
+    "@nkzw/design": "workspace:*",
+    "@types/mdast": "^4.0.4",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsrs": "7.1.0"
+  },
+  "peerDependencies": {
+    "@nkzw/design": "workspace:^",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  }
+}

@@ -1,0 +1,44 @@
+<main class="nkzw-page nkzw-report">
+  <h1 class="nkzw-title">Cache repeated searches</h1>
+  <p>
+    In this simulation, caching cuts the median from 120 ms to 60 ms at the cost of extra memory.
+  </p>
+  <div class="nkzw-report-stage" data-nkzw-steps>
+    <section data-nkzw-step="First search">Both approaches fetch results in 120 ms.</section>
+    <section data-nkzw-step="Repeat the search">
+      The cache returns the same results in 60 ms.
+    </section>
+  </div>
+  <section id="results">
+    <h2 class="nkzw-heading">How repeat searches compare</h2>
+    <p>These illustrative values assume an unchanged query and a warm cache.</p>
+    <div data-nkzw-bars="times" data-unit="ms" data-order="ascending"></div>
+    <details>
+      <summary>View search times</summary>
+      <table id="times">
+        <caption>
+          Simulated repeat search time in milliseconds
+        </caption>
+        <thead>
+          <tr>
+            <th>Approach</th>
+            <th>Median</th>
+            <th>p95</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Cached</th>
+            <td>60</td>
+            <td>90</td>
+          </tr>
+          <tr>
+            <th>Uncached</th>
+            <td>120</td>
+            <td>180</td>
+          </tr>
+        </tbody>
+      </table>
+    </details>
+  </section>
+</main>

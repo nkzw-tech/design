@@ -1,0 +1,78 @@
+@layer nkzw {
+  .nkzw-shimmer {
+    display: inline-grid;
+    min-width: 0;
+    max-width: 100%;
+    vertical-align: middle;
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-shimmer:has(> .nkzw-avatar) {
+    border-radius: var(--nkzw-avatar-radius);
+  }
+  .nkzw-shimmer:has(> .nkzw-round) {
+    border-radius: 50%;
+    corner-shape: round;
+  }
+  .nkzw-shimmer:has(> :is(.nkzw-card, .nkzw-panel)) {
+    border-radius: var(--nkzw-panel-radius);
+  }
+  .nkzw-shimmer[aria-busy='true'] {
+    color: transparent;
+  }
+  /* Keep custom children hidden even when they set their own opacity. */
+  .nkzw-shimmer[aria-busy='true'] > * {
+    opacity: 0 !important;
+  }
+  [data-nkzw-shimmer][aria-busy='true'] {
+    --nkzw-shimmer-base: color-mix(in srgb, var(--nkzw-text) 11%, var(--nkzw-surface));
+    --nkzw-shimmer-light: light-dark(#ffffffdb, #ffffff20);
+    background-color: var(--nkzw-shimmer-base);
+  }
+  .nkzw-button[data-nkzw-shimmer][aria-busy='true'] {
+    color: var(--nkzw-text);
+    opacity: 1;
+    cursor: progress;
+  }
+  @keyframes nkzw-shimmer {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+    [data-nkzw-shimmer][aria-busy='true'] {
+      animation: nkzw-shimmer 1.9s ease-in-out infinite;
+      background-image: linear-gradient(
+        110deg,
+        transparent 32%,
+        var(--nkzw-shimmer-light) 50%,
+        transparent 68%
+      );
+      background-size: 300% 100%;
+    }
+    [data-nkzw-shimmer='pearl'][aria-busy='true'] {
+      animation-duration: 2.4s;
+      background-image: linear-gradient(
+        115deg,
+        transparent 28%,
+        light-dark(#abc8f64d, #8aacf128) 41%,
+        var(--nkzw-shimmer-light) 49%,
+        light-dark(#baa4ff38, #c5afff20) 55%,
+        transparent 72%
+      );
+    }
+    [data-nkzw-shimmer='pulse'][aria-busy='true'] {
+      background-image: linear-gradient(90deg, transparent, light-dark(#ffffff91, #ffffff12));
+      background-size: 1000% 100%;
+      animation: nkzw-shimmer 1s ease-in-out infinite alternate;
+    }
+  }
+  @media (forced-colors: active) {
+    .nkzw-shimmer[aria-busy='true'] {
+      forced-color-adjust: none;
+      background: GrayText;
+    }
+  }
+}

@@ -1,0 +1,108 @@
+@layer nkzw {
+  .nkzw-plot-area {
+    position: relative;
+    touch-action: pan-y;
+    user-select: none;
+    cursor: crosshair;
+    color: var(--nkzw-accent);
+    height: clamp(90px, 12cqw, 146px);
+    background: repeating-linear-gradient(
+      to top,
+      var(--nkzw-border) 0px 1px,
+      transparent 1px 33.3333%
+    );
+    border-top: 1px solid var(--nkzw-border);
+  }
+  .nkzw-plot-area > * {
+    pointer-events: none;
+  }
+  .nkzw-plot-area svg {
+    display: block;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+  .nkzw-trace-line,
+  .nkzw-plot-handle {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+  }
+  .nkzw-trace-line {
+    width: 1px;
+    background: currentColor;
+  }
+  .nkzw-plot-handle {
+    width: 14px;
+    height: 14px;
+    border: 3px solid var(--nkzw-surface);
+    box-shadow: 0 0 0 1px currentColor;
+    background: currentColor;
+    translate: -50% -50%;
+    z-index: 1;
+  }
+  .nkzw-plot-goal {
+    position: absolute;
+    left: 0;
+    right: 0;
+    border-top: 1px dashed var(--nkzw-success);
+    text-align: right;
+  }
+  .nkzw-plot-goal span {
+    font-size: 13px;
+    color: var(--nkzw-success);
+    background: var(--nkzw-surface);
+    position: absolute;
+    top: -23px;
+    right: 0;
+    padding-inline: 4px;
+  }
+  .nkzw-plot-readout {
+    position: absolute;
+    padding: 4px 10px;
+    font-size: 14px;
+    border-radius: var(--nkzw-radius);
+    background: var(--nkzw-selected);
+    font-weight: 600;
+    white-space: nowrap;
+  }
+
+  .nkzw-interactive-plot {
+    font-variant-numeric: tabular-nums;
+    min-width: 0;
+  }
+  .nkzw-plot-reading {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    font-size: 14px;
+    margin-bottom: 12px;
+  }
+  .nkzw-plot-reading strong {
+    font-size: 18px;
+    color: var(--nkzw-accent);
+    letter-spacing: -0.04em;
+  }
+  .nkzw-plot-ticks,
+  .nkzw-plot-axis {
+    position: relative;
+    color: var(--nkzw-muted);
+    font-size: 12px;
+    height: 16px;
+    margin-top: 10px;
+    text-align: center;
+  }
+  .nkzw-plot-ticks span {
+    position: absolute;
+    white-space: nowrap;
+  }
+  .nkzw-plot-handle {
+    border-radius: 50%;
+    corner-shape: round;
+    box-sizing: border-box;
+  }
+  .nkzw-plot-area:focus-visible {
+    outline: 2px solid var(--nkzw-accent);
+    outline-offset: 6px;
+  }
+}

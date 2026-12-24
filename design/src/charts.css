@@ -1,0 +1,92 @@
+@layer nkzw {
+  .nkzw-chart {
+    width: 100%;
+    min-width: 0;
+    box-sizing: border-box;
+    margin: 0;
+    padding: 16px;
+    color: var(--nkzw-text);
+    background: var(--nkzw-surface);
+    border: 1px solid var(--nkzw-border);
+    border-radius: var(--nkzw-panel-radius);
+    font: 13px/1.45 var(--nkzw-font);
+    font-variant-numeric: tabular-nums;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  .nkzw-chart figcaption,
+  .nkzw-ranks > div > div:first-child,
+  .nkzw-legend {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .nkzw-chart figcaption strong {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+  .nkzw-chart figcaption span,
+  .nkzw-chart output,
+  .nkzw-legend,
+  .nkzw-ranks span {
+    font-size: 12px;
+    color: var(--nkzw-muted);
+  }
+  .nkzw-ranks {
+    display: grid;
+    gap: 12px;
+  }
+  .nkzw-ranks b {
+    margin-inline-start: auto;
+    font-weight: 590;
+  }
+  .nkzw-rank-track {
+    margin-top: 5px;
+    background: var(--nkzw-subtle);
+    border-radius: calc(6px * var(--nkzw-radius-scale));
+    overflow: hidden;
+  }
+  .nkzw-rank-track span {
+    display: block;
+    height: 11px;
+    border-radius: inherit;
+    background: var(--nkzw-accent);
+  }
+  .nkzw-change {
+    background: linear-gradient(
+      to right,
+      var(--nkzw-subtle) calc(50% - 0.5px),
+      var(--nkzw-muted) 50%,
+      var(--nkzw-subtle) calc(50% + 0.5px)
+    );
+  }
+  .nkzw-plot svg {
+    display: block;
+    cursor: crosshair;
+    touch-action: pan-y;
+  }
+  .nkzw-plot text {
+    font: 11px var(--nkzw-font);
+    fill: var(--nkzw-muted);
+  }
+  .nkzw-plot text.nkzw-budget {
+    fill: var(--nkzw-danger);
+    stroke: var(--nkzw-surface);
+    stroke-width: 3;
+    paint-order: stroke;
+  }
+  .nkzw-legend span {
+    border-inline-start: 3px solid;
+    padding-inline-start: 6px;
+  }
+  .nkzw-legend b {
+    color: var(--nkzw-text);
+  }
+  .nkzw-chart output {
+    display: block;
+    min-height: 1.5em;
+    text-align: center;
+  }
+}

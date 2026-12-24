@@ -1,0 +1,17 @@
+@layer nkzw {
+  :root {
+    --nkzw-space-0: 0px;
+    --nkzw-space-4: 4px;
+    --nkzw-space-8: 8px;
+    --nkzw-space-12: 12px;
+    --nkzw-space-16: 16px;
+    --nkzw-space-20: 20px;
+    --nkzw-space-24: 24px;
+    --nkzw-space-28: 28px;
+    --nkzw-space-32: 32px;
+    --nkzw-space-36: 36px;
+    --nkzw-space-40: 40px;
+    --nkzw-space-44: 44px;
+    --nkzw-space-48: 48px;
+  }
+}

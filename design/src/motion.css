@@ -1,0 +1,15 @@
+@layer nkzw {
+  :where(:root) {
+    --nkzw-duration-instant: 80ms;
+    --nkzw-duration-fast: 120ms;
+    --nkzw-duration-normal: 140ms;
+    --nkzw-duration-press: 180ms;
+    --nkzw-duration-lift: 220ms;
+    --nkzw-duration-spring: 250ms;
+    --nkzw-duration-enter: 320ms;
+    --nkzw-ease: ease;
+    --nkzw-ease-out: ease-out;
+    --nkzw-ease-enter: cubic-bezier(0.2, 0.8, 0.2, 1);
+    --nkzw-ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+}

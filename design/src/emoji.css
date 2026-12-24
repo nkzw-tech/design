@@ -1,0 +1,71 @@
+@layer nkzw {
+  .nkzw-emoji-picker {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr);
+    width: min(260px, 92vw);
+    height: min(348px, var(--available-height));
+    padding: 8px;
+    gap: 4px;
+    position: relative;
+  }
+  .nkzw-emoji-picker [role='status'] {
+    position: absolute;
+    inset: 64px 12px auto;
+    text-align: center;
+    color: var(--nkzw-muted);
+  }
+  .nkzw-emoji-options {
+    overflow: auto;
+    scrollbar-width: thin;
+    overscroll-behavior: contain;
+  }
+  .nkzw-emoji-options [role='option'] {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 6px 8px;
+    min-height: 34px;
+    cursor: pointer;
+    border-radius: calc(14px * var(--nkzw-radius-scale));
+    overflow-wrap: anywhere;
+  }
+  .nkzw-emoji-options [aria-selected='true'] {
+    background: var(--nkzw-nav-selected);
+    color: var(--nkzw-accent);
+  }
+  .nkzw-emoji-options span,
+  .nkzw-emoji-image {
+    display: inline-block;
+    background: center/contain no-repeat;
+    height: 20px;
+    width: 20px;
+    font: 17px/20px var(--nkzw-font);
+    vertical-align: text-bottom;
+    flex: none;
+  }
+  .nkzw-emoji-options img {
+    width: 100%;
+    height: 100%;
+    object-fit: contain;
+  }
+  .nkzw-emoji-image {
+    overflow: hidden;
+    color: transparent;
+    white-space: nowrap;
+  }
+  .nkzw-emoji-completion {
+    position: fixed;
+    inset: auto;
+    z-index: 1000;
+    margin: 0;
+    padding: 4px;
+    width: min(244px, 94vw);
+    max-width: 94vw;
+    border: 1px solid var(--nkzw-border);
+    border-radius: calc(20px * var(--nkzw-radius-scale));
+    background: var(--nkzw-surface);
+    color: var(--nkzw-text);
+    box-shadow: var(--nkzw-shadow-popup);
+    font: 500 13px/1.48 var(--nkzw-font);
+  }
+}

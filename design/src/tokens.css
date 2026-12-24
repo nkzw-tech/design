@@ -1,0 +1,100 @@
+@import './spacing.css';
+@import './motion.css';
+@import './corners.css';
+
+@layer nkzw {
+  :where(:root) {
+    --nkzw-font: Inter, system-ui, sans-serif;
+    --nkzw-mono: 'Fira Code', ui-monospace, monospace;
+    --nkzw-shadow-panel: 0 2px 4px #00000004;
+    --nkzw-shadow-popup: 0 10px 30px #0002, 0 1px 3px #0001;
+  }
+
+  /* A named palette starts a new scope for app overrides. */
+  :where([data-nkzw-accent]) {
+    --nkzw-accent-light: initial;
+    --nkzw-accent-dark: initial;
+    --nkzw-accent-fill-light: initial;
+    --nkzw-accent-fill-dark: initial;
+  }
+
+  /* Vivid pairs balanced foregrounds with more saturated control fills. */
+  :where(:root),
+  [data-nkzw-accent='blue'] {
+    --nkzw-base-accent-light: #005ecd;
+    --nkzw-base-accent-dark: #93beff;
+    --nkzw-base-accent-fill-light: #0173f5;
+    --nkzw-base-accent-fill-dark: #79affe;
+  }
+  [data-nkzw-accent='purple'] {
+    --nkzw-base-accent-light: #7a44c8;
+    --nkzw-base-accent-dark: #c8afff;
+    --nkzw-base-accent-fill-light: #9455f0;
+    --nkzw-base-accent-fill-dark: #bd9dfe;
+  }
+  [data-nkzw-accent='pink'] {
+    --nkzw-base-accent-light: #b32576;
+    --nkzw-base-accent-dark: #ff9ecb;
+    --nkzw-base-accent-fill-light: #d92d90;
+    --nkzw-base-accent-fill-dark: #ff85c0;
+  }
+  [data-nkzw-accent='red'] {
+    --nkzw-base-accent-light: #be2032;
+    --nkzw-base-accent-dark: #ffa39f;
+    --nkzw-base-accent-fill-light: #e5253d;
+    --nkzw-base-accent-fill-dark: #ff8c8a;
+  }
+  [data-nkzw-accent='orange'] {
+    --nkzw-base-accent-light: #9f4c01;
+    --nkzw-base-accent-dark: #ffa771;
+    --nkzw-base-accent-fill-light: #c05d01;
+    --nkzw-base-accent-fill-dark: #ff9044;
+  }
+  [data-nkzw-accent='green'] {
+    --nkzw-base-accent-light: #007333;
+    --nkzw-base-accent-dark: #71ce87;
+    --nkzw-base-accent-fill-light: #028b3f;
+    --nkzw-base-accent-fill-dark: #35c566;
+  }
+  [data-nkzw-accent='teal'] {
+    --nkzw-base-accent-light: #017066;
+    --nkzw-base-accent-dark: #1ad0c0;
+    --nkzw-base-accent-fill-light: #01887d;
+    --nkzw-base-accent-fill-dark: #01c0b1;
+  }
+
+  /* Keep light-dark() native so colors follow the consuming element's color scheme
+     even when its stylesheet is bundled separately from these variables. */
+  @supports (color: light-dark(white, black)) {
+    :where(:root) {
+      --nkzw-subtle: light-dark(#f1f1ef, #242426);
+      --nkzw-canvas: light-dark(#f8f8f6, #141414);
+      --nkzw-surface: light-dark(#fff, #1c1c1c);
+      --nkzw-text: light-dark(#111, #e6e6e6);
+      --nkzw-muted: light-dark(#66666c, #a8a8ae);
+      --nkzw-border: light-dark(#e2e2df, #343436);
+      --nkzw-on-primary: light-dark(#111, #19191d);
+      --nkzw-success: light-dark(#1f7a44, #6fd094);
+      --nkzw-danger: light-dark(#a33a3a, #ee7e7e);
+    }
+    :where(:root, [data-nkzw], [data-nkzw-remdx], [data-nkzw-accent]) {
+      --nkzw-hover: color-mix(in srgb, var(--nkzw-text) 6%, transparent);
+      --nkzw-accent: light-dark(
+        var(--nkzw-accent-light, var(--nkzw-base-accent-light)),
+        var(--nkzw-accent-dark, var(--nkzw-base-accent-dark))
+      );
+      /* A custom light/dark pair applies to both roles unless the host supplies fills. */
+      --nkzw-accent-fill: light-dark(
+        var(--nkzw-accent-fill-light, var(--nkzw-accent-light, var(--nkzw-base-accent-fill-light))),
+        var(--nkzw-accent-fill-dark, var(--nkzw-accent-dark, var(--nkzw-base-accent-fill-dark)))
+      );
+      --nkzw-focus: var(--nkzw-accent);
+      --nkzw-selected: color-mix(in srgb, var(--nkzw-accent) 10%, var(--nkzw-surface));
+      --nkzw-nav-selected: light-dark(
+        color-mix(in srgb, var(--nkzw-accent) 10%, white),
+        color-mix(in srgb, var(--nkzw-accent) 17%, var(--nkzw-surface))
+      );
+      --nkzw-primary: light-dark(white, color-mix(in srgb, var(--nkzw-accent) 29%, white));
+    }
+  }
+}

@@ -1,0 +1,45 @@
+.exampleSkill {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  flex-wrap: wrap;
+  font-size: 15px;
+}
+.exampleSkill p {
+  margin: 0;
+  flex: 1 1 340px;
+  color: var(--nkzw-muted);
+  text-wrap: pretty;
+}
+.exampleSkill code {
+  font: 550 14px var(--nkzw-mono);
+  color: var(--nkzw-accent);
+  letter-spacing: -0.035em;
+  margin-right: 4px;
+}
+.examplePage .exampleSkill {
+  margin: 0 auto 16px;
+  max-width: 1280px;
+}
+.examplePage:has(.streamReport) :is(header, .exampleSkill) {
+  max-width: 960px;
+}
+.exampleSkill a {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 14px;
+  font-weight: 550;
+}
+@media (width < 550px) {
+  .exampleSkill {
+    gap: 8px;
+    font-size: 14px;
+  }
+  .exampleSkill .nkzw-copy {
+    padding-inline: 6px;
+  }
+  .exampleSkill a {
+    font-size: 13px;
+  }
+}

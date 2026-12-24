@@ -1,0 +1,139 @@
+@import './apollo.css';
+
+:root {
+  color-scheme: light dark;
+  --font-size: 36px;
+  --font-mono: 'Fira Code', ui-monospace, monospace;
+  --background-color: light-dark(#f8f8f6, #141414);
+  --text-color: light-dark(#111, #e6e6e6);
+  --sc-background-color: light-dark(#fffefc, #141414);
+  --sc-text-color: light-dark(#111, #c8c8c8);
+  --sc-line-highlight-color: color-mix(
+    in srgb,
+    var(--nkzw-accent, light-dark(var(--nkzw-accent-light), var(--nkzw-accent-dark))) 14%,
+    transparent
+  );
+  --sc-inline-code-background-color: light-dark(#ebebe8, #29292b);
+  font:
+    400 var(--font-size)/1.4 Inter,
+    system-ui,
+    sans-serif;
+  letter-spacing: -0.018em;
+  color: var(--text-color);
+  background: var(--background-color);
+  -webkit-font-smoothing: antialiased;
+}
+:root[data-nkzw-remdx='light'] {
+  color-scheme: light;
+}
+:root[data-nkzw-remdx='dark'] {
+  color-scheme: dark;
+}
+body {
+  margin: 0;
+}
+/* ReMDX positions the deck on a full-window backdrop. */
+[data-nkzw-deck] > div:first-child,
+#app > div:first-child {
+  background-color: var(--background-color) !important;
+}
+@layer nkzw {
+  :where(*, *::before, *::after) {
+    corner-shape: var(--nkzw-shape);
+  }
+}
+:where(h1, h2, h3, h4, h5, h6) {
+  margin: 0 0 0.45em;
+  line-height: 1.1;
+  letter-spacing: -0.048em;
+  text-wrap: balance;
+  font-weight: 680;
+}
+h1 {
+  font-size: 2em;
+}
+h2 {
+  font-size: 1.48em;
+}
+:where(p, ol, ul, blockquote, pre, table) {
+  margin: 0 0 0.7em;
+}
+li + li {
+  margin-top: 0.35em;
+}
+a {
+  color: var(--nkzw-accent, light-dark(var(--nkzw-accent-light), var(--nkzw-accent-dark)));
+  text-underline-offset: 0.16em;
+}
+:where(code, kbd, samp, pre) {
+  font-family: var(--font-mono);
+  font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
+  letter-spacing: normal;
+}
+:not(pre) > code {
+  font-size: 0.86em;
+  background: var(--sc-inline-code-background-color);
+  padding: 0.04em 0.21em;
+  border-radius: calc(0.28em * var(--nkzw-radius-scale));
+}
+pre,
+pre.shiki {
+  font-size: 0.78em;
+  line-height: 1.5;
+  padding: 0.75em 1em;
+  border-radius: calc(0.95em * var(--nkzw-radius-scale));
+  border: 1px solid light-dark(#e2e2df, #343436);
+  background: light-dark(var(--hls-light-bg, #fffefc), var(--hls-dark-bg, #141414)) !important;
+  color: light-dark(var(--hls-light, #111), var(--hls-dark, #c8c8c8)) !important;
+  overflow: auto;
+}
+pre.highlights span {
+  color: light-dark(var(--hls-light), var(--hls-dark));
+}
+pre .highlighted {
+  background: var(--sc-line-highlight-color);
+  display: inline-block;
+  min-width: 100%;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-nkzw-remdx='light']) .shiki span {
+    color: var(--shiki-dark, inherit) !important;
+  }
+}
+:root[data-nkzw-remdx='dark'] .shiki span {
+  color: var(--shiki-dark, inherit) !important;
+}
+pre[data-title]::before {
+  display: block;
+  content: attr(data-title);
+  font-weight: 600;
+  margin-bottom: 0.6em;
+}
+table {
+  border-collapse: collapse;
+  font-variant-numeric: tabular-nums;
+}
+td,
+th {
+  padding: 0.25em 0.65em;
+  text-align: start;
+  border-bottom: 1px solid light-dark(#dededb, #414144);
+}
+.nkzw-deck-appearance {
+  position: fixed;
+  inset-block-start: 0;
+  inset-inline-end: 0;
+  padding: 16px;
+  z-index: 4;
+  background: transparent;
+}
+@media (hover: hover) {
+  .nkzw-deck-appearance:not(:hover, :focus-within) {
+    opacity: 0;
+  }
+}
+@media print {
+  .nkzw-deck-appearance {
+    display: none;
+  }
+}

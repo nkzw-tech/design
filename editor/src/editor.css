@@ -1,0 +1,286 @@
+.nkzw-markdown-content {
+  caret-color: var(--nkzw-accent);
+  color: var(--nkzw-text);
+  font: var(--nkzw-editor-size, 15px) / 1.6 var(--nkzw-font);
+  min-width: 0;
+  outline: none;
+  overflow-wrap: anywhere;
+  padding: var(--nkzw-editor-padding, 16px);
+  white-space: pre-wrap;
+}
+
+.nkzw-markdown-content ::selection {
+  background: var(--nkzw-nav-selected);
+}
+
+.nkzw-markdown-content :is(ul, ol) {
+  margin-block: 0.375em;
+}
+
+.nkzw-markdown-content > :last-child {
+  margin-block-end: 0;
+}
+
+.nkzw-markdown-content :is(h1, h2, h3, h4, h5, h6) {
+  line-height: 1.2;
+  margin: 0.8em 0 0.35em;
+}
+
+.nkzw-markdown-content h1 {
+  font-size: 2em;
+}
+
+.nkzw-markdown-content h3 {
+  font-size: 1.25em;
+}
+
+.nkzw-markdown-content ul {
+  list-style: outside disc;
+}
+
+.nkzw-markdown-content ol {
+  list-style: outside decimal;
+}
+
+.nkzw-markdown-content :is(ul, ol) {
+  padding-inline-start: 22px;
+}
+
+.nkzw-markdown-content li > p {
+  margin-block: 0;
+}
+
+.nkzw-markdown-content li::marker {
+  color: var(--nkzw-accent);
+}
+
+.nkzw-markdown-editor .nkzw-markdown-content ul[data-type='taskList'] {
+  list-style: none;
+  padding-inline-start: 2px;
+}
+
+.nkzw-markdown-content li[data-checked] {
+  align-items: flex-start;
+  display: flex;
+  gap: 8px;
+}
+
+.nkzw-markdown-content li[data-checked] > div {
+  flex: 1;
+  min-width: 0;
+}
+
+.nkzw-markdown-content input[type='checkbox'] {
+  accent-color: var(--nkzw-accent-fill);
+  margin: 0;
+}
+
+.nkzw-markdown-content a {
+  color: var(--nkzw-accent);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+.nkzw-markdown-content :is(code, pre, .nkzw-markdown-source) {
+  font-family: var(--nkzw-mono);
+}
+
+.nkzw-markdown-content :not(pre) > code {
+  background: var(--nkzw-subtle);
+  border-radius: calc(4px * var(--nkzw-radius-scale));
+  padding: 1px 4px;
+}
+
+.nkzw-markdown-content pre {
+  background: var(--nkzw-subtle);
+  border: 1px solid var(--nkzw-border);
+  border-radius: calc(16px * var(--nkzw-radius-scale));
+  font-size: 0.9em;
+  overflow: auto;
+  padding: 10px 12px;
+  white-space: pre;
+}
+
+.nkzw-markdown-content blockquote {
+  border-inline-start: 3px solid var(--nkzw-accent);
+  margin-inline: 0;
+  padding-inline: 12px;
+}
+
+.nkzw-markdown-content hr {
+  border: 0;
+  border-top: 1px solid var(--nkzw-border);
+  margin-block: 12px;
+}
+
+.nkzw-markdown-content .tableWrapper {
+  overflow: auto;
+}
+
+.nkzw-markdown-content table {
+  border-collapse: collapse;
+  width: 100%;
+}
+
+.nkzw-markdown-content :is(th, td) {
+  border-bottom: 1px solid var(--nkzw-border);
+  padding: 5px 9px;
+  text-align: start;
+  vertical-align: top;
+}
+
+.nkzw-markdown-content :is(th, .selectedCell) {
+  background: var(--nkzw-subtle);
+}
+
+.nkzw-markdown-content :is(img, video) {
+  height: auto;
+  max-width: 100%;
+}
+
+.nkzw-markdown-content .ProseMirror-selectednode {
+  outline: 1px solid var(--nkzw-accent);
+}
+
+.nkzw-markdown-editor[data-empty] .nkzw-markdown-content::before {
+  color: var(--nkzw-muted);
+  content: attr(data-placeholder);
+  float: left;
+  height: 0;
+  pointer-events: none;
+}
+
+.nkzw-markdown-editor {
+  container: nkzw-editor / inline-size;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+  color: var(--nkzw-text);
+}
+.nkzw-markdown-editor[data-variant='embedded'] {
+  background: var(--nkzw-surface);
+  border: 1px solid var(--nkzw-border);
+  border-radius: calc(22px * var(--nkzw-radius-scale));
+  overflow: hidden;
+}
+.nkzw-markdown-editor[data-variant='embedded']:has(
+    .nkzw-markdown-content[contenteditable='true']:focus
+  ) {
+  border-color: color-mix(in srgb, var(--nkzw-text) 18%, var(--nkzw-border));
+}
+.nkzw-markdown-editor > div:has(> .nkzw-markdown-content) {
+  min-height: 0;
+  overflow: auto;
+  flex: 1;
+}
+.nkzw-markdown-editor .nkzw-markdown-content {
+  min-height: 100%;
+}
+.nkzw-markdown-content .nkzw-checkbox {
+  min-height: 1.6em;
+  --nkzw-checkbox-size: 16px;
+  gap: 0;
+}
+@media (forced-colors: none) {
+  .nkzw-markdown-content .nkzw-checkbox input {
+    width: 24px;
+    height: 24px;
+    margin-inline: -4px;
+    border: 4px solid transparent;
+    background-clip: padding-box;
+    outline-offset: 0;
+  }
+  .nkzw-markdown-content .nkzw-checkbox input:not(:checked) {
+    box-shadow: inset 0 0 0 1.5px var(--nkzw-muted);
+  }
+}
+.nkzw-markdown-content li[data-checked='true'] > div > p:first-child {
+  color: var(--nkzw-muted);
+  text-decoration: line-through;
+}
+.nkzw-markdown-editor .nkzw-markdown-content p {
+  margin-block: 0;
+  color: inherit;
+  max-width: none;
+}
+.nkzw-markdown-tools {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 8px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--nkzw-border);
+}
+.nkzw-markdown-tools button {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: calc(12px * var(--nkzw-radius-scale));
+  color: var(--nkzw-muted);
+  cursor: pointer;
+}
+.nkzw-markdown-tools button:hover {
+  background: var(--nkzw-hover);
+  color: var(--nkzw-text);
+}
+.nkzw-markdown-tools button[aria-pressed='true'],
+.nkzw-markdown-tools button[aria-expanded='true'] {
+  background: var(--nkzw-nav-selected);
+  color: var(--nkzw-accent);
+}
+.nkzw-markdown-tools button:focus-visible {
+  outline: 2px solid var(--nkzw-focus);
+}
+.nkzw-markdown-tools .nkzw-button[data-icon-only] {
+  --nkzw-button-icon: 18px;
+  margin-inline-start: auto;
+}
+.nkzw-markdown-editor .nkzw-markdown-content li > div > p {
+  margin: 0;
+}
+.nkzw-markdown-editor .nkzw-markdown-content h2 {
+  font-size: 1.4em;
+  margin-block: 0.8em 0.35em;
+}
+.nkzw-markdown-editor .nkzw-markdown-content > :first-child {
+  margin-block-start: 0;
+}
+@container nkzw-editor (width < 338px) {
+  .nkzw-markdown-tools {
+    padding: 4px;
+    gap: 0;
+  }
+  .nkzw-markdown-tools button {
+    width: calc(100% / 9);
+    min-width: 0;
+  }
+}
+@container nkzw-editor (width < 224px) {
+  .nkzw-markdown-tools button {
+    width: 20%;
+  }
+}
+
+.nkzw-link-popup {
+  display: flex;
+  align-items: center;
+  width: min(352px, calc(100vw - 20px));
+  gap: 4px;
+  padding: 8px;
+}
+.nkzw-link-popup .nkzw-input {
+  min-width: 0;
+  flex: 1;
+}
+.nkzw-link-popup .nkzw-input:focus-visible {
+  outline: 2px solid var(--nkzw-border);
+  outline-offset: 1px;
+}
+.nkzw-link-popup .nkzw-button {
+  white-space: nowrap;
+}

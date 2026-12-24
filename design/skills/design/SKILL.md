@@ -1,0 +1,56 @@
+---
+name: design
+description: Build or refine apps, components and interfaces with @nkzw/design and the Apollo preset. Use for layout, styling, interaction design and visual review.
+---
+
+Start with the task someone needs to complete. Preserve the host app’s design choices and framework. Explicit requests take precedence over these defaults.
+
+## First adoption
+
+For an existing app, inspect its theme and start with one representative screen. For a new app, use the requested starter and set the theme on the app root. Reuse preferences from the project, prompt or CLI. Ask once about any missing choices and offer the defaults together.
+
+- Accent uses `data-nkzw-accent` with blue (default), purple, pink, red, orange, green or teal.
+- Corners use `data-nkzw-shape` with `default` (Apollo squircle), `softer`, `tighter`, `rounded` or `rectangular` (square).
+- Control size uses `data-density`. Omit it for the default or choose `compact`, `large` or `touch`.
+
+Offer the [live preview](https://design.nakazawa.tech) or `pnpx @nkzw/design setup` for guided selection. For automation, pass `--project existing|new`, `--accent`, `--shape`, `--density` and `--json` to generate the same settings and prompt without questions. Setup prints guidance and leaves project files untouched.
+
+Keep these choices in one place and skip onboarding for routine changes, mockups and reports.
+
+## Choose the smallest useful layer
+
+- In a React app, install `@nkzw/design` locally. Import controls from `@nkzw/design` and set `data-nkzw="auto"` on a common ancestor. Follow system appearance. Show a picker only when switching is a feature.
+- For a custom design, use the unstyled exports from `@nkzw/design/unstyled` or import `@nkzw/design/tokens.css` alone. For plain HTML, bundle `@nkzw/design/apollo.css` and use the [markup guide](../report/references/html.md#use-the-shared-controls).
+- Use `nkzw-` for design system classes, `data-nkzw-` for namespaced attributes and `--nkzw-` for CSS variables. Use Apollo components for both the surrounding UI and the examples inside it. Prefer the real interaction over a visual imitation. For missing complex interactions, prefer unstyled Base UI primitives. Avoid shadcn/ui and generators that copy controls into the app. Keep rich text optional with `@nkzw/design-editor`.
+- Use [$report](../report/SKILL.md) for findings and [$mockup](../mockup/SKILL.md) for design choices.
+- When asked to create a presentation, start with `pnpx create-remdx <project-name>` and use `@nkzw/design/remdx` for Apollo styling.
+
+## Compose the page
+
+- Make the main action and reading order obvious. Group related elements with whitespace. Use `Box` for a bounded section, `Card` for an elevated item and `ProjectCard` for a project link. Keep content styling in the app.
+- Use `Stack` and `VStack` from `@nkzw/stack` for flex layouts. Use `Grid` and `spacing` from `@nkzw/design/layout` for columns and gaps. Start with 4 px for a label and value, 8 for controls, 12 for stacks, 16 for grids, 24 for features and 32 or 48 between sections. Stay on the 4 px scale unless an optical constraint warrants an exception.
+- Use sentence case throughout. Preserve names, acronyms, code and quotes. Keep headings, subtitles and standalone copy to one sentence each. Omit decorative numbering, status dots, redundant labels, branding and asides. Check the edges for filler like “Sample data”, “Try it” or “Saved locally”.
+- Use `NumberInput` for typed numbers and size it to the expected value. Set `decimal` for fractions and `signed` for negative values. For plain HTML, use a text input with the appropriate keyboard hint. Avoid native number spinners.
+- Use `Note` for inline guidance. Omit the title for compact warnings. In Markdown, put `> [!TIP]` or `> [!CONTEXT]` on the first line of a quote for a blue tip or gray context.
+- For multiline prose and feedback, use `<MarkdownEditor ariaLabel="Notes" toolbar={false} />` from `@nkzw/design-editor`. Use `MarkdownSource` from `@nkzw/design-editor/source` to edit literal Markdown. Avoid resize handles.
+- Align a heading and its adjacent subtitle on the text baseline. Wrap the subtitle below on narrow screens.
+- Render Markdown with `Markdown` from `@nkzw/design/markdown`. Use `headingOffset={1}` under a page title.
+- Use `CodeBlock` from `@nkzw/design/code-block` for Fira Code and Licht/Dunkel highlighting.
+- Inherit typography and colors. Use `--nkzw-accent` for text and focus, `--nkzw-accent-fill` for solid controls. Blue is the default. Set `data-nkzw-accent` on a section to change it. Keep light-mode buttons light, never black. Reserve success and danger for their meanings.
+- Inherit the default curve. Use `--nkzw-radius` for controls, `--nkzw-panel-radius` for panels and `nkzw-round` for circles. `data-nkzw-shape` accepts `default`, `softer`, `tighter`, `rounded` or `rectangular`. Unsupported browsers get the smaller rounded radii.
+
+## Choose an interaction
+
+Use the [optional interaction guide](interactions.md) for scrubbing inputs, linked charts, interactive equations, animated numbers, image comparisons, layers and collections. Import only the modules the task needs. Keep labels and controls steady while values change.
+
+For direct editing, consider `DirectManipulation` for a path or filmstrip, `SelectiveUndo` for independent changes, `SharedFraming` for synchronized crops and `ElasticBudget` for a fixed total.
+
+## Make interactions predictable
+
+- Associate labels, hints and errors with `Field` or `Fieldset`. Use `Switch` for immediate preferences and `Checkbox` for form choices. Put an accessible × inside search fields and retain focus after clearing.
+- Use text in menus. Add Phosphor icons when they help distinguish actions or scan long lists. Import individual icons by path. Give icon-only actions accessible names.
+- Pass async work to `action`, for example `<Button action={save}>Save</Button>`. Keep typing synchronous. Keep pending labels stable. Only use `pendingLabel` with a `fixedWidth` in pixels that fits both labels. Reserve room for errors and recovery. Use shimmer only while content is loading.
+- Use Apollo’s `--nkzw-duration-*` and `--nkzw-ease*` tokens inside `@media (prefers-reduced-motion: no-preference)`. Keep routine feedback at 80–180 ms (`instant`, `fast`, `normal`, `press`). Reserve longer motion for lift, playful scaling and larger entrances. Use springs for tactile feedback and make exits as fast as or faster than entrances.
+- Animate specific properties, usually opacity, translation or scale. Avoid layout changes and never use `transition: all`. Keep typing, focus and direct manipulation immediate.
+- Consider React’s `<ViewTransition>` when it clarifies a change. Respect reduced motion. For requested shaders, use Paper Shaders in the host app with a static fallback.
+- Check narrow and wide layouts, both appearances, keyboard navigation and visible focus. Exercise long labels, empty results, pending, failure and retry. Verify controls stay in place throughout.

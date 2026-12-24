@@ -1,0 +1,4 @@
+interface:
+  display_name: 'design'
+  short_description: 'Build apps and mockups with Apollo and @nkzw/design'
+  default_prompt: 'Use $design to build this interface with Apollo components.'

@@ -1,0 +1,30 @@
+@layer nkzw {
+  .nkzw-linked-exploration {
+    width: 100%;
+    container: nkzw-linked / inline-size;
+    font-variant-numeric: tabular-nums;
+  }
+  .nkzw-linked-body,
+  .nkzw-linked-graphs {
+    display: grid;
+    gap: 24px;
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .nkzw-linked-controls {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: 20px;
+  }
+  @container nkzw-linked (width >= 530px) {
+    .nkzw-linked-body:has(.nkzw-linked-details) {
+      grid-template-columns: minmax(0, 1fr) minmax(160px, 30%);
+    }
+  }
+  @container nkzw-linked (width < 290px) {
+    .nkzw-linked-graphs .nkzw-plot-ticks span:nth-child(even):not(:last-child) {
+      display: none;
+    }
+  }
+}

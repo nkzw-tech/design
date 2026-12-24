@@ -1,0 +1,38 @@
+@layer nkzw {
+  /* Rounded corners are the baseline, including explicit presets on older browsers. */
+  :where(:root, [data-nkzw-shape]) {
+    --nkzw-shape: round;
+    --nkzw-switch-radius: 10px;
+    --nkzw-radius-scale: calc(1 / 3);
+  }
+
+  @supports (corner-shape: superellipse(1.74)) {
+    :where(
+      :root:not([data-nkzw-shape]),
+      [data-nkzw-shape='default'],
+      [data-nkzw-shape='softer'],
+      [data-nkzw-shape='tighter']
+    ) {
+      --nkzw-radius-scale: 1;
+      --nkzw-shape: superellipse(1.74);
+    }
+    [data-nkzw-shape='softer'] {
+      --nkzw-shape: superellipse(1.3);
+    }
+    [data-nkzw-shape='tighter'] {
+      --nkzw-shape: superellipse(2.4);
+    }
+  }
+
+  [data-nkzw-shape='rectangular'] {
+    --nkzw-radius-scale: 0;
+    --nkzw-switch-radius: 0px;
+  }
+
+  /* Resolve lengths again at each boundary so a nested preset keeps the current density. */
+  :where(:root, [data-nkzw], [data-nkzw-shape]) {
+    --nkzw-radius: calc(var(--nkzw-base-radius, 16px) * var(--nkzw-radius-scale));
+    --nkzw-panel-radius: calc(var(--nkzw-base-panel-radius, 32px) * var(--nkzw-radius-scale));
+    --nkzw-avatar-radius: calc(38% * var(--nkzw-radius-scale));
+  }
+}

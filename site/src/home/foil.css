@@ -1,0 +1,93 @@
+.folio .card-scan {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  cursor: pointer;
+  --foil-angle: calc(90deg + 0.3 * var(--card-light-x, 50%));
+  --foil-window: url('./assets/base.svg');
+  --foil-light-y: calc(14% + var(--card-light-y, 50%) * 0.38);
+  --foil-opacity: 0.42;
+}
+.folio .card-scan img {
+  display: block;
+  width: 100%;
+  margin-bottom: 0;
+}
+.folio .card-scan-shine,
+.folio .card-scan-shine::before,
+.folio .card-scan-shine::after {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  content: '';
+}
+.folio .card-scan-shine::before,
+.folio .card-scan-shine::after {
+  opacity: var(--foil-opacity);
+  mask-composite: intersect;
+  mask-mode: alpha;
+  mask-repeat: no-repeat;
+  mask-size: 100% 100%;
+}
+.folio .card-scan-shine::before {
+  background-image: repeating-linear-gradient(
+    var(--foil-angle, 116deg),
+    #416afb17 0%,
+    #2d84f5aa 11%,
+    #38e6c98a 20%,
+    #e3ee628a 27%,
+    #f682497f 36%,
+    #ed52aa8a 44%,
+    #684efa17 56%
+  );
+  background-position: var(--card-light-x, 50%) var(--card-light-y, 50%);
+  background-size: 225% 150%;
+  mask-image:
+    var(--foil-window),
+    radial-gradient(
+      ellipse 65% 34% at var(--card-light-x, 50%) var(--foil-light-y),
+      #000 10%,
+      #0008 52%,
+      transparent 100%
+    );
+  mix-blend-mode: color-dodge;
+}
+.folio .card-scan-shine::after {
+  background: radial-gradient(
+    circle at var(--card-light-x, 50%) var(--card-light-y, 50%),
+    #ffffff9c,
+    transparent 33%
+  );
+  mask-image: var(--foil-window);
+  mix-blend-mode: screen;
+}
+.folio .card-scan:hover,
+.folio button:focus-visible .card-scan,
+.folio .cardDetail .card-scan {
+  --foil-opacity: 0.94;
+}
+.folio .cardDetail .card-scan {
+  width: min(100%, 40dvh);
+}
+.folio .card-face {
+  display: block;
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .folio .card-face {
+    transition:
+      transform var(--nkzw-duration-normal) var(--nkzw-ease-out),
+      translate var(--nkzw-duration-normal) var(--nkzw-ease-out);
+  }
+  .folio .card-scan:hover .card-face,
+  .folio .card-scan:active .card-face {
+    transform: perspective(780px) rotateX(var(--card-tilt-x, 0deg))
+      rotateY(var(--card-tilt-y, 0deg));
+    transition-duration: var(--nkzw-duration-instant), var(--nkzw-duration-normal);
+  }
+  .folio button:hover .card-face {
+    translate: 0 -4px;
+  }
+}

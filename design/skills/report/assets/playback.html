@@ -1,0 +1,42 @@
+<main class="nkzw-page nkzw-report">
+  <h1 class="nkzw-title">Two workers drain the queue in half the time</h1>
+  <p>In this simulation, each worker finishes one job per round with no coordination cost.</p>
+  <div class="nkzw-panel queue" data-nkzw-player>
+    <section data-nkzw-step="Ready">Jobs remaining · 4 vs 4</section>
+    <section data-nkzw-step="First round">Jobs remaining · 3 vs 2</section>
+    <section data-nkzw-step="Second round">Jobs remaining · 2 vs 0</section>
+    <section data-nkzw-step="Third round">Jobs remaining · 1 vs 0</section>
+    <section data-nkzw-step="Fourth round">Jobs remaining · 0 vs 0</section>
+    <div class="nkzw-stack queues" aria-hidden="true">
+      One worker
+      <div class="nkzw-bar-track"><span></span></div>
+      Two workers
+      <div class="nkzw-bar-track"><span></span></div>
+    </div>
+  </div>
+</main>
+<style>
+  .queues {
+    margin-block-start: var(--nkzw-space-16);
+  }
+  .queues .nkzw-bar-track span {
+    background: var(--nkzw-accent-fill);
+    width: calc(100% - var(--nkzw-step-index, 0) * 25%);
+  }
+  .queues .nkzw-bar-track:last-child span {
+    width: max(0%, 100% - var(--nkzw-step-index, 0) * 50%);
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .queues .nkzw-bar-track span {
+      transition: width 350ms ease-out;
+    }
+  }
+  .queue:not(:has(.nkzw-player)) .queues {
+    display: none;
+  }
+  @media print {
+    .queues {
+      display: none;
+    }
+  }
+</style>

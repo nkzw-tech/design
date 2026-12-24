@@ -1,0 +1,39 @@
+{
+  "extends": "../tsconfig.build.json",
+  "compilerOptions": {
+    "outDir": "dist",
+    "paths": { "@nkzw/design/emoji": ["./src/emoji.tsx"] },
+    "rootDir": "src"
+  },
+  "include": [
+    "src/index.tsx",
+    "src/setup.ts",
+    "src/unstyled.tsx",
+    "src/remdx.ts",
+    "src/code.js",
+    "src/reports.js",
+    "src/document.js",
+    "src/highlight-blocks.js",
+    "src/themes/*.json",
+    "src/emoji.tsx",
+    "src/mockups.tsx",
+    "src/charts.tsx",
+    "src/CodeBlock.tsx",
+    "src/Markdown.tsx",
+    "src/ExpandableSurface.tsx",
+    "src/ImageAtmosphere.tsx",
+    "src/DirectManipulation.tsx",
+    "src/ElasticBudget.tsx",
+    "src/SelectiveUndo.tsx",
+    "src/SharedFraming.tsx",
+    "src/ExplodedView.tsx",
+    "src/InteractiveEquation.tsx",
+    "src/LinkedExploration.tsx",
+    "src/CardStack.tsx",
+    "src/Scrubber.tsx",
+    "src/AnimatedNumber.tsx",
+    "src/ComparisonLens.tsx",
+    "src/ImageAccent.tsx",
+    "src/GenerativeMark.tsx"
+  ]
+}

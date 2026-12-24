@@ -1,0 +1,68 @@
+@layer nkzw {
+  .nkzw-notification {
+    position: fixed;
+    z-index: 96;
+    inset-block-start: calc(env(safe-area-inset-top, 0px) + 18px);
+    left: 50%;
+    translate: -50% 0;
+    display: flex;
+    align-items: center;
+    gap: var(--nkzw-space-8);
+    width: max-content;
+    max-width: min(620px, 100% - 24px);
+    box-sizing: border-box;
+    padding: 8px 13px;
+    min-height: 38px;
+    color: var(--nkzw-text);
+    background: var(--nkzw-surface);
+    border: 1px solid var(--nkzw-border);
+    border-radius: calc(17px * var(--nkzw-radius-scale));
+    --nkzw-notification-shadow: black;
+    box-shadow:
+      0 2px 4px -2px color-mix(in srgb, var(--nkzw-notification-shadow) 12%, transparent),
+      0 6px 24px -8px color-mix(in srgb, var(--nkzw-notification-shadow) 22%, transparent);
+    font: 600 13px/1.25 var(--nkzw-font);
+    overflow-wrap: anywhere;
+  }
+  .nkzw-notification:has(.nkzw-notification-dismiss) {
+    padding-inline-end: 8px;
+  }
+  .nkzw-notification[data-tone='success'] {
+    background: color-mix(in srgb, var(--nkzw-success) 10%, var(--nkzw-surface));
+    border-color: color-mix(in srgb, var(--nkzw-success) 18%, var(--nkzw-surface));
+    color: color-mix(in srgb, var(--nkzw-success) 36%, var(--nkzw-text));
+    --nkzw-notification-shadow: color-mix(in srgb, var(--nkzw-success) 72%, black);
+  }
+  .nkzw-notification > .nkzw-button {
+    --nkzw-height: 20px;
+    --nkzw-button-icon: 13px;
+    padding: 0;
+    font: inherit;
+    color: inherit;
+    border-radius: calc(10px * var(--nkzw-radius-scale));
+    flex-shrink: 0;
+  }
+  .nkzw-notification > .nkzw-notification-action {
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    min-width: 0;
+    max-width: 44%;
+    white-space: normal;
+  }
+  .nkzw-notification > .nkzw-notification-action:hover {
+    text-decoration: none;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-notification {
+      transition:
+        opacity var(--nkzw-duration-press) var(--nkzw-ease),
+        translate var(--nkzw-duration-enter) var(--nkzw-ease-enter);
+    }
+    @starting-style {
+      .nkzw-notification {
+        opacity: 0;
+        translate: -50% calc(-100% - 24px);
+      }
+    }
+  }
+}

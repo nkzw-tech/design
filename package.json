@@ -1,0 +1,52 @@
+{
+  "name": "@nkzw/design-workspace",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "vp run build:site && node scripts/build.js",
+    "build:package": "vp run --filter @nkzw/design-editor build && vp run --filter @nkzw/design build",
+    "build:site": "vp run build:package && vp run --filter @nkzw/design-site build",
+    "deploy:site": "vp run --filter @nkzw/design-site deploy",
+    "dev": "vp run build:package && vp run --filter @nkzw/design-site dev",
+    "prepare": "vp config",
+    "preview": "vp run --filter @nkzw/design-site preview",
+    "report": "node design/scripts/report.js",
+    "test": "vp run test:all",
+    "test:browser": "node scripts/test.js",
+    "test:compiler": "node scripts/test-compiler.js",
+    "test:focus": "vp run build:package && node scripts/build.js && node scripts/test.js",
+    "test:pack": "node scripts/test-pack.js"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter": "^5.2.5",
+    "@nkzw/design": "workspace:*",
+    "@nkzw/design-editor": "workspace:*",
+    "@nkzw/eslint-plugin": "^3.0.0",
+    "@nkzw/oxlint-config": "^4.2.1",
+    "@nkzw/remdx": "21.1.1",
+    "@nkzw/typeahead": "^1.1.0",
+    "@nkzw/vite-plugin-remdx": "21.1.1",
+    "@phosphor-icons/react": "2.1.10",
+    "@types/node": "^26.6.12",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "eslint-plugin-perfectionist": "^5.14.0",
+    "eslint-plugin-workspaces": "^0.12.1",
+    "oxc-transform-react": "catalog:",
+    "oxlint": "^1.99.0",
+    "playwright": "1.66.0",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsrs": "7.1.0",
+    "vite": "catalog:",
+    "vite-plus": "catalog:",
+    "vitest": "catalog:",
+    "vitest-pool-fastforks": "0.1.8"
+  },
+  "engines": {
+    "node": ">=26.12.0",
+    "pnpm": ">=11.0.0"
+  },
+  "packageManager": "pnpm@12.30.1"
+}

@@ -1,0 +1,361 @@
+import assert from 'node:assert/strict';
+import { setupPlan } from '@nkzw/design/setup';
+import { chromium, webkit } from 'playwright';
+import { preview } from 'vite-plus';
+
+// Exercise Void's production worker, including SSR and client navigation.
+process.chdir('site');
+const server = await preview({
+  logLevel: 'error',
+  preview: { host: '127.0.0.1', port: 0 },
+});
+async function check(engine) {
+  const browser = await engine.launch();
+  try {
+    const page = await browser.newPage({ reducedMotion: 'reduce' });
+    page.setDefaultTimeout(5000);
+    const errors = [];
+    page.on('pageerror', (error) => errors.push(error.message));
+    await page.addInitScript(() => {
+      Object.defineProperty(navigator, 'clipboard', {
+        value: {
+          writeText: async (text) => {
+            window.copied = text;
+          },
+        },
+      });
+    });
+    const button = (name) => page.getByRole('button', { exact: true, name });
+    const choice = (name) =>
+      page
+        .locator('label:visible')
+        .filter({ hasText: new RegExp('^' + name + '$') })
+        .first()
+        .click();
+    const control = (name) => page.getByLabel(name, { exact: true });
+    const labels = (name) => control(name).locator('option').allTextContents();
+    async function checkStyleFields() {
+      assert.deepEqual(await labels('Size'), ['Compact', 'Default', 'Large', 'Touch']);
+      assert.deepEqual(await labels('Shape'), [
+        'Rounded',
+        'Softer squircle',
+        'Squircle',
+        'Tighter squircle',
+        'Rectangular',
+      ]);
+    }
+    const home = page.locator('.home');
+    const prefetch = page.waitForRequest(
+      (request) =>
+        request.resourceType() === 'fetch' && new URL(request.url()).pathname === '/components',
+    );
+    // Hold the prompt font past hydration to catch a first paint with fallback metrics.
+    const font = Promise.withResolvers();
+    await page.route('**/FiraCode-Regular*.woff2', async (route) => {
+      await font.promise;
+      await route.continue();
+    });
+    const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
+    await prefetch;
+    assert.equal(await page.locator('.intro').isVisible(), true);
+    assert.equal(await page.locator('#setup').isVisible(), false);
+    font.resolve();
+    await page.locator('#setup').waitFor();
+    await page.locator('.overview-preview .ProseMirror').waitFor();
+    const html = await response.text();
+    assert.match(html, /Start using Apollo today/);
+    assert.match(html, /<strong>Nakazawa Tech.*?Design System Apollo<\/strong>/);
+    assert.match(html, /<li>Run <code>pnpm add @nkzw\/design<\/code>/);
+    assert.match(html, /<title>Apollo · Nakazawa Tech<\/title>/);
+    assert.match(html, /width=device-width/);
+    await page.locator('.folio').waitFor({ state: 'attached' });
+    await page.locator('.units').waitFor({ state: 'attached' });
+    assert.equal(await page.locator('.showcase > div:visible').count(), 1);
+    await page.evaluate(() => {
+      window.sameDocument = true;
+    });
+    assert.equal(await page.locator('.sky canvas').count(), 0);
+    await checkStyleFields();
+    assert.equal(await control('Size').inputValue(), 'default');
+    assert.equal(await control('Shape').inputValue(), 'default');
+    await button('Purple').click();
+    await control('Shape').selectOption('rounded');
+    await control('Size').selectOption('large');
+    await control('Project').selectOption('new');
+    const { command, prompt } = setupPlan({
+      accent: 'purple',
+      density: 'large',
+      project: 'new',
+      shape: 'rounded',
+    });
+    const preview = page.getByRole('region', { name: 'Agent prompt' });
+    assert.equal(await preview.locator('li').count(), 4);
+    assert.equal(
+      await preview.locator('strong').textContent(),
+      "Nakazawa Tech's Design System Apollo",
+    );
+    assert.ok((await preview.textContent()).includes('data-nkzw-accent="purple"'));
+    assert.ok(await preview.evaluate((node) => node.scrollHeight <= node.clientHeight + 1));
+    const copyLayout = () =>
+      page
+        .locator('.copyActions')
+        .evaluate((node) => [node.offsetTop, node.offsetLeft, node.offsetWidth, node.offsetHeight]);
+    const initialLayout = await copyLayout();
+    await button('Copy command').click();
+    await page.waitForFunction((expected) => window.copied === expected, command);
+    await choice('Terminal');
+    assert.equal(await page.locator('.setupCommand').textContent(), command);
+    assert.equal(await page.locator('.setupCommand .flag').count(), 5);
+    assert.deepEqual(await copyLayout(), initialLayout);
+    await button('Copy prompt').click();
+    await page.waitForFunction((expected) => window.copied === expected, prompt);
+    const homeCards = home.locator('.overview-link');
+    assert.equal(await homeCards.count(), 12);
+    for (const [width, visible] of [
+      [390, 4],
+      [980, 6],
+      [1280, 12],
+    ]) {
+      await page.setViewportSize({ height: 720, width });
+      assert.equal(await homeCards.filter({ visible: true }).count(), visible);
+    }
+    await homeCards.first().click();
+    await page.waitForURL('**/components#card-stack');
+    await page.locator('.properties').waitFor();
+    await page.getByRole('link', { name: 'Apollo home' }).click();
+    await page.getByRole('link', { name: 'Explore all components' }).click();
+    await page.waitForURL('**/components');
+    assert.equal(await page.locator('.library').getAttribute('data-nkzw-accent'), 'purple');
+    await button('Preview settings').click();
+    await checkStyleFields();
+    assert.equal(await control('Size').inputValue(), 'large');
+    assert.equal(await control('Shape').inputValue(), 'rounded');
+    await control('Shape').selectOption('rectangular');
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { name: 'Apollo home' }).click();
+    assert.equal(await home.getAttribute('data-nkzw-shape'), 'rectangular');
+    assert.equal(await page.evaluate(() => window.sameDocument), true);
+    await control('Filter files').fill('rank');
+    await control('Filter files').press('Enter');
+    assert.equal(await page.locator('.diff .filebar b').textContent(), 'catalog/rank.ts');
+    await button('Clear search').click();
+    await choice('Inbox');
+    await control('Filter pull requests').fill('archived');
+    await page.locator('.inbox > button').click();
+    await control('Viewed').check();
+    await button('Review again').click();
+    await button('Codiff settings').click();
+    await page.getByText('Show line numbers').click();
+    await page.getByRole('slider', { name: 'Font size' }).press('ArrowRight');
+    await button('Diffs').click();
+    await control('Diff layout').selectOption('Split');
+    await page.getByText('Show unchanged lines').click();
+    await page.keyboard.press('Escape');
+    const patch = page.locator('.diff .code');
+    assert.equal(await patch.getAttribute('data-numbers'), 'false');
+    assert.equal(await patch.getAttribute('data-split'), 'true');
+    assert.equal(await patch.evaluate((node) => getComputedStyle(node).fontSize), '14px');
+    assert.equal(await patch.locator('.patchRow').count(), 1);
+    await page.setViewportSize({ height: 844, width: 390 });
+    await choice('Pocket Folio');
+    const progress = page.getByRole('progressbar', { name: 'Base Set' });
+    const stack = page.getByRole('slider', { name: 'Cards in binder' });
+    await choice('Deck');
+    await stack.press('ArrowRight');
+    assert.equal(await stack.getAttribute('aria-valuetext'), 'Venusaur');
+    await choice('Fan');
+    await choice('Missing');
+    await button('Add Blastoise to binder').click();
+    assert.equal(await progress.getAttribute('value'), '6');
+    assert.equal(await stack.getAttribute('aria-valuetext'), 'Blastoise');
+    assert.equal(await button('Blastoise').count(), 0);
+    await choice('All cards');
+    await control('Search cards').fill('Blastoise');
+    const scan = page.locator('.shelf .card-scan').first();
+    const face = scan.locator('.card-face');
+    await scan.hover({ position: { x: 24, y: 26 } });
+    assert.equal(await face.evaluate((node) => getComputedStyle(node).transform), 'none');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    await scan.hover({ position: { x: 35, y: 37 } });
+    await page.waitForFunction(() =>
+      getComputedStyle(document.querySelector('.shelf .card-face')).transform.startsWith(
+        'matrix3d',
+      ),
+    );
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    await button('Blastoise').click();
+    await button('Add to favorites').click();
+    await page.keyboard.press('Escape');
+    await choice('Athena Crisis');
+    await control('Unit').selectOption({ label: 'Infantry' });
+    assert.equal(await page.locator('.mixTracks span').count(), 3);
+    await control('Unit').selectOption({ label: 'Heavy tank' });
+    await button('Approve all').click();
+    await page.getByRole('spinbutton', { name: 'Shots' }).press('ArrowRight');
+    await button('Approve all').waitFor();
+    assert.equal(await page.locator('.mixTracks span').count(), 3);
+    assert.equal(await page.locator('.mixTiming .nkzw-number-text').textContent(), '920');
+    await page.getByRole('spinbutton', { name: 'Interval' }).press('Enter');
+    const interval = page.getByRole('textbox', { name: 'Interval' });
+    await interval.fill('200');
+    await interval.press('Enter');
+    assert.equal(await page.locator('.mixTiming .nkzw-number-text').textContent(), '640');
+    await choice('Sound');
+    await page.getByRole('spinbutton', { name: 'Pitch' }).press('ArrowRight');
+    assert.ok(await home.evaluate((node) => node.scrollWidth <= node.clientWidth));
+    await page
+      .locator('.switcher img')
+      .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    const examples = page.getByRole('radiogroup', { name: 'Explore examples' });
+    const choices = await examples.getByRole('radio').all();
+    assert.equal(choices.length, 7);
+    const offsets = new Set();
+    for (const choice of choices) {
+      await choice.check();
+      offsets.add(
+        await examples.evaluate(
+          (control) =>
+            document.querySelector('.showcase').getBoundingClientRect().top -
+            control.getBoundingClientRect().bottom,
+        ),
+      );
+    }
+    assert.equal(offsets.size, 1);
+    await examples.getByRole('radio', { name: 'fbtee' }).check();
+    const translation = page.locator('.translation');
+    await translation.getByRole('textbox').fill('Kai');
+    assert.match(await translation.locator('output').innerText(), /Bonjour, Kai/);
+    await translation.getByRole('combobox').selectOption('ar');
+    assert.equal(await translation.getAttribute('dir'), 'rtl');
+    assert.match(await translation.locator('output').innerText(), /مرحبًا، Kai/);
+    await page.getByRole('button', { name: 'こんにちは！' }).click();
+    assert.equal(await translation.getAttribute('dir'), 'ltr');
+    assert.equal(await translation.locator('output').innerText(), 'こんにちは、Kaiさん！');
+    await examples.getByRole('radio', { name: 'ReMDX' }).check();
+    const deck = page.getByRole('group', { name: 'Tokyo slides' });
+    assert.deepEqual(
+      await deck
+        .locator('.tokyoSlide')
+        .evaluateAll((slides) => slides.map((slide) => slide.dataset.theme)),
+      ['cover', 'sights', 'code', 'night'],
+    );
+    await button('Next slide').click();
+    await deck.getByRole('heading', { name: 'Tokyo sights' }).waitFor();
+    await button('Present').click();
+    const presentation = page.getByRole('dialog', { name: 'Tokyo' });
+    await presentation.getByRole('group', { name: 'Tokyo slides' }).press('ArrowRight');
+    await presentation.getByRole('heading', { name: 'Tokyo time' }).waitFor();
+    await page.keyboard.press('Escape');
+    await presentation.waitFor({ state: 'hidden' });
+    await deck.getByRole('heading', { name: 'Tokyo time' }).waitFor();
+    await deck.press('End');
+    await deck.getByRole('heading', { name: 'Tokyo at night' }).waitFor();
+    assert.equal(new URL(page.url()).hash, '#examples/remdx');
+    await examples.getByRole('radio', { name: 'fbtee' }).check();
+    assert.equal(await translation.getByRole('textbox').inputValue(), 'Kai');
+    await page.setViewportSize({ height: 920, width: 1360 });
+    await button('Copy install command').click();
+    await page.waitForFunction(() => window.copied === 'pnpx @nkzw/design install');
+    await page.getByRole('link', { name: /\$report/ }).click();
+    await button('Copy example prompt').click();
+    await page.waitForFunction(() => window.copied.startsWith('$report'));
+    await page.evaluate(() => {
+      window.copied = '';
+    });
+    assert.equal(await page.getByRole('radio', { name: 'Technical report' }).isChecked(), true);
+    const elapsed = page.getByRole('slider', { name: 'Elapsed time' });
+    await elapsed.press('End');
+    assert.equal(await elapsed.inputValue(), '906');
+    assert.equal(await page.locator('.musicGrid [aria-busy="true"]').count(), 0);
+    await button('90 ms').click();
+    assert.equal(await elapsed.inputValue(), '302');
+    await control('History delay').press('ArrowRight');
+    await page.getByText('Simulation at half speed', { exact: false }).waitFor();
+    await page.getByText('When does streaming help?').click();
+    await button('Try a 300 ms delay').click();
+    assert.equal(await page.locator('.traceReadout strong').textContent(), '0 ms');
+    const expand = page.getByRole('link', { exact: true, name: 'Expand' });
+    const reportPosition = await expand.evaluate((link) => {
+      window.scrollBy(0, link.getBoundingClientRect().top - 260);
+      return window.scrollY;
+    });
+    await expand.click();
+    await button('Source').click();
+    await button('Copy prompt').click();
+    await page.waitForFunction(() => window.copied.startsWith('$report'));
+    await page.keyboard.press('Escape');
+    await page.getByRole('link', { exact: true, name: 'Apollo' }).click();
+    await elapsed.waitFor();
+    await page.waitForFunction((y) => window.scrollY === y, reportPosition);
+    await expand.click();
+    await page.getByRole('link', { exact: true, name: 'Close' }).click();
+    await elapsed.waitFor();
+    await page.waitForFunction((y) => window.scrollY === y, reportPosition);
+
+    await page.getByRole('radio', { name: 'Design review' }).check();
+    await button('Copy example prompt').click();
+    await page.waitForFunction(() => window.copied.startsWith('$mockup'));
+    await choice('Viewfinder');
+    await button('Choose Viewfinder').click();
+    await button('Next').click();
+    const speech = page.locator('.nkzw-direct-scene .portSpeech');
+    await speech.click();
+    assert.equal(await speech.locator('b').textContent(), 'Sam');
+    await choice('Bottom');
+    assert.ok(
+      await speech.evaluate(
+        (node) =>
+          Math.abs(
+            node.getBoundingClientRect().bottom - node.parentElement.getBoundingClientRect().bottom,
+          ) < 1,
+      ),
+    );
+    await choice('Compact');
+    assert.equal(await speech.locator('img').count(), 0);
+    await choice('Inline');
+    await button('Choose Inline').click();
+    await button('Next').click();
+    await page.locator('.nkzw-direct-scene .portCommander').waitFor();
+    await button('Layers').click();
+    await button('Jetpack formation').click();
+    assert.equal(await button('Jetpack formation').getAttribute('aria-pressed'), 'false');
+    await button('Framing').click();
+    await page.locator('.portPlayer .nkzw-frame-source').waitFor();
+    await button('Framing').click();
+    await button('Choose Cut-in').click();
+    await button('Next').click();
+    await button('Choose Field receipt').click();
+    assert.equal(new URL(page.url()).hash, '#examples/mockup');
+    await expand.click();
+    await button('Clear Field receipt').waitFor();
+    await button('Combined preview').click();
+    await button('Play opening').click();
+    await button('Pause').click();
+    const opening = page.getByRole('slider', { name: 'Opening time' });
+    await opening.press('Home');
+    await page.locator('.nkzw-direct-scene .portBracket').waitFor({ state: 'attached' });
+    await opening.press('End');
+    await page.locator('.nkzw-direct-scene .portResult').waitFor({ state: 'attached' });
+    await page.reload();
+    await button('Play opening').waitFor();
+    await page.getByRole('link', { exact: true, name: 'Apollo' }).click();
+    await home.getByRole('button', { name: 'Play opening' }).waitFor();
+    await page.setViewportSize({ height: 844, width: 390 });
+    assert.ok(await home.evaluate((node) => node.scrollWidth <= node.clientWidth));
+    await page.goto(server.resolvedUrls.local[0] + '#button');
+    await page.waitForURL('**/components#button');
+    await page.locator('.properties').waitFor();
+    await page.waitForFunction(() => document.title === 'Button · Apollo');
+    assert.deepEqual(errors, []);
+  } finally {
+    await browser.close();
+  }
+}
+try {
+  const response = await fetch(server.resolvedUrls.local[0] + 'components');
+  assert.equal(response.status, 200);
+  assert.match(await response.text(), /class="library-header"/);
+  await Promise.all([chromium, webkit].map(check));
+} finally {
+  await server.close();
+}

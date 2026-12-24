@@ -1,0 +1,59 @@
+.apollo-logo {
+  position: relative;
+  display: inline-flex;
+  line-height: 1;
+  white-space: nowrap;
+  --nkzw-logo-size: 26px;
+}
+
+.apollo-logo > svg {
+  position: absolute;
+  width: var(--nkzw-logo-size);
+  height: var(--nkzw-logo-size);
+  pointer-events: none;
+  top: 0;
+}
+
+.apollo-logo .nkzw-holo {
+  line-height: var(--nkzw-logo-size);
+  padding-left: calc(var(--nkzw-logo-size) * 0.97);
+  --nkzw-holo-x: 34%;
+}
+
+/* Let the reflection cover the p below the line box without moving the text. */
+.apollo-logo .nkzw-holo > span {
+  inset-block: -0.1em;
+  padding-block: 0.1em;
+}
+
+/* Use the wordmark's full gradient and light position, clipped to the mark. */
+.apollo-logo .nkzw-holo > span::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+  background-clip: border-box;
+  mask: var(--nkzw-mark-mask) left center / var(--nkzw-logo-size) var(--nkzw-logo-size) no-repeat;
+}
+
+/* Void owns the document transition. Both routes share the same wordmark. */
+@media (prefers-reduced-motion: no-preference) {
+  :is(.intro, .library-brand) .apollo-logo {
+    view-transition-name: apollo;
+  }
+  ::view-transition-group(apollo) {
+    animation-duration: 260ms;
+    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
+  }
+  ::view-transition-old(root),
+  ::view-transition-new(root) {
+    animation-duration: 160ms;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) {
+    animation: none;
+  }
+}

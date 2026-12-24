@@ -1,0 +1,123 @@
+.nkzw-markdown-source-editor {
+  container-type: inline-size;
+  width: 100%;
+  min-width: 0;
+  box-sizing: border-box;
+  color: var(--nkzw-text);
+}
+.nkzw-markdown-source-editor[data-variant='embedded'] {
+  background: var(--nkzw-surface);
+  border: 1px solid var(--nkzw-border);
+  border-radius: calc(22px * var(--nkzw-radius-scale));
+  overflow: hidden;
+}
+.nkzw-markdown-source-editor[data-variant='embedded']:has(.cm-focused) {
+  border-color: color-mix(in srgb, var(--nkzw-text) 18%, var(--nkzw-border));
+}
+.nkzw-markdown-source-editor .cm-editor {
+  height: 100%;
+  min-height: 100%;
+  font-size: var(--nkzw-source-size, clamp(15px, 2.4cqi, 21.3333px));
+}
+.nkzw-markdown-source-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.nkzw-markdown-source-editor .cm-editor .cm-scroller {
+  container: markdown-source / inline-size;
+  font: 400 1em/1.715 var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
+  font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
+  letter-spacing: normal;
+  overflow: auto;
+  overscroll-behavior: contain;
+  -webkit-font-smoothing: antialiased;
+}
+.nkzw-markdown-source-editor .cm-scroller .cm-content {
+  --nkzw-source-margin: max(var(--nkzw-space-16, 16px), 50% - min(32ch, 320px));
+  box-sizing: border-box;
+  width: 100%;
+  padding-block: var(--nkzw-source-padding, var(--nkzw-space-16, 16px));
+  padding-inline: var(--nkzw-source-margin);
+  caret-color: var(--nkzw-source-caret, var(--nkzw-accent));
+}
+.nkzw-markdown-source-editor .cm-content .cm-line {
+  padding: 0;
+}
+.nkzw-markdown-source-editor .cm-content ::selection,
+.nkzw-markdown-source-editor .cm-content::selection {
+  background: color-mix(in srgb, var(--nkzw-source-caret, var(--nkzw-accent)) 22%, transparent);
+}
+.nkzw-markdown-source-editor .cm-placeholder,
+.nkzw-markdown-source-editor .nkzw-md-muted {
+  color: var(--nkzw-muted);
+}
+
+/* Only forced hanging needs to reserve a gutter in compact editors. */
+.nkzw-markdown-source-editor[data-heading-markers='hanging'] .cm-content {
+  padding-inline-start: max(7ch + var(--nkzw-space-16, 16px), var(--nkzw-source-margin));
+}
+.nkzw-markdown-source-editor[data-heading-markers='hanging'] .nkzw-md-heading {
+  text-indent: calc(-1 * var(--nkzw-md-hang));
+}
+/* The centered column plus "###### " and 16px of clearance on either side. */
+@container markdown-source (width >= calc(min(64ch, 640px) + 14ch + 32px)) {
+  .nkzw-markdown-source-editor[data-heading-markers='auto'] .nkzw-md-heading {
+    text-indent: calc(-1 * var(--nkzw-md-hang));
+  }
+}
+.nkzw-markdown-source-editor .nkzw-md-heading,
+.nkzw-markdown-source-editor .nkzw-md-strong {
+  font-weight: 600;
+}
+.nkzw-markdown-source-editor .nkzw-md-emphasis {
+  font-style: italic;
+}
+.nkzw-markdown-source-editor .nkzw-md-strike {
+  text-decoration: line-through;
+}
+.nkzw-markdown-source-editor :is(.nkzw-md-code, .nkzw-md-highlight) {
+  border-radius: calc(8px * var(--nkzw-radius-scale));
+  box-decoration-break: clone;
+}
+.nkzw-markdown-source-editor .nkzw-md-highlight {
+  background: var(--nkzw-selected);
+}
+.nkzw-markdown-source-editor .nkzw-md-code {
+  background: var(--nkzw-subtle);
+}
+.nkzw-markdown-source-editor .nkzw-md-url {
+  color: var(--nkzw-accent);
+  text-decoration: underline;
+  text-underline-offset: 0.19em;
+}
+.nkzw-markdown-source-editor .cm-content .nkzw-md-list {
+  padding-inline-start: min(45%, var(--nkzw-md-indent));
+  text-indent: max(-45%, calc(-1 * var(--nkzw-md-indent)));
+}
+.nkzw-markdown-source-editor .nkzw-md-token {
+  color: light-dark(var(--hls-light), var(--hls-dark));
+}
+
+/* Paint into the existing margins without moving the text or CodeMirror's caret. */
+.nkzw-markdown-source-editor .nkzw-md-fence {
+  position: relative;
+  isolation: isolate;
+}
+.nkzw-markdown-source-editor .nkzw-md-fence::before {
+  content: '';
+  position: absolute;
+  inset: 0 calc(-1 * var(--nkzw-space-8));
+  z-index: -1;
+  pointer-events: none;
+  background: var(--nkzw-subtle);
+  border-inline: 1px solid var(--nkzw-border);
+}
+.nkzw-markdown-source-editor .nkzw-md-fence-start::before {
+  border-top: 1px solid var(--nkzw-border);
+  border-top-left-radius: var(--nkzw-radius);
+  border-top-right-radius: var(--nkzw-radius);
+}
+.nkzw-markdown-source-editor .nkzw-md-fence-end::before {
+  border-bottom: 1px solid var(--nkzw-border);
+  border-bottom-left-radius: var(--nkzw-radius);
+  border-bottom-right-radius: var(--nkzw-radius);
+}

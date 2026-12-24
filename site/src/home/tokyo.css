@@ -1,0 +1,177 @@
+.tokyoDeck {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  container-type: inline-size;
+  min-width: 0;
+  background: var(--nkzw-surface);
+}
+.home .tokyoDeck:focus-visible {
+  outline-offset: -4px;
+  outline-color: var(--nkzw-focus);
+}
+.tokyoStage {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+  flex: 1;
+  min-height: clamp(300px, 47cqw, 540px);
+}
+.tokyoSlide {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 7cqw;
+  background: var(--nkzw-canvas);
+  pointer-events: none;
+  opacity: 0;
+}
+.tokyoSlide[aria-hidden='false'] {
+  z-index: 1;
+  opacity: 1;
+  pointer-events: auto;
+}
+.tokyoSlide h3 {
+  margin: 0;
+  font-weight: 680;
+  font-size: 6.5cqw;
+  line-height: 1.06;
+  letter-spacing: -0.057em;
+}
+.tokyoSlide img,
+.tokyoSlide:has(img)::before {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 14%;
+}
+.tokyoSlide:has(img) {
+  justify-content: flex-end;
+  color: white;
+  background: #071932;
+}
+.tokyoSlide:has(img)::before {
+  content: '';
+  z-index: 1;
+  background: linear-gradient(25deg, #060616b8, transparent 55%);
+}
+.tokyoSlide:has(img) h3 {
+  position: relative;
+  z-index: 1;
+  font-size: 12cqw;
+  text-shadow: 0 3px 30px #09132c55;
+}
+.tokyoSlide[data-theme='night'] {
+  justify-content: flex-start;
+}
+.tokyoSlide[data-theme='night'] h3 {
+  font-size: 7.5cqw;
+}
+.tokyoSlide[data-theme='night'] img {
+  object-position: center;
+}
+.tokyoSlide[data-theme='sights'] {
+  background:
+    radial-gradient(ellipse at 105% -20%, light-dark(#c4e8fe, #143952), transparent 70%),
+    var(--nkzw-canvas);
+}
+.tokyoSlide ul {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1.6cqw 5cqw;
+  margin: 4cqw 0 0;
+  padding-inline-start: 3.5cqw;
+  font-size: 3cqw;
+  letter-spacing: -0.035em;
+}
+.tokyoSlide li::marker {
+  color: var(--nkzw-accent);
+}
+.tokyoSlide pre {
+  margin: 3cqw 0 0;
+  padding: 2.8cqw;
+  font: 2.9cqw/1.42 var(--nkzw-mono);
+  letter-spacing: normal;
+  border-radius: var(--nkzw-panel-radius);
+  border: 1px solid var(--nkzw-border);
+  background: light-dark(#fffefc, #141414) !important;
+}
+.tokyoSlide pre code {
+  font: inherit;
+}
+[data-nkzw='dark'] .tokyoSlide pre span {
+  color: var(--shiki-dark, inherit) !important;
+}
+@media (prefers-color-scheme: dark) {
+  [data-nkzw='auto'] .tokyoSlide pre span {
+    color: var(--shiki-dark, inherit) !important;
+  }
+}
+.tokyoControls {
+  padding: 12px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 14px;
+  font-variant-numeric: tabular-nums;
+  color: var(--nkzw-muted);
+  border-top: 1px solid var(--nkzw-border);
+}
+.tokyoControls .present {
+  margin-left: auto;
+}
+.tokyoPresentation.nkzw-dialog {
+  width: 100%;
+  height: 100dvh;
+  max-height: none;
+  border-radius: 0;
+  border: none;
+}
+.tokyoPresentation .nkzw-dialog-content {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  padding: 0;
+  background: var(--nkzw-canvas);
+}
+.tokyoPresentation .tokyoDeck {
+  width: 100%;
+  margin-inline: auto;
+}
+.tokyoPresentation .tokyoStage {
+  container-type: size;
+  min-height: 0;
+}
+.tokyoPresentation .tokyoSlide {
+  max-width: 200cqh;
+  margin: auto;
+  padding: min(7cqw, 12cqh);
+  container-type: inline-size;
+}
+.tokyoPresentation .tokyoControls {
+  justify-content: center;
+}
+@container (width < 490px) {
+  .tokyoSlide pre {
+    font-size: 3.65cqw;
+  }
+  .tokyoSlide h3 {
+    font-size: 8cqw;
+  }
+  .tokyoSlide:has(img) h3 {
+    font-size: 16cqw;
+  }
+  .tokyoSlide ul {
+    font-size: 3.9cqw;
+    gap: 3cqw 6cqw;
+  }
+  .tokyoControls {
+    padding-inline: 8px;
+    gap: 8px;
+    font-size: 13px;
+  }
+}

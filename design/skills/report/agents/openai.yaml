@@ -1,0 +1,4 @@
+interface:
+  display_name: 'report'
+  short_description: 'Turn findings into interactive reports with Apollo'
+  default_prompt: 'Use $report to turn these findings into a report I can review.'

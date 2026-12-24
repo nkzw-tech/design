@@ -1,0 +1,256 @@
+{
+  "name": "@nkzw/design",
+  "version": "0.1.0",
+  "description": "Apollo, Nakazawa Tech’s design system for React apps, reports and mockups.",
+  "homepage": "https://design.nakazawa.tech/",
+  "bugs": {
+    "url": "https://github.com/nkzw-tech/design/issues"
+  },
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/nkzw-tech/design.git",
+    "directory": "design"
+  },
+  "bin": {
+    "design": "./scripts/cli.js"
+  },
+  "files": [
+    "dist",
+    "scripts/cli.js",
+    "scripts/report.js",
+    "skills",
+    "scripts/setup.js"
+  ],
+  "type": "module",
+  "sideEffects": [
+    "./dist/index.js",
+    "./dist/remdx.js",
+    "./dist/CodeBlock.js",
+    "./dist/Markdown.js",
+    "./dist/mockups.js",
+    "./dist/charts.js",
+    "**/*.css",
+    "./dist/layout.js",
+    "./dist/cards.js",
+    "./dist/emoji.js",
+    "./dist/CardStack.js",
+    "./dist/Scrubber.js",
+    "./dist/AnimatedNumber.js",
+    "./dist/ComparisonLens.js",
+    "./dist/ExpandableSurface.js",
+    "./dist/ImageAtmosphere.js",
+    "./dist/DirectManipulation.js",
+    "./dist/ElasticBudget.js",
+    "./dist/SelectiveUndo.js",
+    "./dist/SharedFraming.js",
+    "./dist/ExplodedView.js",
+    "./dist/InteractiveEquation.js",
+    "./dist/LinkedExploration.js"
+  ],
+  "imports": {
+    "#styles/*": {
+      "types": "./dist/styles.d.ts",
+      "node": "./dist/styles.js",
+      "default": "./dist/*.css"
+    },
+    "#styles/typeahead": {
+      "types": "./dist/styles.d.ts",
+      "node": "./dist/styles.js",
+      "default": "@nkzw/typeahead/style.css"
+    }
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "default": "./dist/index.js"
+    },
+    "./unstyled": {
+      "types": "./dist/unstyled.d.ts",
+      "default": "./dist/unstyled.js"
+    },
+    "./setup": {
+      "types": "./dist/setup.d.ts",
+      "default": "./dist/setup.js"
+    },
+    "./reports": {
+      "types": "./dist/reports.d.ts",
+      "default": "./dist/reports.js"
+    },
+    "./document": {
+      "types": "./dist/document.d.ts",
+      "default": "./dist/document.js"
+    },
+    "./code-block": {
+      "types": "./dist/CodeBlock.d.ts",
+      "default": "./dist/CodeBlock.js"
+    },
+    "./markdown": {
+      "types": "./dist/Markdown.d.ts",
+      "default": "./dist/Markdown.js"
+    },
+    "./mockups": {
+      "types": "./dist/mockups.d.ts",
+      "default": "./dist/mockups.js"
+    },
+    "./charts": {
+      "types": "./dist/charts.d.ts",
+      "default": "./dist/charts.js"
+    },
+    "./code": {
+      "types": "./dist/code.d.ts",
+      "default": "./dist/code.js"
+    },
+    "./tokens.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/tokens.css"
+    },
+    "./apollo.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/apollo.css"
+    },
+    "./layout.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/layout.css"
+    },
+    "./layout": {
+      "types": "./dist/layout.d.ts",
+      "default": "./dist/layout.js"
+    },
+    "./tag-input": {
+      "types": "./dist/TagInput.d.ts",
+      "default": "./dist/TagInput.js"
+    },
+    "./remdx.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/remdx.css"
+    },
+    "./remdx": {
+      "types": "./dist/remdx.d.ts",
+      "default": "./dist/remdx.js"
+    },
+    "./cards": {
+      "types": "./dist/cards.d.ts",
+      "default": "./dist/cards.js"
+    },
+    "./cards.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/cards.css"
+    },
+    "./emoji": {
+      "types": "./dist/emoji.d.ts",
+      "default": "./dist/emoji.js"
+    },
+    "./card-stack": {
+      "types": "./dist/CardStack.d.ts",
+      "default": "./dist/CardStack.js"
+    },
+    "./scrubber": {
+      "types": "./dist/Scrubber.d.ts",
+      "default": "./dist/Scrubber.js"
+    },
+    "./animated-number": {
+      "types": "./dist/AnimatedNumber.d.ts",
+      "default": "./dist/AnimatedNumber.js"
+    },
+    "./comparison-lens": {
+      "types": "./dist/ComparisonLens.d.ts",
+      "default": "./dist/ComparisonLens.js"
+    },
+    "./image-accent": {
+      "types": "./dist/ImageAccent.d.ts",
+      "default": "./dist/ImageAccent.js"
+    },
+    "./generative-mark": {
+      "types": "./dist/GenerativeMark.d.ts",
+      "default": "./dist/GenerativeMark.js"
+    },
+    "./expandable-surface": {
+      "types": "./dist/ExpandableSurface.d.ts",
+      "default": "./dist/ExpandableSurface.js"
+    },
+    "./image-atmosphere": {
+      "types": "./dist/ImageAtmosphere.d.ts",
+      "default": "./dist/ImageAtmosphere.js"
+    },
+    "./direct-manipulation": {
+      "types": "./dist/DirectManipulation.d.ts",
+      "default": "./dist/DirectManipulation.js"
+    },
+    "./elastic-budget": {
+      "types": "./dist/ElasticBudget.d.ts",
+      "default": "./dist/ElasticBudget.js"
+    },
+    "./selective-undo": {
+      "types": "./dist/SelectiveUndo.d.ts",
+      "default": "./dist/SelectiveUndo.js"
+    },
+    "./shared-framing": {
+      "types": "./dist/SharedFraming.d.ts",
+      "default": "./dist/SharedFraming.js"
+    },
+    "./exploded-view": {
+      "types": "./dist/ExplodedView.d.ts",
+      "default": "./dist/ExplodedView.js"
+    },
+    "./interactive-equation": {
+      "types": "./dist/InteractiveEquation.d.ts",
+      "default": "./dist/InteractiveEquation.js"
+    },
+    "./linked-exploration": {
+      "types": "./dist/LinkedExploration.d.ts",
+      "default": "./dist/LinkedExploration.js"
+    }
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "scripts": {
+    "build": "node ../scripts/prepare-package.js && tsrs -p tsconfig.build.json && node ../scripts/compile.js && node scripts/package.js",
+    "prepack": "vp -C .. run build:package"
+  },
+  "dependencies": {
+    "@base-ui/react": "^1.10.0",
+    "@clack/prompts": "^1.9.0",
+    "@nkzw/typeahead": "^1.1.0",
+    "@phosphor-icons/react": "2.1.10",
+    "@pierre/highlights": "0.7.0",
+    "@pierre/words": "0.3.0",
+    "gemoji": "8.1.0",
+    "parse5": "^8.1.1"
+  },
+  "devDependencies": {
+    "@nkzw/remdx": "21.1.1",
+    "@types/react": "catalog:",
+    "@types/react-dom": "catalog:",
+    "@vitejs/plugin-react": "catalog:",
+    "oxc-transform-react": "catalog:",
+    "react": "catalog:",
+    "react-dom": "catalog:",
+    "tsrs": "7.1.0",
+    "vite-plus": "catalog:"
+  },
+  "peerDependencies": {
+    "@nkzw/design-editor": "workspace:^",
+    "@nkzw/remdx": "^21.1.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0"
+  },
+  "peerDependenciesMeta": {
+    "@nkzw/design-editor": {
+      "optional": true
+    },
+    "react": {
+      "optional": true
+    },
+    "@nkzw/remdx": {
+      "optional": true
+    },
+    "react-dom": {
+      "optional": true
+    }
+  },
+  "engines": {
+    "node": ">=24.0.0"
+  }
+}

@@ -1,0 +1,96 @@
+@font-face {
+  font-family: Inter;
+  src: url('@fontsource-variable/inter/files/inter-latin-wght-normal.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+body {
+  margin: 0;
+}
+.examplePage,
+.examplePage * {
+  box-sizing: border-box;
+}
+.examplePage {
+  min-height: 100dvh;
+  padding: 0 clamp(12px, 3vw, 40px) 32px;
+  letter-spacing: -0.02em;
+}
+.examplePage > header,
+.exampleBody {
+  max-width: 1280px;
+  margin: auto;
+}
+.examplePage > header {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  min-height: 76px;
+}
+.examplePage > header > a {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 16px;
+  color: var(--nkzw-text);
+  text-decoration: none;
+  font-weight: 650;
+}
+.examplePage > header a:hover {
+  color: var(--nkzw-accent);
+}
+.examplePage h1 {
+  margin: 0;
+  font-size: 16px;
+  letter-spacing: -0.03em;
+  font-weight: 530;
+  color: var(--nkzw-muted);
+  line-height: 1.2;
+}
+.exampleActions {
+  margin-left: auto;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.exampleBody {
+  background: var(--nkzw-surface);
+  border-radius: var(--nkzw-panel-radius);
+  box-shadow: 0 0 0 1px var(--nkzw-border);
+  overflow: hidden;
+}
+.exampleBody:has(.streamReport) {
+  max-width: 960px;
+}
+.exampleBody .portReview .mock-host {
+  height: max(680px, calc(100dvh - 108px));
+}
+.exampleSource {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: minmax(0, 1fr);
+}
+.exampleSource p {
+  margin: 0;
+  white-space: pre-line;
+}
+.exampleSource > .nkzw-copy {
+  justify-self: start;
+  width: fit-content;
+}
+.exampleSource .nkzw-code-block {
+  max-height: 52dvh;
+  overflow: auto;
+}
+@media (width < 600px) {
+  .examplePage > header {
+    gap: 10px;
+    min-height: 72px;
+  }
+  .examplePage h1 {
+    font-size: 14px;
+  }
+  .exampleActions .nkzw-button-icon {
+    display: none;
+  }
+}

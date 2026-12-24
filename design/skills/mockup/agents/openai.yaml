@@ -1,0 +1,4 @@
+interface:
+  display_name: 'mockup'
+  short_description: 'Build interactive design reviews with Apollo'
+  default_prompt: 'Use $mockup to build a workspace where I can compare these designs and record my choices.'

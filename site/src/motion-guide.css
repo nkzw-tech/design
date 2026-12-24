@@ -1,0 +1,104 @@
+.motion-guide {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--nkzw-space-16);
+  margin-block-start: var(--nkzw-space-20);
+}
+.motion-comparison,
+.motion-interactions {
+  display: grid;
+  gap: var(--nkzw-space-12);
+}
+.motion-comparison {
+  overflow: clip;
+  container-type: inline-size;
+  grid-template-columns: max-content minmax(0, 1fr) max-content;
+}
+.motion-comparison > .nkzw-row,
+.motion-row {
+  grid-column: 1 / -1;
+}
+.motion-row {
+  display: grid;
+  align-items: center;
+  grid-template-columns: subgrid;
+  gap: var(--nkzw-space-16);
+}
+.motion-row .guide-copy {
+  justify-content: space-between;
+}
+.motion-row .nkzw-copy {
+  color: var(--nkzw-muted);
+}
+.motion-row code {
+  font: 12px/1.5 var(--nkzw-mono);
+}
+.motion-value {
+  min-width: 54px;
+  text-align: end;
+  font-variant-numeric: tabular-nums;
+  color: var(--nkzw-muted);
+  font-size: 13px;
+}
+.motion-track {
+  margin-inline: 10%;
+  background: var(--nkzw-border);
+  height: 2px;
+  padding-inline-end: 16px;
+}
+.motion-track span {
+  display: block;
+}
+.motion-track span::after {
+  content: '';
+  display: block;
+  width: 16px;
+  height: 16px;
+  background: var(--nkzw-accent-fill);
+  border-radius: calc(7px * var(--nkzw-radius-scale));
+  translate: 0 -7px;
+}
+.motion-track[data-end] span {
+  transform: translateX(100%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .motion-track span {
+    transition: transform var(--track-duration) var(--track-ease);
+  }
+}
+.motion-guide[data-reduced] :is(.nkzw-button, .nkzw-card) {
+  scale: none;
+  transform: none;
+  translate: none;
+}
+.motion-guide[data-reduced] .nkzw-card {
+  box-shadow: var(--nkzw-shadow-panel);
+}
+.motion-interactions [aria-pressed='true'] {
+  color: var(--nkzw-accent);
+  background: var(--nkzw-selected);
+}
+.motion-interactions {
+  gap: var(--nkzw-space-16);
+}
+@container (width < 680px) {
+  .motion-row {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--nkzw-space-4);
+  }
+  .motion-track {
+    grid-area: 2 / 1 / 3 / -1;
+    margin-block: var(--nkzw-space-12);
+  }
+}
+@container (width < 456px) {
+  .motion-row {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .motion-track {
+    grid-row: 3;
+  }
+  .motion-row .motion-value {
+    text-align: start;
+  }
+}

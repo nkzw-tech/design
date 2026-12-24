@@ -1,0 +1,30 @@
+@import './motion.css';
+
+@layer nkzw {
+  .nkzw-animated-number {
+    display: inline-grid;
+    position: relative;
+    /* Allow glyph overhang with tight tracking while masking vertical movement. */
+    overflow-y: clip;
+    vertical-align: bottom;
+    white-space: nowrap;
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-animated-number > [aria-hidden] {
+      animation-duration: var(--nkzw-duration-press);
+      animation-timing-function: var(--nkzw-ease-out);
+    }
+    .nkzw-animated-number[data-variant='count'] > [aria-hidden] {
+      animation-duration: var(--nkzw-duration-enter);
+    }
+  }
+  .nkzw-number-text {
+    position: absolute;
+    clip-path: inset(50%);
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+  }
+}

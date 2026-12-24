@@ -1,0 +1,59 @@
+# Live reports
+
+Use the host’s server when available. For a new local report, run these commands in an empty directory.
+
+```sh
+pnpm add -D void
+pnpm void init --framework react --starter static --deploy none --no-git
+pnpm add @nkzw/design
+vp run dev
+```
+
+Use the SQLite starter instead if reviewers need persisted shared state. Keep data access in Void server routes. Return only the fields the report needs. Use the generated project’s route conventions and the guides in `node_modules/void/docs`.
+
+Use the [optional React components](../../design/interactions.md) for interactive content. Keep data and calculations in the host. Import from a dedicated entry such as `@nkzw/design/linked-exploration` or `@nkzw/design/interactive-equation`.
+
+Render the report with `@nkzw/design` under `data-nkzw="auto"` and charts from `@nkzw/design/charts`. Show when data was collected and retain the previous result during refresh. Test failed requests and recovery. Run `vp check` and `vp run build` before handing over the local preview.
+
+Keep the [report frame](html.md#frame-a-demo) in React using `className`. Use `Disclosure` from `@nkzw/design` for supporting details and `Markdown` from `@nkzw/design/markdown` for Markdown documents.
+
+## Keep the calculation and the evidence in sync
+
+For a sampled curve, put the selected row in one piece of state. This example assumes an export time in seconds for every worker count from one to the length of the array. Pass the same rows to the evidence table. For a continuous model, recompute the samples when an assumption changes.
+
+```tsx
+import { InteractiveEquation } from '@nkzw/design/interactive-equation';
+import { Scrubber } from '@nkzw/design/scrubber';
+import { useState } from 'react';
+
+function ExportTime({ times }: { times: ReadonlyArray<number> }) {
+  const [index, setIndex] = useState(0);
+  const current = Math.min(index, times.length - 1);
+  if (times.length < 2) {
+    return <p>Two worker counts are needed to compare export times.</p>;
+  }
+  return (
+    <InteractiveEquation
+      axis="Workers"
+      format={(seconds) => seconds.toFixed(1) + ' s'}
+      index={current}
+      labels={times.map((_, i) => String(i + 1))}
+      name="Export time"
+      onChange={setIndex}
+      values={times}
+    >
+      <Scrubber
+        label="Workers"
+        max={times.length}
+        min={1}
+        onChange={(count) => setIndex(count - 1)}
+        value={current + 1}
+        variant="underline"
+      />{' '}
+      {current === 0 ? 'worker takes' : 'workers take'} {times[current].toFixed(1)} s.
+    </InteractiveEquation>
+  );
+}
+```
+
+For synchronized readings, use `LinkedExploration` from `@nkzw/design/linked-exploration`. Pass one `labels` array for the shared timestamps and a `series` array of named numeric values. Use the child callback to highlight the event at the current index or call `pin(index)` from an event in the log. Preserve missing readings as gaps in the evidence and only plot aligned, complete series.

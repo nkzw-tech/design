@@ -1,0 +1,56 @@
+# Filtering selected tags
+
+Use a set to skip tags the reader has already picked.
+
+```ts
+const selected = new Set(['Web', 'Icons']);
+const tags = ['Design', 'Web', 'Mobile', 'Icons'];
+
+const suggestions = tags.filter((tag) => !selected.has(tag));
+```
+
+---
+
+# Which tags stay?
+
+<table>
+  <thead>
+    <tr>
+      <th>Tag</th>
+      <th>Already selected?</th>
+      <th>Action</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Design</td>
+      <td>No</td>
+      <td>Keep</td>
+    </tr>
+    <tr>
+      <td>Web</td>
+      <td>Yes</td>
+      <td>Skip</td>
+    </tr>
+    <tr>
+      <td>Mobile</td>
+      <td>No</td>
+      <td>Keep</td>
+    </tr>
+    <tr>
+      <td>Icons</td>
+      <td>Yes</td>
+      <td>Skip</td>
+    </tr>
+  </tbody>
+</table>
+
+---
+
+# Two suggestions remain
+
+The filter keeps the original order.
+
+```ts
+const suggestions = ['Design', 'Mobile'];
+```

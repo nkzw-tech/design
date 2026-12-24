@@ -1,0 +1,218 @@
+.fbteeDemo {
+  flex: 1;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(400px, 1.2fr);
+  align-items: center;
+  gap: 4cqw;
+  padding: 32px 5cqw;
+  background: radial-gradient(ellipse at left, light-dark(#eef6ff, #171e36), transparent 70%);
+  .planet {
+    isolation: isolate;
+    width: 100%;
+    aspect-ratio: 1.25;
+    position: relative;
+    container-type: inline-size;
+    user-select: none;
+  }
+  .planet::before {
+    content: '';
+    position: absolute;
+    inset: -10% 0;
+    background: radial-gradient(
+      ellipse closest-side,
+      light-dark(#aaceff88, #2449b05e),
+      transparent
+    );
+  }
+  .sphere,
+  .orbit {
+    position: absolute;
+    corner-shape: round;
+    border-radius: 50%;
+  }
+  .sphere {
+    width: 69%;
+    aspect-ratio: 1;
+    top: 6%;
+    left: 15.5%;
+    background: radial-gradient(
+      ellipse at 30% 15%,
+      #e1fdff 0%,
+      #79d4ff 20%,
+      #4086ff 49%,
+      #5251ef 72%,
+      #9e61fb 93%
+    );
+    box-shadow:
+      inset 4px 4px 15px #e4ffffbf,
+      inset -8px -12px 32px #edd4ff96,
+      0 24px 52px -14px #545afa63,
+      0 4px 60px #6093ff2e;
+  }
+  .sphere::before,
+  .sphere::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    corner-shape: round;
+    border-radius: 50%;
+  }
+  .sphere::before {
+    background: linear-gradient(125deg, #2866f4 8%, #fff 37%, #d2faff 72%, #f9e3ff);
+    mask: url('./assets/land.svg') center / contain no-repeat;
+  }
+  .sphere::after {
+    box-shadow:
+      inset 1px 1px 2px #fff9,
+      inset -5px -6px 21px #b5d5ffaf;
+  }
+  .orbit {
+    inset: 30% 3% 27%;
+    transform: rotate(-23deg);
+    border: 1.5px solid light-dark(#9eaefa, #7975cc);
+  }
+  .front {
+    clip-path: inset(50% 0 0);
+    border-color: light-dark(#a0b0fb, #8987ff);
+  }
+  .front::before {
+    content: '';
+    position: absolute;
+    inset: -1.5px;
+    clip-path: inset(0 19% 0 14%);
+    border: 1.5px solid #fff9;
+    corner-shape: round;
+    border-radius: 50%;
+  }
+  .plane {
+    position: absolute;
+    top: 11%;
+    right: 10%;
+    font-size: 7cqw;
+    transform: rotate(16deg);
+    color: light-dark(#5355f8, #a0b9ff);
+    filter: drop-shadow(0 4px 6px #454eff44);
+  }
+  .planet .hello {
+    border: none;
+    min-height: 0;
+    position: absolute;
+    display: block;
+    padding: 2.3cqw 4.3cqw;
+    font-size: 4.8cqw;
+    letter-spacing: -0.045em;
+    line-height: 1.38;
+    font-weight: 630;
+    border-radius: calc(5cqw * var(--nkzw-radius-scale));
+    background: var(--nkzw-bubble);
+    color: var(--nkzw-speech);
+    filter: drop-shadow(0 2px 3px #1f419317) drop-shadow(0 10px 18px #253e9e26);
+    --nkzw-bubble: light-dark(#fff, #24283c);
+    --nkzw-speech: light-dark(#18203c, #f1f6ff);
+  }
+  .hello::after {
+    content: '';
+    position: absolute;
+    width: 4cqw;
+    height: 3cqw;
+    top: calc(100% - 1px);
+    right: 20%;
+    background: inherit;
+    clip-path: polygon(0 0, 84% 0, 100% 100%, 40% 61%);
+  }
+  .hello:lang(fr) {
+    left: 3%;
+    top: 15%;
+    rotate: -7deg;
+  }
+  .planet .hello:lang(ja) {
+    right: 0;
+    top: 42%;
+    font-size: 4cqw;
+    rotate: 6deg;
+    --nkzw-speech: light-dark(#3838b9, #cfccff);
+  }
+  .hello:lang(ja)::after {
+    left: 17%;
+    scale: -1 1;
+  }
+  .planet .hello:lang(ar) {
+    left: 17%;
+    bottom: 11%;
+    font-size: 5.5cqw;
+    rotate: 5deg;
+  }
+
+  .planet .hello[aria-pressed='true'] {
+    --nkzw-bubble: light-dark(#282778, #efebff);
+    --nkzw-speech: light-dark(#fff, #32268f);
+  }
+}
+.translator {
+  min-width: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 24px;
+}
+.translator .nkzw-code-block pre {
+  font-size: 12px;
+}
+.translator .nkzw-code-block :is(pre, code) {
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.translator .nkzw-select select {
+  min-height: var(--nkzw-height);
+  height: 100%;
+}
+.greeting {
+  container-type: inline-size;
+  display: grid;
+  align-items: center;
+  min-height: clamp(76px, 8cqw, 94px);
+  margin-bottom: 12px;
+}
+.translation output {
+  font-size: min(10cqw, 52px);
+  line-height: 1.2;
+  font-weight: 660;
+  letter-spacing: -0.055em;
+  overflow-wrap: anywhere;
+}
+.translation output[data-long] {
+  font-size: min(6.4cqw, 32px);
+}
+.translation bdi {
+  color: var(--nkzw-accent);
+}
+.translation:dir(rtl) output {
+  letter-spacing: normal;
+}
+.translationInputs {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.translationInputs :is(input, .nkzw-select) {
+  width: 100%;
+}
+@container showcase (width < 740px) {
+  .fbteeDemo {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 16px 5cqw 24px;
+  }
+  .fbteeDemo .planet {
+    width: min(70cqw, 260px);
+    justify-self: center;
+  }
+  .greeting {
+    min-height: clamp(64px, 15cqw, 94px);
+    margin-bottom: 8px;
+  }
+  .translation output {
+    text-align: center;
+  }
+  .translationInputs {
+    gap: 8px;
+  }
+}

@@ -1,0 +1,186 @@
+@layer nkzw {
+  .nkzw-holo {
+    display: inline-block;
+    position: relative;
+    max-width: 100%;
+    overflow-wrap: anywhere;
+  }
+  .nkzw-holo > span {
+    pointer-events: none;
+    position: absolute;
+    inset: 0;
+    padding: inherit;
+    user-select: none;
+    color: transparent;
+    background: var(--nkzw-holo-finish);
+    background-clip: text;
+    mask-image: radial-gradient(
+      ellipse 1.95em 1em at var(--nkzw-holo-x, 50%) var(--nkzw-holo-y, 50%),
+      black 12%,
+      transparent
+    );
+  }
+  .nkzw-holo[data-nkzw-holo='spectrum'] {
+    --nkzw-holo-finish: linear-gradient(
+      116deg,
+      light-dark(#534bd7, #8b9dff),
+      light-dark(#136bb7, #9bdfff) 22%,
+      light-dark(#924bad, #fff1ba) 43%,
+      light-dark(#b03e8e, #f4abdc) 64%,
+      light-dark(#673fbf, #bda7ff) 85%,
+      light-dark(#534bd7, #8b9dff)
+    );
+  }
+  .nkzw-holo[data-nkzw-holo='opal'] {
+    --nkzw-holo-finish:
+      linear-gradient(
+          var(--nkzw-holo-angle, 117deg),
+          transparent 44%,
+          light-dark(#e8efff39, #fff8) 49%,
+          transparent 52%,
+          light-dark(#ffffff33, #fffa) 53%,
+          transparent 57%
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) 50% / 190% 100%,
+      linear-gradient(
+          var(--nkzw-holo-angle, 117deg),
+          light-dark(#4329c8, #7958ef) 20%,
+          light-dark(#1366e3, #579aff) 31%,
+          light-dark(#02898d, #82ede7) 40%,
+          light-dark(#318aa0, #fff9bc) 47%,
+          light-dark(#d52983, #ffaaca) 54%,
+          light-dark(#6426c5, #9463fa) 62%,
+          light-dark(#006abd, #4caeff) 73%
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) 50% / 165% 100%;
+  }
+  .nkzw-holo[data-nkzw-holo='opal'] > span {
+    mask-image: radial-gradient(
+      ellipse 2.65em 1.55em at var(--nkzw-holo-x, 50%) var(--nkzw-holo-y, 50%),
+      black 8%,
+      transparent 92%
+    );
+  }
+  .nkzw-holo:where(
+      [data-nkzw-holo='prism'],
+      [data-nkzw-holo='aurora'],
+      [data-nkzw-holo='gold-leaf'],
+      [data-nkzw-holo='titanium']
+    )
+    > span {
+    mask-image: none;
+  }
+  .nkzw-holo[data-nkzw-holo='prism'] {
+    --nkzw-holo-finish:
+      repeating-conic-gradient(
+          from calc(var(--nkzw-holo-angle, 117deg) - 77deg) at 38% 58%,
+          #fffffe66 0deg 42deg,
+          transparent 42deg 104deg,
+          #22079044 104deg 149deg,
+          #02247b55 149deg 180deg
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) calc(100% - var(--nkzw-holo-y, 50%))/0.69em 0.74em,
+      linear-gradient(
+          var(--nkzw-holo-angle, 117deg),
+          #4b1ba5,
+          #bb3169,
+          #f99b61,
+          #7130e9,
+          #18c0db,
+          #2243c8,
+          #de4c96,
+          #ff923a
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) calc(100% - var(--nkzw-holo-y, 50%))/164% 120%;
+  }
+  .nkzw-holo[data-nkzw-holo='aurora'] {
+    --nkzw-holo-finish:
+      radial-gradient(
+        ellipse 29% 57% at var(--nkzw-holo-x, 50%) var(--nkzw-holo-y, 50%),
+        light-dark(#299d98, #65cabc) 2%,
+        light-dark(#06848c, #10a6a4) 30%,
+        transparent 92%
+      ),
+      radial-gradient(
+        ellipse 42% 89% at calc(87% - 0.42 * var(--nkzw-holo-x, 50%)) 100%,
+        #ff7fd6 3%,
+        #ce45ff 36%,
+        transparent 80%
+      ),
+      radial-gradient(
+        ellipse 44% 100% at calc(70% + var(--nkzw-holo-y, 50%) * 0.25) 10%,
+        #05dbfb,
+        transparent 85%
+      ),
+      linear-gradient(118deg, #05255b, #165aff 32%, #4e1ee3 61%, #181751);
+  }
+  .nkzw-holo[data-nkzw-holo='gold-leaf'] {
+    --nkzw-holo-finish:
+      repeating-radial-gradient(
+          ellipse 19px 8px at 17% 23%,
+          #35130133 0 0.6px,
+          transparent 0.9px 2.3px,
+          #fff9cf3a 2.5px 3px
+        )
+        0 0 / 6px 5px,
+      linear-gradient(
+          var(--nkzw-holo-angle, 117deg),
+          #965107,
+          #e3aa46 18%,
+          #8d5119 34%,
+          #c68527 42%,
+          #ffe792 49%,
+          #fff7cd 51%,
+          #c88f29 57%,
+          #965319 66%,
+          #ffe59b 81%,
+          #a46119
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) calc(100% - var(--nkzw-holo-y, 50%))/195% 125%;
+  }
+  .nkzw-holo[data-nkzw-holo='titanium'] {
+    --nkzw-holo-finish:
+      repeating-linear-gradient(
+        178deg,
+        #f4f3ff38 0 0.9px,
+        #13112430 1px 1.6px,
+        transparent 2px 3.1px
+      ),
+      linear-gradient(
+          var(--nkzw-holo-angle, 117deg),
+          #323655,
+          #a7b6cf 22%,
+          #53568b 34%,
+          #6c778c 44%,
+          #e9f5ff 51%,
+          #7da1ba 57%,
+          #373e59 68%,
+          #8caeb8 80%,
+          #474273
+        )
+        calc(100% - var(--nkzw-holo-x, 50%)) calc(100% - var(--nkzw-holo-y, 50%))/185% 115%;
+  }
+  .nkzw-holo[data-mode='hover'] > span {
+    opacity: 0;
+  }
+  .nkzw-holo[data-mode='hover']:active > span,
+  :is(a, button):is(:active, :focus-visible) .nkzw-holo[data-mode='hover'] > span {
+    opacity: 1;
+  }
+  @media (hover: hover) {
+    .nkzw-holo[data-mode='hover']:hover > span,
+    :is(a, button):hover .nkzw-holo[data-mode='hover'] > span {
+      opacity: 1;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-holo[data-mode='hover'] > span {
+      transition: opacity var(--nkzw-duration-normal) var(--nkzw-ease-out);
+    }
+  }
+  @media (forced-colors: active), print {
+    .nkzw-holo > span {
+      display: none;
+    }
+  }
+}

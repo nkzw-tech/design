@@ -1,0 +1,15 @@
+<main class="nkzw-page nkzw-report">
+  <h1 class="nkzw-title">Search missed the budget by 40 ms</h1>
+  <p>We compared two pages against a 200 ms budget using sample response times.</p>
+  <div data-nkzw-search></div>
+  <h2 id="search" data-keywords="filters">Search</h2>
+  <p id="finding">
+    Check requests with multiple filters first to see why search reached 240 ms at the 95th
+    percentile.
+  </p>
+  <div data-nkzw-copy="finding" data-label="Copy finding"></div>
+  <h2 id="inbox">Inbox</h2>
+  <p>Inbox took 125 ms at the 95th percentile, within budget.</p>
+  <h2 id="calculation">How we checked the budget</h2>
+  <pre><code class="language-ts">const overBudget = samples.filter(({ p95 }) =&gt; p95 &gt; 200);</code></pre>
+</main>

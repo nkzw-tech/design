@@ -1,0 +1,52 @@
+{
+  "ar": {
+    "45YuTh": "مرحبًا، {name}!",
+    "2CKuLa": "الاسم",
+    "3fl1nW": "اللغة"
+  },
+  "de-AT": {
+    "45YuTh": "Servus, {name}!",
+    "2CKuLa": "Name",
+    "3fl1nW": "Sprache"
+  },
+  "de-DE": {
+    "45YuTh": "Hallo, {name}!",
+    "2CKuLa": "Name",
+    "3fl1nW": "Sprache"
+  },
+  "es-419": {
+    "45YuTh": "¡Hola, {name}!",
+    "2CKuLa": "Nombre",
+    "3fl1nW": "Idioma"
+  },
+  "fb-HX": {
+    "45YuTh": "Ahoy, {name}!",
+    "2CKuLa": "Name",
+    "3fl1nW": "Tongue"
+  },
+  "fr-FR": {
+    "45YuTh": "Bonjour, {name} !",
+    "2CKuLa": "Nom",
+    "3fl1nW": "Langue"
+  },
+  "he-IL": {
+    "45YuTh": "שלום, {name}!",
+    "2CKuLa": "שם",
+    "3fl1nW": "שפה"
+  },
+  "it-IT": {
+    "45YuTh": "Ciao, {name}!",
+    "2CKuLa": "Nome",
+    "3fl1nW": "Lingua"
+  },
+  "ja-JP": {
+    "45YuTh": "こんにちは、{name}さん！",
+    "2CKuLa": "名前",
+    "3fl1nW": "言語"
+  },
+  "ru-RU": {
+    "45YuTh": "Привет, {name}!",
+    "2CKuLa": "Имя",
+    "3fl1nW": "Язык"
+  }
+}

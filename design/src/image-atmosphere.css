@@ -1,0 +1,50 @@
+@layer nkzw {
+  .nkzw-image-atmosphere {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+    border-radius: var(--nkzw-panel-radius);
+    width: 100%;
+    container: nkzw-atmosphere / inline-size;
+  }
+  .nkzw-image-atmosphere[data-air='wash'] {
+    background:
+      radial-gradient(
+        ellipse at 23% 20%,
+        color-mix(in srgb, var(--nkzw-ink-b, transparent) 48%, transparent),
+        transparent 65%
+      ),
+      radial-gradient(
+        ellipse at 16% 95%,
+        color-mix(in srgb, var(--nkzw-ink-a, transparent) 60%, transparent),
+        transparent 60%
+      ),
+      radial-gradient(
+        ellipse at 86% 110%,
+        color-mix(in srgb, var(--nkzw-ink-c, transparent) 26%, transparent),
+        transparent 75%
+      ),
+      var(--nkzw-canvas);
+  }
+  .nkzw-image-atmosphere[data-air='light'] {
+    background: #15151b;
+    color: #fff;
+    color-scheme: dark;
+  }
+  .nkzw-image-atmosphere .nkzw-bleed {
+    position: absolute;
+    inset: -15%;
+    width: 130%;
+    height: 130%;
+    object-fit: cover;
+    filter: blur(48px) saturate(1.48) brightness(0.54);
+    z-index: -2;
+  }
+  .nkzw-image-atmosphere[data-air='light']:after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(116deg, transparent 8%, #0c0e2450 45%, #0b0918ad 78%);
+    z-index: -1;
+  }
+}

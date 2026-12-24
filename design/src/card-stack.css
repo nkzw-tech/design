@@ -1,0 +1,101 @@
+@layer nkzw {
+  .nkzw-card-stack {
+    container-type: inline-size;
+    min-width: 0;
+    width: 100%;
+    --nkzw-stack-direction: 1;
+  }
+  .nkzw-stack-preview {
+    width: min(42cqw, 244px);
+    aspect-ratio: var(--nkzw-stack-ratio);
+    margin: 0 auto var(--nkzw-space-16);
+  }
+  .nkzw-stack-track {
+    position: relative;
+    height: calc(var(--nkzw-stack-width) / var(--nkzw-stack-ratio) * 1.47);
+    isolation: isolate;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+    cursor: grab;
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-stack-track:active {
+    cursor: grabbing;
+  }
+  .nkzw-stack-item {
+    width: var(--nkzw-stack-width);
+    position: absolute;
+    top: 48%;
+    left: 50%;
+    transform-origin: center bottom;
+    aspect-ratio: var(--nkzw-stack-ratio);
+  }
+  .nkzw-stack-item > div {
+    pointer-events: none;
+    width: 100%;
+    height: 100%;
+  }
+  .nkzw-stack-nav {
+    margin-top: var(--nkzw-space-12);
+    display: grid;
+    grid-template-columns: 32px minmax(0, auto) 32px;
+    gap: var(--nkzw-space-12);
+    justify-content: center;
+    align-items: center;
+    font-size: 14px;
+    font-weight: 590;
+    letter-spacing: -0.02em;
+  }
+  .nkzw-stack-nav span {
+    text-align: center;
+    width: min(136px, 44cqw);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    overflow: hidden;
+  }
+  .nkzw-stack-nav button {
+    width: 32px;
+    height: 32px;
+    display: grid;
+    place-items: center;
+    color: inherit;
+    cursor: pointer;
+    border-radius: var(--nkzw-radius);
+    border: 1px solid var(--nkzw-border);
+    background: var(--nkzw-surface);
+    font-size: 16px;
+  }
+  .nkzw-stack-nav button:hover {
+    color: var(--nkzw-accent);
+  }
+  .nkzw-stack-nav button:disabled {
+    cursor: default;
+    opacity: 0.55;
+  }
+  .nkzw-card-stack :focus-visible {
+    outline: 2px solid var(--nkzw-focus);
+    outline-offset: 2px;
+  }
+  .nkzw-card-stack:dir(rtl) {
+    --nkzw-stack-direction: -1;
+  }
+  .nkzw-stack-nav:dir(rtl) svg {
+    scale: -1 1;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-stack-item {
+      transition:
+        transform var(--nkzw-duration-spring) var(--nkzw-ease-spring),
+        translate var(--nkzw-duration-normal) var(--nkzw-ease-out);
+    }
+    .nkzw-stack-track[data-dragging] .nkzw-stack-item {
+      transition: transform var(--nkzw-duration-instant) var(--nkzw-ease-out);
+    }
+  }
+  @media (hover: hover) {
+    .nkzw-stack-track:not(:active) .nkzw-stack-item:not([data-selected]):hover {
+      translate: 0 -2cqw;
+    }
+  }
+}

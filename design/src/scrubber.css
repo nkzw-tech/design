@@ -1,0 +1,94 @@
+@layer nkzw {
+  .nkzw-scrubber {
+    font: inherit;
+    font-weight: 600;
+    display: inline-flex;
+    vertical-align: baseline;
+    align-items: baseline;
+    white-space: nowrap;
+    font-variant-numeric: tabular-nums;
+    line-height: 1.25;
+    color: var(--nkzw-accent);
+    background: var(--nkzw-selected);
+    border-radius: var(--nkzw-radius);
+    letter-spacing: inherit;
+  }
+  .nkzw-scrubber[data-disabled] {
+    opacity: 0.58;
+  }
+  .nkzw-scrub-area {
+    display: inline-grid;
+    align-items: center;
+    min-width: 2.1em;
+    position: relative;
+  }
+  .nkzw-scrub-area > * {
+    grid-area: 1/1;
+  }
+  .nkzw-scrub-handle:not([hidden]) {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.22em;
+  }
+  .nkzw-scrub-handle,
+  .nkzw-scrubber .nkzw-reserve {
+    padding: 0.12em 0.32em;
+  }
+  .nkzw-scrubber .nkzw-reserve {
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .nkzw-scrubber[data-variant='chip'] .nkzw-reserve {
+    padding-inline: 0.9em;
+  }
+  .nkzw-scrubber[data-variant='underline'] {
+    background: none;
+  }
+  .nkzw-scrubber[data-variant='underline'] .nkzw-scrub-handle {
+    text-decoration: underline dotted;
+    text-underline-offset: 0.17em;
+  }
+  .nkzw-scrub-area input {
+    box-sizing: border-box;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    text-align: center;
+    color: inherit;
+    background: var(--nkzw-surface);
+    font: inherit;
+    padding: 0;
+    border: 0;
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-scrubber .nkzw-adjust {
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+    padding: 0 0.35em;
+    min-width: 26px;
+    border: none;
+    background: none;
+  }
+  .nkzw-adjust:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+  .nkzw-scrub-handle {
+    cursor: ew-resize;
+    touch-action: pan-y;
+    user-select: none;
+    -webkit-user-select: none;
+  }
+  .nkzw-scrub-handle[aria-disabled='true'] {
+    cursor: default;
+  }
+  .nkzw-scrubber:focus-within {
+    outline: 2px solid var(--nkzw-focus);
+    outline-offset: 2px;
+  }
+  .nkzw-scrubber :focus {
+    outline: none;
+  }
+}

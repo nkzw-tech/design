@@ -1,0 +1,103 @@
+.portReview {
+  container: port/inline-size;
+}
+.portReview .mock-host {
+  height: clamp(650px, 66cqw, 850px);
+}
+.portReview .mock-canvas {
+  background: var(--nkzw-surface);
+  overflow: auto;
+  container-type: size;
+  scrollbar-width: thin;
+}
+.portPlayer {
+  width: min(100%, max(440px, (100cqh - 210px) * 1.88));
+  margin: auto;
+  display: grid;
+  align-content: safe center;
+  min-height: 100%;
+  padding: 16px;
+  gap: 16px;
+  grid-template-columns: minmax(0, 1fr);
+  container: studio/inline-size;
+}
+.portControls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.portControls .nkzw-button:first-child {
+  min-width: 84px;
+}
+.portControls .nkzw-button:nth-child(3) {
+  margin-right: auto;
+}
+.portControls [aria-pressed='true'] {
+  color: var(--nkzw-accent);
+  background: var(--nkzw-selected);
+}
+@container studio (width<460px) {
+  .portControls {
+    gap: 4px;
+  }
+  .portControls .nkzw-button {
+    padding-inline: 7px;
+    font-size: 12px;
+  }
+  .portControls .nkzw-button:first-child {
+    min-width: 0;
+  }
+  .portPlayer .nkzw-direct-scene .portScene {
+    aspect-ratio: 1.5;
+  }
+  .portPlayer .nkzw-direct-ticks button {
+    font-size: 11px;
+    padding-inline: 1px;
+  }
+}
+@container port (width<820px) {
+  .portReview .mock-host {
+    height: 680px;
+  }
+  .portPlayer {
+    padding: 12px;
+    gap: 12px;
+  }
+}
+@container port (width<520px) {
+  .portReview .mock-host {
+    height: 688px;
+  }
+  .portReview .mock-options .nkzw-button {
+    padding-inline: 6px;
+    font-size: 12px;
+  }
+  .portReview .mock-options {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .portReview .mock-options .nkzw-segments {
+    justify-self: safe center;
+    max-width: 100%;
+    overflow: auto;
+  }
+  .portReview .mock-toolbar > .nkzw-select {
+    max-width: calc(100% - 156px);
+  }
+  .portReview .mock-toolbar > .nkzw-select select {
+    font-size: 13px;
+  }
+}
+
+.portPlayer .nkzw-direct-track .portScene img {
+  object-fit: cover;
+}
+@container studio (width >= 460px) and (width < 600px) {
+  .portPlayer .nkzw-shared-framing {
+    max-width: 400px;
+    justify-self: center;
+  }
+}
+.portReview .mock-side {
+  gap: 12px;
+}
