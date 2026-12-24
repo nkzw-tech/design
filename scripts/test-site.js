@@ -11,10 +11,10 @@ const server = await preview({
 });
 async function check(engine) {
   const browser = await engine.launch();
+  const errors = [];
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
     page.setDefaultTimeout(5000);
-    const errors = [];
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -45,21 +45,32 @@ async function check(engine) {
       ]);
     }
     const home = page.locator('.home');
-    const prefetch = page.waitForRequest(
-      (request) =>
-        request.resourceType() === 'fetch' && new URL(request.url()).pathname === '/components',
-    );
-    // Hold the prompt font past hydration to catch a first paint with fallback metrics.
+    // Check the first paint with a delayed font independently of Void's prefetch.
+    // A browser can defer background requests until the preloaded font finishes.
     const font = Promise.withResolvers();
     await page.route('**/FiraCode-Regular*.woff2', async (route) => {
       await font.promise;
       await route.continue();
     });
-    const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
-    await prefetch;
-    assert.equal(await page.locator('.intro').isVisible(), true);
-    assert.equal(await page.locator('#setup').isVisible(), false);
-    font.resolve();
+    async function checkFirstPaint() {
+      try {
+        const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
+        await page.locator('.intro').waitFor();
+        await page.locator('#setup').waitFor({ state: 'attached' });
+        assert.equal(await page.locator('#setup').isVisible(), false);
+        return response;
+      } finally {
+        font.resolve();
+      }
+    }
+    const [, response] = await Promise.all([
+      page.waitForRequest(
+        (request) =>
+          !request.isNavigationRequest() && new URL(request.url()).pathname === '/components',
+        { timeout: 15_000 },
+      ),
+      checkFirstPaint(),
+    ]);
     await page.locator('#setup').waitFor();
     await page.locator('.overview-preview .ProseMirror').waitFor();
     const html = await response.text();
@@ -347,6 +358,9 @@ async function check(engine) {
     await page.locator('.properties').waitFor();
     await page.waitForFunction(() => document.title === 'Button · Apollo');
     assert.deepEqual(errors, []);
+  } catch (error) {
+    console.error(engine.name(), 'site check failed', errors);
+    throw error;
   } finally {
     await browser.close();
   }
