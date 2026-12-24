@@ -1,13 +1,19 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 44">
-  <defs>
-    <linearGradient id="front" x2=".8" y2="1">
-      <stop stop-color="#39bcff"/><stop offset="1" stop-color="#1556ff"/>
-    </linearGradient>
-    <linearGradient id="back" x2="1" y2=".6">
-      <stop stop-color="#4543db"/><stop offset="1" stop-color="#9564ff"/>
-    </linearGradient>
-  </defs>
-  <path fill="url(#back)" d="M14 24c0-10 3-12 14-12s14 2 14 12c0 6-1 9-5 11l1 6-9-5h-3c-10 0-12-3-12-12"/>
-  <path fill="url(#front)" d="M1 16C1 5 4 3 17 3s16 2 16 13-3 13-16 13l-11 6 1-7c-5-2-6-5-6-12"/>
-  <path stroke="white" stroke-width="2.7" stroke-linecap="round" stroke-linejoin="round" d="m13.5 11-5 5 5 5m7-10 5 5-5 5" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <style>
+    @media (prefers-color-scheme: dark) {
+      #front stop:first-child { stop-color: #62e5ff }
+      #back stop:first-child { stop-color: #bcaaff }
+      stop:last-child { stop-color: #797bff }
+    }
+  </style>
+  <linearGradient id="front" x1=".15" x2=".8" y2="1">
+    <stop stop-color="#389fff"/>
+    <stop offset="1" stop-color="#5444fe"/>
+  </linearGradient>
+  <linearGradient id="back" x1=".8" x2="0" y2="1">
+    <stop stop-color="#9777ff"/>
+    <stop offset="1" stop-color="#5444fe"/>
+  </linearGradient>
+  <path fill="url(#front)" d="M4 24C4 14 11 9 21 9H30V27Q30 45 5 56L16 36H4Z"/>
+  <path fill="url(#back)" d="M34 24C34 14 41 9 51 9H60V27Q60 45 35 56L46 36H34Z"/>
 </svg>

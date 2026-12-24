@@ -47,9 +47,16 @@ export type ProjectCardProps = SurfaceProps & {
   icon?: ReactNode;
   renderLink?: (props: { children: ReactNode; href: string }) => ReactElement;
   title: ReactNode;
+  titleAs?: 'h2' | 'h3' | 'h4' | 'h5' | 'h6';
 };
 
-export function ProjectCard({ children, icon, motion = 'lift', ...props }: ProjectCardProps) {
+export function ProjectCard({
+  children,
+  icon,
+  motion = 'lift',
+  titleAs: Heading = 'h2',
+  ...props
+}: ProjectCardProps) {
   return (
     <Card
       className={props.className ? 'nkzw-project-card ' + props.className : 'nkzw-project-card'}
@@ -59,13 +66,13 @@ export function ProjectCard({ children, icon, motion = 'lift', ...props }: Proje
     >
       <div className="nkzw-card-row">
         {icon}
-        <h2 className="nkzw-card-title" style={{ color: props.accent }}>
+        <Heading className="nkzw-card-title" style={{ color: props.accent }}>
           {props.renderLink ? (
             props.renderLink({ children: props.title, href: props.href })
           ) : (
             <a href={props.href}>{props.title}</a>
           )}
-        </h2>
+        </Heading>
         <svg
           aria-hidden="true"
           fill="none"

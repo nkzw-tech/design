@@ -103,7 +103,8 @@ const apps = [
   },
   {
     Demo: lazy(() => import('./Fbtee.js')),
-    description: 'Type your name, then try Arabic to see the layout switch to right-to-left.',
+    description:
+      'Type your name and choose a greeting on the ribbon, or try Arabic for a right-to-left layout.',
     icon: fbtee,
     key: 'fbtee',
     name: 'fbtee',

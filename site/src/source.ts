@@ -439,7 +439,7 @@ export function source(
           [
             'href="#card"',
             'title=' + literal(values.title),
-            ...attrs('motion', 'surface'),
+            ...attrs('titleAs', 'motion', 'surface'),
             ...(icon ? ['icon={<SwatchesIcon size={24} color="var(--nkzw-accent)" />}'] : []),
           ],
           text(children),

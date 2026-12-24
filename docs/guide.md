@@ -317,7 +317,7 @@ export function Library() {
 }
 ```
 
-`ProjectCard` adds a linked title, a description, an optional `icon` and a softer shadow. Set `accent` to a CSS color for the title. To use a router, pass `renderLink={({ children, href }) => <Link href={href} prefetch>{children}</Link>}`.
+`ProjectCard` adds a linked title, a description, an optional `icon` and a softer shadow. The title defaults to `h2`. Use `titleAs="h3"` inside a section with its own `h2`. Set `accent` to a CSS color for the title. To use a router, pass `renderLink={({ children, href }) => <Link href={href} prefetch>{children}</Link>}`.
 
 Both cards accept `surface="solid"` (default) or `surface="glass"`. Adjust `--nkzw-card-width` and `--nkzw-card-gap` on a grid or `--nkzw-card-padding` on a card.
 
@@ -617,10 +617,12 @@ In HTML use `<div class="nkzw-shimmer" data-nkzw-shimmer="silver" aria-busy="tru
 
 ## Holo titles
 
+Import `Holo` from `@nkzw/design/holo` to load just the effect and its motion tokens on a custom site.
+
 Wrap the text of a name or heading in `Holo`. It inherits the surrounding type and follows the pointer over the letters. The default Spectrum finish appears on hover or press and when a parent link or button has keyboard focus.
 
 ```tsx
-import { Holo } from '@nkzw/design';
+import { Holo } from '@nkzw/design/holo';
 
 <a href="/"><Holo>Apollo</Holo></a>
 <h1><Holo mode="always" variant="prism">Projects</Holo></h1>

@@ -31,6 +31,7 @@
     "./dist/mockups.js",
     "./dist/charts.js",
     "**/*.css",
+    "./dist/HoloEntry.js",
     "./dist/layout.js",
     "./dist/cards.js",
     "./dist/emoji.js",
@@ -108,6 +109,10 @@
     "./apollo.css": {
       "types": "./dist/styles.d.ts",
       "default": "./dist/apollo.css"
+    },
+    "./holo": {
+      "types": "./dist/HoloEntry.d.ts",
+      "default": "./dist/HoloEntry.js"
     },
     "./layout.css": {
       "types": "./dist/styles.d.ts",

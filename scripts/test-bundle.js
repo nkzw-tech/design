@@ -167,6 +167,10 @@ const shimmer = await measure('@nkzw/design', 'Shimmer');
 assert.match(shimmer.css, /nkzw-shimmer/);
 const holo = await measure('@nkzw/design', 'Holo');
 assert.match(holo.css, /nkzw-holo/);
+const standaloneHolo = await measure('@nkzw/design/holo', 'Holo');
+assert.match(standaloneHolo.css, /nkzw-holo/);
+assert.match(standaloneHolo.css, /--nkzw-duration-normal:(?:140ms|\.14s)/);
+assert.doesNotMatch(standaloneHolo.css, /font-face|nkzw-dialog|nkzw-button|nkzw-input/);
 assert.ok(!button.modules.some((file) => /Holo\.js|Shimmer\.js/.test(file)));
 for (const sample of [shimmer, holo, layout, cards, button]) {
   assert.ok(!sample.modules.some((file) => file.includes('@nkzw/stack/')));

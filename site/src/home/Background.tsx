@@ -1,9 +1,26 @@
-import { lazy, Suspense, useEffect, useRef, useState } from 'react';
+import {
+  type ComponentProps,
+  lazy,
+  type ReactNode,
+  Suspense,
+  useEffect,
+  useRef,
+  useState,
+} from 'react';
 import { Silk } from './Silk.js';
 
 const Warp = lazy(async () => ({ default: (await import('@paper-design/shaders-react')).Warp }));
 const colors = ['#b0caff', '#e7edff', '#7e85fc', '#9c70f6', '#f6c2ea', '#c0eaff', '#5caaff'];
-export function Background() {
+
+export function WarpSurface({
+  children,
+  className,
+  shader,
+}: {
+  children?: ReactNode;
+  className: string;
+  shader: ComponentProps<typeof Warp>;
+}) {
   const surface = useRef<HTMLDivElement>(null);
   const [animate, setAnimate] = useState(false);
   useEffect(() => {
@@ -34,27 +51,36 @@ export function Background() {
     };
   }, []);
   return (
-    <div aria-hidden className="sky" ref={surface}>
+    <div aria-hidden className={className} ref={surface}>
       {animate && (
         <Suspense fallback={null}>
-          <Warp
-            className="aurora"
-            colors={colors}
-            distortion={0.18}
-            height="100%"
-            maxPixelCount={820_000}
-            rotation={-22}
-            shape="stripes"
-            shapeScale={0.19}
-            softness={0.84}
-            speed={1.2}
-            swirl={0.54}
-            swirlIterations={6}
-            width="100%"
-          />
+          <Warp height="100%" width="100%" {...shader} />
         </Suspense>
       )}
-      <Silk />
+      {children}
     </div>
+  );
+}
+
+export function Background() {
+  return (
+    <WarpSurface
+      className="sky"
+      shader={{
+        className: 'aurora',
+        colors,
+        distortion: 0.18,
+        maxPixelCount: 820_000,
+        rotation: -22,
+        shape: 'stripes',
+        shapeScale: 0.19,
+        softness: 0.84,
+        speed: 1.2,
+        swirl: 0.54,
+        swirlIterations: 6,
+      }}
+    >
+      <Silk />
+    </WarpSurface>
   );
 }

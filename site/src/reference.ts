@@ -745,6 +745,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   ProjectCard: [
     ['title', 'ReactNode · required', 'Linked project name.'],
+    ['titleAs', 'h2 | h3 | h4 | h5 | h6', 'Heading for the link. Defaults to h2.'],
     ['href', 'string · required', 'Project URL.'],
     ['children', 'ReactNode · required', 'Project description.'],
     ['icon', 'ReactNode', 'Leading visual.'],

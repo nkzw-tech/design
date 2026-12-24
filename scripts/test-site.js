@@ -249,7 +249,14 @@ async function check(engine) {
     }
     assert.equal(offsets.size, 1);
     await examples.getByRole('radio', { name: 'fbtee' }).check();
-    const translation = page.locator('.translation');
+    const demo = page.locator('.fbteeDemo');
+    const translation = demo.locator('.translation');
+    await demo.getByRole('button', { name: 'Copy code' }).click();
+    await page.waitForFunction(() => window.copied?.includes('<fbt:param name="name">'));
+    assert.match(
+      await demo.locator('pre').textContent(),
+      /<fbt desc="Greeting a visitor by name">/,
+    );
     await translation.getByRole('textbox').fill('Kai');
     assert.match(await translation.locator('output').innerText(), /Bonjour, Kai/);
     await translation.getByRole('combobox').selectOption('ar');

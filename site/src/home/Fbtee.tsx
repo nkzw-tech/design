@@ -1,8 +1,10 @@
-import { Button, Field, Select, TextField } from '@nkzw/design';
+/// <reference types="fbtee/ReactTypes.d.ts" />
+
+import { Button, Card, Field, Select, TextField } from '@nkzw/design';
 import { CodeBlock } from '@nkzw/design/code-block';
-import { PaperPlaneTiltIcon } from '@phosphor-icons/react/PaperPlaneTilt';
 import { type FbteeRuntime, createFbteeRuntime, LocaleProvider, useFbt } from 'fbtee';
 import { useState } from 'react';
+import { WarpSurface } from './Background.js';
 import { greet } from './Greeting.js';
 import source from './Greeting.tsx?raw';
 import translations from './translations.json' with { type: 'json' };
@@ -24,7 +26,7 @@ const languages = new Map([
 const greetings = [
   ['fr-FR', 'Bonjour !'],
   ['ja-JP', 'こんにちは！'],
-  ['ar', 'مرحبًا!'],
+  ['es-419', '¡Hola!'],
 ];
 
 function fieldLabels({ fbt }: FbteeRuntime) {
@@ -45,11 +47,9 @@ function Preview({ change }: { change: (locale: string) => void }) {
       dir={locale === 'ar' || locale === 'he-IL' ? 'rtl' : 'ltr'}
       lang={locale === 'fb-HX' ? 'en' : locale}
     >
-      <div className="greeting">
-        <output data-long={name.length > 9 || undefined}>
-          {greet(runtime, name.trim() || 'Ada')}
-        </output>
-      </div>
+      <output data-long={name.length > 9 || undefined}>
+        {greet(runtime, name.trim() || 'Ada')}
+      </output>
       <div className="translationInputs">
         <Field label={labels.name}>
           {(props) => (
@@ -80,19 +80,33 @@ function Preview({ change }: { change: (locale: string) => void }) {
 }
 
 export default function Fbtee() {
-  const [locale, change] = useState('fr-FR');
-  const runtime = createFbteeRuntime({ locale, translations });
+  const [runtime, setRuntime] = useState(() =>
+    createFbteeRuntime({ locale: 'fr-FR', translations }),
+  );
+  function change(locale: string) {
+    setRuntime(createFbteeRuntime({ locale, translations }));
+  }
   return (
     <div className="fbteeDemo">
-      <div className="planet">
-        <div className="orbit" />
-        <div className="sphere" />
-        <div className="orbit front" />
-        <PaperPlaneTiltIcon aria-hidden className="plane" weight="fill" />
+      <div className="fbteeRibbon" dir="ltr">
+        <WarpSurface
+          className="ribbonInk"
+          shader={{
+            colors: ['#5a30ee', '#44c3ff', '#5145fa', '#bfa6ff', '#9347ff'],
+            distortion: 0.33,
+            maxPixelCount: 800_000,
+            shape: 'stripes',
+            shapeScale: 0.35,
+            softness: 0.65,
+            speed: 0.65,
+            swirl: 0.55,
+            swirlIterations: 7,
+          }}
+        />
         {greetings.map(([id, text]) => (
           <Button
-            aria-pressed={id === locale}
-            className="hello"
+            aria-pressed={id === runtime.locale}
+            className="greetingButton"
             key={id}
             lang={id}
             motion="playful"
@@ -102,12 +116,12 @@ export default function Fbtee() {
           </Button>
         ))}
       </div>
-      <div className="translator">
+      <Card className="translator">
         <LocaleProvider runtime={runtime}>
           <Preview change={change} />
         </LocaleProvider>
         <CodeBlock code={source.trim()} name="Greeting.tsx" />
-      </div>
+      </Card>
     </div>
   );
 }

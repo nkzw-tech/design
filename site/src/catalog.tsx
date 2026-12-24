@@ -714,6 +714,7 @@ const examples = [
           motion: pick('lift', 'none', 'subtle', 'playful'),
           surface,
           title: 'Palette',
+          titleAs: pick('h2', 'h3', 'h4', 'h5', 'h6'),
         },
         ({ icon, ...props }) => (
           <ProjectCard
