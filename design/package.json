@@ -1,6 +1,6 @@
 {
   "name": "@nkzw/design",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Apollo, Nakazawa Tech’s design system for React apps, reports and mockups.",
   "homepage": "https://design.nakazawa.tech/",
   "bugs": {
@@ -232,7 +232,7 @@
   },
   "peerDependencies": {
     "@nkzw/design-editor": "workspace:^",
-    "@nkzw/remdx": "^21.1.1",
+    "@nkzw/remdx": "^21.1.1 || ^22.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
