@@ -36,8 +36,13 @@ jobs:
           version=${GITHUB_REF_NAME#v}
           if [[ "$version" == *-retry.* ]]; then
             version=${version%-retry.*}
-            # A retry may fix CI but must publish the original release contents.
+            # Allow CI fixes and a corrected version, but keep the original package contents.
+            for manifest in design/package.json editor/package.json; do
+              git show "refs/tags/v$version:$manifest" | jq -S --arg version "$version" '.version = $version' |
+                diff -u - <(jq -S . "$manifest")
+            done
             git diff --exit-code "refs/tags/v$version" HEAD -- . \
+              ':(exclude)design/package.json' ':(exclude)editor/package.json' \
               ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-site.js' ':(exclude)scripts/test.js'
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
