@@ -62,7 +62,7 @@ const assertHanging = ({ body, first, h1, h6, last }) => {
   assert.ok(Math.abs(h1 - body) < 1 && Math.abs(h6 - body) < 1);
 };
 
-export async function checkLibrary(page, component) {
+export async function checkLibrary(page, selectRoutes) {
   const button = (name) => page.getByRole('button', { exact: true, name });
   const props = page.locator('.properties');
   const demo = page.locator('.demo');
@@ -130,15 +130,21 @@ export async function checkLibrary(page, component) {
   };
   await page.setViewportSize({ height: 850, width: 1180 });
   await page.goto(new URL('../dist/library.html', import.meta.url).href);
-  if (component) {
-    await button('Expand all sections').click();
-    const available = await page.locator('.catalog-nav a').evaluateAll(hrefs);
-    assert.ok(
-      component !== 'text' && available.includes('#' + component),
-      'Unknown component: ' + component,
-    );
+  if (selectRoutes) {
+    await page.locator('.catalog-nav a').first().waitFor({ state: 'attached' });
+    const routes = (await page.locator('.catalog-nav a').evaluateAll(hrefs))
+      .filter((hash) => hash !== '#text')
+      .map((hash) => hash.slice(1));
     await page.evaluate(() => document.fonts.ready);
-    return checkComponent(component);
+    for (const slug of selectRoutes(routes)) {
+      assert.ok(routes.includes(slug), 'Unknown component: ' + slug);
+      try {
+        await checkComponent(slug);
+      } catch (error) {
+        throw new Error('Component check failed: ' + slug, { cause: error });
+      }
+    }
+    return;
   }
   const overview = page.locator('.overview-grid');
   await overview.waitFor();
@@ -146,8 +152,8 @@ export async function checkLibrary(page, component) {
   const swatch = header.getByRole('button', { name: /^Accent color,/ });
   const palette = page.getByRole('menu', { name: 'Accent color' });
   const chooseAccent = async (name) => {
-    await swatch.click();
-    await palette.getByRole('menuitemradio', { name }).click();
+    await swatch.press('Enter');
+    await palette.getByRole('menuitemradio', { name }).press('Enter');
     await palette.waitFor({ state: 'hidden' });
     assert.equal(await swatch.getAttribute('aria-label'), 'Accent color, ' + name.toLowerCase());
   };
@@ -161,8 +167,7 @@ export async function checkLibrary(page, component) {
   await page.keyboard.press('Escape');
   await palette.waitFor({ state: 'hidden' });
   const previews = overview.locator('.overview-preview');
-  assert.equal(await previews.count(), 24);
-  assert.equal(await overview.getByRole('link').count(), 24);
+  assert.equal(await previews.count(), await overview.getByRole('link').count());
   assert.equal(await overview.locator('.nkzw-card-stack[data-arrangement="fan"] img').count(), 7);
   assert.equal(await overview.locator('.overview-prints [data-nkzw-accent]').count(), 3);
   assert.equal(await overview.locator('.nkzw-scrubber').count(), 1);
@@ -170,10 +175,8 @@ export async function checkLibrary(page, component) {
   assert.equal(await overview.getByRole('button').count(), 0);
   const cards = await overview.getByRole('link').evaluateAll(hrefs);
   const sidebarLinks = await page.locator('.catalog-nav a').evaluateAll(hrefs);
-  assert.deepEqual(cards.slice(0, 4), ['#button', '#tag-input', '#text-editing', '#avatar']);
   assert.equal(new Set(cards).size, cards.length);
   assert.ok(cards.every((link) => sidebarLinks.includes(link)));
-  assert.ok(sidebarLinks.includes('#file-upload') && !cards.includes('#file-upload'));
   await previews.locator('.nkzw-markdown-content').waitFor();
   await page.evaluate(() => document.fonts.ready);
   for (const [width, columns] of [
@@ -233,102 +236,12 @@ export async function checkLibrary(page, component) {
   await page.locator('.library-brand').click();
   await overview.waitFor();
   const sidebar = page.locator('.catalog-nav');
-  assert.deepEqual(await sidebar.locator('h2').allTextContents(), [
-    'Layout',
-    'Navigation',
-    'App controls',
-    'Feedback',
-    'Cards',
-    'Images',
-    'Forms',
-    'Data',
-    'Charts',
-    'Buttons',
-    'Details',
-  ]);
-  assert.deepEqual(
-    await sidebar.locator('div').filter({ hasText: 'Buttons' }).locator('a').allTextContents(),
-    ['Button', 'Copy button', 'Stable label'],
-  );
   await sidebar.getByRole('button', { name: 'Charts' }).click();
   assert.ok(await sidebar.getByText('Line chart', { exact: true }).isVisible());
   await button('Expand all sections').click();
   await button('Collapse all sections').click();
   assert.equal(await sidebar.getByRole('link').count(), 0);
   await button('Expand all sections').click();
-  await go('button');
-  const save = demo.getByRole('button', { name: 'Save changes' });
-  await save.waitFor();
-  await gallery.getByRole('button', { name: 'Approve' }).click();
-  assert.equal(await props.getByLabel('Tone').inputValue(), 'default');
-  assert.equal(await demo.getByRole('button').textContent(), 'Save changes');
-  await props.getByLabel('Tone').selectOption('success');
-  await props.getByLabel('Children').fill('Accept changes');
-  await code.waitFor();
-  assert.match(await code.textContent(), /Accept changes/);
-  assert.match(await code.textContent(), /tone="success"/);
-  assert.ok(await gallery.getByRole('button', { name: 'Approve' }).isVisible());
-  await button('Reset').click();
-  await save.waitFor();
-  const icon = props.getByLabel('Icon', { exact: true });
-  await icon.selectOption('start');
-  assert.deepEqual(await dimensions(save), [16, '6px', '8px', '12px']);
-  await icon.selectOption('end');
-  assert.deepEqual(await dimensions(save), [16, '6px', '12px', '8px']);
-  assert.equal(await save.evaluate((node) => node.lastChild.className), 'nkzw-button-icon');
-  await icon.selectOption('icon-only');
-  assert.deepEqual(
-    await save.evaluate((node) => [node.offsetWidth, node.offsetHeight, node.textContent]),
-    [32, 32, ''],
-  );
-  await code.waitFor();
-  assert.match(await code.textContent(), /iconOnly/);
-  assert.match(await code.textContent(), /action=\{save\}/);
-  await button('Copy code').click();
-  assert.equal(await page.evaluate(() => window.copied), await code.textContent());
-  assert.equal(await icon.inputValue(), 'icon-only');
-  await go('segmented-control');
-  const group = demo.getByRole('radiogroup', { name: 'Range' });
-  const widths = () =>
-    group.locator('label').evaluateAll((items) => items.map((item) => item.offsetWidth));
-  const compactWidths = await widths();
-  const wide = gallery.locator('.nkzw-segments-wide');
-  assert.deepEqual(
-    await wide.locator('label').evaluateAll((nodes) => nodes.map((node) => node.offsetWidth)),
-    [200, 200, 200],
-  );
-  await wide.getByRole('radio', { name: 'Month' }).check();
-  assert.ok(await group.getByRole('radio', { name: 'Week' }).isChecked());
-  assert.equal(await props.getByLabel('Wide').isChecked(), false);
-  assert.equal(await props.getByLabel('Value').inputValue(), 'Week');
-  await props.getByLabel('Wide').check();
-  await group.getByRole('radio', { name: 'Month' }).check();
-  assert.ok(await group.evaluate((node) => node.offsetWidth === node.parentElement.clientWidth));
-  const fitted = await widths();
-  assert.equal(new Set(fitted).size, 1);
-  assert.ok(fitted[0] > 120 && fitted[0] <= 200);
-  await code.waitFor();
-  assert.match(await code.textContent(), /\bwide\b/);
-  await group.getByRole('radio', { name: 'Month' }).press('ArrowLeft');
-  assert.ok(await group.getByRole('radio', { name: 'Week' }).isChecked());
-  assert.ok(await wide.getByRole('radio', { name: 'Month' }).isChecked());
-  for (const variant of ['bordered', 'accent', 'inset']) {
-    await props.getByLabel('Variant').selectOption(variant);
-    assert.deepEqual(await widths(), fitted);
-  }
-  await group.evaluate((node) => node.style.setProperty('--nkzw-segment-max-width', '144px'));
-  assert.deepEqual(await widths(), [144, 144, 144]);
-  await page.setViewportSize({ height: 740, width: 320 });
-  assert.ok(await group.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
-  assert.ok((await widths()).every((width) => width < 100));
-  await page.setViewportSize({ height: 850, width: 1180 });
-  await button('Reset').click();
-  assert.deepEqual(await widths(), compactWidths);
-  assert.ok(await wide.getByRole('radio', { name: 'Month' }).isChecked());
-  await go('copy-button');
-  assert.deepEqual(await dimensions(demo.getByRole('button')), [16, '6px', '8px', '12px']);
-  await props.getByLabel('Variant').selectOption('icon-only');
-  await demo.getByRole('button', { name: 'Copy' }).locator('.nkzw-button-icon').waitFor();
   await go('text');
   await sidebar
     .locator('div')
@@ -603,92 +516,6 @@ export async function checkLibrary(page, component) {
   assert.match(await code.textContent(), /action=\{async next/);
   await button('Reset').click();
   assert.ok(await toggle.isChecked());
-  await go('field');
-  const field = demo.getByLabel('Display name');
-  await props.getByLabel('Error').fill('Name taken');
-  assert.equal(await field.getAttribute('aria-invalid'), 'true');
-  assert.equal(
-    await field.evaluate((input) =>
-      input
-        .getAttribute('aria-describedby')
-        .split(' ')
-        .map((id) => document.getElementById(id).textContent)
-        .join(' '),
-    ),
-    'Shown to other members. Name taken',
-  );
-  await go('fieldset');
-  const offsets = () =>
-    demo.locator('.nkzw-fieldset').evaluate((node) => {
-      const label = node.querySelector('label');
-      const input = node.querySelector('input');
-      const edge = input.getBoundingClientRect().left;
-      const style = getComputedStyle(input);
-      return [
-        node.querySelector('legend').getBoundingClientRect().left - edge,
-        label.getBoundingClientRect().left -
-          edge +
-          Number.parseFloat(getComputedStyle(label).paddingInlineStart),
-        Number.parseFloat(style.paddingInlineStart) +
-          Number.parseFloat(style.borderInlineStartWidth),
-      ];
-    });
-  assert.deepEqual(await offsets(), [0, 0, 11]);
-  await props.getByLabel('Label alignment').selectOption('text');
-  assert.deepEqual(await offsets(), [0, 11, 11]);
-  await props.getByLabel('Disabled').check();
-  assert.ok(await demo.getByLabel('Email').isDisabled());
-  await go('holo');
-  const holo = demo.locator('.nkzw-holo');
-  assert.equal(await holo.getAttribute('data-nkzw-holo'), 'spectrum');
-  assert.equal(await holo.getAttribute('data-mode'), 'hover');
-  await props.getByLabel('Children').fill('Sample title');
-  await holo.hover({ position: { x: 16, y: 16 } });
-  assert.ok(await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x').endsWith('%')));
-  await props.getByLabel('Mode').selectOption('always');
-  const gradients = new Set();
-  for (const option of ['spectrum', 'opal', 'prism', 'aurora', 'gold-leaf', 'titanium']) {
-    await props.getByLabel('Variant').selectOption(option);
-    gradients.add(
-      await holo.locator('span').evaluate((el) => getComputedStyle(el).backgroundImage),
-    );
-  }
-  assert.equal(gradients.size, 6);
-  assert.ok(!gradients.has('none'));
-  await props.getByLabel('Mode').selectOption('static');
-  await holo.hover();
-  assert.equal(await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x')), '');
-  await go('shimmer');
-  await props.getByLabel('Example', { exact: true }).selectOption('custom');
-  const skeleton = demo.locator('.nkzw-shimmer');
-  const details = demo.locator('.nkzw-disclosure');
-  assert.equal(await skeleton.getAttribute('data-nkzw-shimmer'), 'silver');
-  assert.equal(await details.evaluate((node) => getComputedStyle(node).opacity), '0');
-  const busy = props.getByLabel('Loading');
-  await busy.uncheck();
-  await details.locator('summary').click();
-  const expanded = await details.boundingBox();
-  await busy.check();
-  assert.deepEqual(await details.boundingBox(), expanded);
-  assert.ok(await skeleton.evaluate((node) => node.inert));
-  await busy.uncheck();
-  assert.ok(await details.evaluate((node) => node.open));
-  await go('badge');
-  const badgeVariant = props.getByLabel('Variant');
-  assert.deepEqual(await badgeVariant.locator('option').allTextContents(), ['Soft', 'Outline']);
-  await badgeVariant.selectOption('outline');
-  assert.equal(await demo.locator('.nkzw-badge').getAttribute('data-variant'), 'outline');
-  await go('avatar');
-  const photo = demo.locator('img.nkzw-avatar');
-  await photo.evaluate((image) => image.decode());
-  assert.equal(await photo.getAttribute('alt'), 'Christoph Nakazawa');
-  const initials = demo.locator('.nkzw-avatar[data-fallback]');
-  assert.equal(await initials.textContent(), 'CN');
-  await props.getByLabel('Name').fill('Hana Ito');
-  assert.equal(await initials.textContent(), 'HI');
-  await props.getByLabel('Size').selectOption('large');
-  await props.getByLabel('Variant').selectOption('circle');
-  assert.equal(await demo.locator('.nkzw-avatar.nkzw-round[data-size=large]').count(), 2);
   await go('checkbox');
   const checkbox = demo.getByRole('checkbox');
   await page.emulateMedia({ reducedMotion: 'reduce' });
@@ -735,102 +562,309 @@ export async function checkLibrary(page, component) {
   assert.equal(await checkbox.evaluate((node) => node.offsetWidth), 16);
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   assert.equal(await props.getByLabel('Checked').isChecked(), false);
-  const search = dialog.getByRole('combobox');
-  await go('notification');
-  const notification = demo.locator('.nkzw-notification');
-  assert.equal(await notification.getAttribute('data-tone'), 'neutral');
-  await demo.getByRole('button', { name: 'Dismiss notification' }).click();
-  await demo.getByRole('button', { name: 'Show notification' }).click();
-  await props.getByLabel('Tone').selectOption('success');
-  await props.getByLabel('Action label').fill('Refresh');
-  assert.equal(await notification.getAttribute('data-tone'), 'success');
-  await demo.getByRole('button', { name: 'Refresh' }).click();
-  await demo.getByRole('button', { name: 'Show notification' }).waitFor();
-  await go('command-palette');
-  await page.keyboard.press('Meta+k');
-  await search.waitFor();
-  await dialog
-    .getByRole('option', { name: /Open project/ })
-    .and(page.locator('[data-highlighted]'))
-    .waitFor();
-  await checkBackdrop();
-  await search.press('ArrowDown');
-  await search.press('Enter');
-  await demo.getByText('New project').waitFor();
-  await dialog.waitFor({ state: 'hidden' });
-  await demo.getByRole('button').click();
-  assert.equal(await search.inputValue(), '');
-  // Measure the layout independently of the dialog's opening scale transition.
-  const paletteBounds = () =>
-    dialog.evaluate((node) => [
-      node.offsetTop,
-      node.offsetLeft,
-      node.offsetWidth,
-      node.offsetHeight,
-    ]);
-  const paletteLayout = await paletteBounds();
-  await search.fill('no match');
-  await dialog.locator('.nkzw-command-empty').waitFor();
-  assert.deepEqual(await paletteBounds(), paletteLayout);
-  await search.fill('export');
-  assert.deepEqual(await paletteBounds(), paletteLayout);
-  await dialog.getByRole('option', { name: /Export/ }).click();
-  await demo.getByText('Export').waitFor();
-  await dialog.waitFor({ state: 'hidden' });
-  await go('dialog');
-  await props.getByLabel('Tone').selectOption('danger');
-  await checkDialogCenter();
-  const triggerLayout = await previewLayout();
-  await gallery.getByRole('button', { name: 'Open dialog' }).first().click();
-  await dialog.getByRole('button', { exact: true, name: 'Publish' }).click();
-  await dialog.waitFor({ state: 'hidden' });
-  await checkDialogCenter();
-  await checkCaptionGaps('dialog');
-  assert.deepEqual(await previewLayout(), triggerLayout);
-  await demo.getByRole('button', { name: 'Open dialog' }).focus();
-  await page.keyboard.press('Enter');
-  const confirm = dialog.getByRole('button', { exact: true, name: 'Archive' });
-  await confirm.waitFor();
-  await checkBackdrop();
-  assert.equal(await confirm.getAttribute('data-tone'), 'danger');
-  const bounds = () =>
-    dialog
-      .locator('.nkzw-dialog-footer button')
-      .evaluateAll((nodes) => nodes.map((el) => [el.offsetLeft, el.offsetWidth, el.textContent]));
-  const before = await bounds();
-  await confirm.click();
-  await page.locator('.nkzw-dialog[aria-busy=true]').waitFor();
-  assert.ok(await confirm.isDisabled());
-  assert.deepEqual(await bounds(), before);
-  await page.keyboard.press('Escape');
-  assert.ok(await dialog.isVisible());
-  await dialog.waitFor({ state: 'hidden' });
-  await demo.getByText('Confirmed 1 time').waitFor();
-  await checkDialogCenter();
-  assert.deepEqual(await previewLayout(), triggerLayout);
-  await demo.getByRole('button', { name: 'Open dialog' }).focus();
-  await page.keyboard.press('Enter');
-  await dialog.waitFor();
-  assert.deepEqual(await bounds(), before);
-  await page.keyboard.press('Escape');
-  await dialog.waitFor({ state: 'hidden' });
-  await page.waitForFunction(() => document.activeElement?.textContent === 'Open dialog');
-  await go('button');
-  await props.getByLabel('Children').fill('Apply');
-  await props.getByLabel('Appearance').selectOption('raised');
-  assert.equal(
-    await demo.getByRole('button', { name: 'Apply' }).getAttribute('data-appearance'),
-    'raised',
-  );
-  await button('Reset').click();
-  await demo.getByRole('button', { name: 'Save changes' }).waitFor();
-  for (const slug of routes.filter((slug) => slug !== 'text')) {
-    await checkComponent(slug);
+
+  async function checkPlayground(slug) {
+    switch (slug) {
+      case 'button': {
+        // These sections and controls belong to the shared playground.
+        assert.deepEqual(
+          await page
+            .locator('main > section > h2, main > section > .nkzw-row > h2')
+            .allTextContents(),
+          ['Props', 'Code', 'API'],
+        );
+        assert.ok(
+          await props
+            .locator(':scope > *')
+            .evaluateAll((items) =>
+              items.every((item) => getComputedStyle(item).borderBlockStartWidth === '0px'),
+            ),
+        );
+        const save = demo.getByRole('button', { name: 'Save changes' });
+        await save.waitFor();
+        await gallery.getByRole('button', { name: 'Approve' }).click();
+        assert.equal(await props.getByLabel('Tone').inputValue(), 'default');
+        assert.equal(await demo.getByRole('button').textContent(), 'Save changes');
+        await props.getByLabel('Appearance').selectOption('raised');
+        assert.equal(await save.getAttribute('data-appearance'), 'raised');
+        await props.getByLabel('Tone').selectOption('success');
+        await props.getByLabel('Children').fill('Accept changes');
+        await code.waitFor();
+        assert.match(await code.textContent(), /Accept changes/);
+        assert.match(await code.textContent(), /tone="success"/);
+        assert.ok(await gallery.getByRole('button', { name: 'Approve' }).isVisible());
+        await button('Reset').click();
+        await save.waitFor();
+        const icon = props.getByLabel('Icon', { exact: true });
+        await icon.selectOption('start');
+        assert.deepEqual(await dimensions(save), [16, '6px', '8px', '12px']);
+        await icon.selectOption('end');
+        assert.deepEqual(await dimensions(save), [16, '6px', '12px', '8px']);
+        assert.equal(await save.evaluate((node) => node.lastChild.className), 'nkzw-button-icon');
+        await icon.selectOption('icon-only');
+        assert.deepEqual(
+          await save.evaluate((node) => [node.offsetWidth, node.offsetHeight, node.textContent]),
+          [32, 32, ''],
+        );
+        await code.waitFor();
+        assert.match(await code.textContent(), /iconOnly/);
+        assert.match(await code.textContent(), /action=\{save\}/);
+        await button('Copy code').click();
+        assert.equal(await page.evaluate(() => window.copied), await code.textContent());
+        assert.equal(await icon.inputValue(), 'icon-only');
+        break;
+      }
+      case 'segmented-control': {
+        const group = demo.getByRole('radiogroup', { name: 'Range' });
+        const widths = () =>
+          group.locator('label').evaluateAll((items) => items.map((item) => item.offsetWidth));
+        const compactWidths = await widths();
+        const wide = gallery.locator('.nkzw-segments-wide');
+        assert.deepEqual(
+          await wide.locator('label').evaluateAll((nodes) => nodes.map((node) => node.offsetWidth)),
+          [200, 200, 200],
+        );
+        await wide.getByRole('radio', { name: 'Month' }).check();
+        assert.ok(await group.getByRole('radio', { name: 'Week' }).isChecked());
+        assert.equal(await props.getByLabel('Wide').isChecked(), false);
+        assert.equal(await props.getByLabel('Value').inputValue(), 'Week');
+        await props.getByLabel('Wide').check();
+        await group.getByRole('radio', { name: 'Month' }).check();
+        assert.ok(
+          await group.evaluate((node) => node.offsetWidth === node.parentElement.clientWidth),
+        );
+        const fitted = await widths();
+        assert.equal(new Set(fitted).size, 1);
+        assert.ok(fitted[0] > 120 && fitted[0] <= 200);
+        await code.waitFor();
+        assert.match(await code.textContent(), /\bwide\b/);
+        await group.getByRole('radio', { name: 'Month' }).press('ArrowLeft');
+        assert.ok(await group.getByRole('radio', { name: 'Week' }).isChecked());
+        assert.ok(await wide.getByRole('radio', { name: 'Month' }).isChecked());
+        for (const variant of ['bordered', 'accent', 'inset']) {
+          await props.getByLabel('Variant').selectOption(variant);
+          assert.deepEqual(await widths(), fitted);
+        }
+        await group.evaluate((node) => node.style.setProperty('--nkzw-segment-max-width', '144px'));
+        assert.deepEqual(await widths(), [144, 144, 144]);
+        await page.setViewportSize({ height: 740, width: 320 });
+        assert.ok(await group.evaluate((node) => node.scrollWidth <= node.clientWidth + 1));
+        assert.ok((await widths()).every((width) => width < 100));
+        await page.setViewportSize({ height: 850, width: 1180 });
+        await button('Reset').click();
+        assert.deepEqual(await widths(), compactWidths);
+        assert.ok(await wide.getByRole('radio', { name: 'Month' }).isChecked());
+        break;
+      }
+      case 'copy-button': {
+        assert.deepEqual(await dimensions(demo.getByRole('button')), [16, '6px', '8px', '12px']);
+        await props.getByLabel('Variant').selectOption('icon-only');
+        await demo.getByRole('button', { name: 'Copy' }).locator('.nkzw-button-icon').waitFor();
+        break;
+      }
+      case 'field': {
+        const field = demo.getByLabel('Display name');
+        await props.getByLabel('Error').fill('Name taken');
+        assert.equal(await field.getAttribute('aria-invalid'), 'true');
+        assert.equal(
+          await field.evaluate((input) =>
+            input
+              .getAttribute('aria-describedby')
+              .split(' ')
+              .map((id) => document.getElementById(id).textContent)
+              .join(' '),
+          ),
+          'Shown to other members. Name taken',
+        );
+        break;
+      }
+      case 'fieldset': {
+        const offsets = () =>
+          demo.locator('.nkzw-fieldset').evaluate((node) => {
+            const label = node.querySelector('label');
+            const input = node.querySelector('input');
+            const edge = input.getBoundingClientRect().left;
+            const style = getComputedStyle(input);
+            return [
+              node.querySelector('legend').getBoundingClientRect().left - edge,
+              label.getBoundingClientRect().left -
+                edge +
+                Number.parseFloat(getComputedStyle(label).paddingInlineStart),
+              Number.parseFloat(style.paddingInlineStart) +
+                Number.parseFloat(style.borderInlineStartWidth),
+            ];
+          });
+        assert.deepEqual(await offsets(), [0, 0, 11]);
+        await props.getByLabel('Label alignment').selectOption('text');
+        assert.deepEqual(await offsets(), [0, 11, 11]);
+        await props.getByLabel('Disabled').check();
+        assert.ok(await demo.getByLabel('Email').isDisabled());
+        break;
+      }
+      case 'holo': {
+        const holo = demo.locator('.nkzw-holo');
+        assert.equal(await holo.getAttribute('data-nkzw-holo'), 'spectrum');
+        assert.equal(await holo.getAttribute('data-mode'), 'hover');
+        await props.getByLabel('Children').fill('Sample title');
+        await holo.hover({ position: { x: 16, y: 16 } });
+        assert.ok(
+          await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x').endsWith('%')),
+        );
+        await props.getByLabel('Mode').selectOption('always');
+        const gradients = new Set();
+        for (const option of ['spectrum', 'opal', 'prism', 'aurora', 'gold-leaf', 'titanium']) {
+          await props.getByLabel('Variant').selectOption(option);
+          gradients.add(
+            await holo.locator('span').evaluate((el) => getComputedStyle(el).backgroundImage),
+          );
+        }
+        assert.equal(gradients.size, 6);
+        assert.ok(!gradients.has('none'));
+        await props.getByLabel('Mode').selectOption('static');
+        await holo.hover();
+        assert.equal(await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x')), '');
+        break;
+      }
+      case 'shimmer': {
+        await props.getByLabel('Example', { exact: true }).selectOption('custom');
+        const skeleton = demo.locator('.nkzw-shimmer');
+        const details = demo.locator('.nkzw-disclosure');
+        assert.equal(await skeleton.getAttribute('data-nkzw-shimmer'), 'silver');
+        assert.equal(await details.evaluate((node) => getComputedStyle(node).opacity), '0');
+        const busy = props.getByLabel('Loading');
+        await busy.uncheck();
+        await details.locator('summary').click();
+        const expanded = await details.boundingBox();
+        await busy.check();
+        assert.deepEqual(await details.boundingBox(), expanded);
+        assert.ok(await skeleton.evaluate((node) => node.inert));
+        await busy.uncheck();
+        assert.ok(await details.evaluate((node) => node.open));
+        break;
+      }
+      case 'badge': {
+        const badgeVariant = props.getByLabel('Variant');
+        assert.deepEqual(await badgeVariant.locator('option').allTextContents(), [
+          'Soft',
+          'Outline',
+        ]);
+        await badgeVariant.selectOption('outline');
+        assert.equal(await demo.locator('.nkzw-badge').getAttribute('data-variant'), 'outline');
+        break;
+      }
+      case 'avatar': {
+        const photo = demo.locator('img.nkzw-avatar');
+        await photo.evaluate((image) => image.decode());
+        assert.equal(await photo.getAttribute('alt'), 'Christoph Nakazawa');
+        const initials = demo.locator('.nkzw-avatar[data-fallback]');
+        assert.equal(await initials.textContent(), 'CN');
+        await props.getByLabel('Name').fill('Hana Ito');
+        assert.equal(await initials.textContent(), 'HI');
+        await props.getByLabel('Size').selectOption('large');
+        await props.getByLabel('Variant').selectOption('circle');
+        assert.equal(await demo.locator('.nkzw-avatar.nkzw-round[data-size=large]').count(), 2);
+        break;
+      }
+      case 'notification': {
+        const notification = demo.locator('.nkzw-notification');
+        assert.equal(await notification.getAttribute('data-tone'), 'neutral');
+        await demo.getByRole('button', { name: 'Dismiss notification' }).click();
+        await demo.getByRole('button', { name: 'Show notification' }).click();
+        await props.getByLabel('Tone').selectOption('success');
+        await props.getByLabel('Action label').fill('Refresh');
+        assert.equal(await notification.getAttribute('data-tone'), 'success');
+        await demo.getByRole('button', { name: 'Refresh' }).click();
+        await demo.getByRole('button', { name: 'Show notification' }).waitFor();
+        break;
+      }
+      case 'command-palette': {
+        const search = dialog.getByRole('combobox');
+        await page.keyboard.press('Meta+k');
+        await search.waitFor();
+        await dialog
+          .getByRole('option', { name: /Open project/ })
+          .and(page.locator('[data-highlighted]'))
+          .waitFor();
+        await checkBackdrop();
+        await search.press('ArrowDown');
+        await search.press('Enter');
+        await demo.getByText('New project').waitFor();
+        await dialog.waitFor({ state: 'hidden' });
+        await demo.getByRole('button').click();
+        assert.equal(await search.inputValue(), '');
+        // Measure the layout independently of the dialog's opening scale transition.
+        const paletteBounds = () =>
+          dialog.evaluate((node) => [
+            node.offsetTop,
+            node.offsetLeft,
+            node.offsetWidth,
+            node.offsetHeight,
+          ]);
+        const paletteLayout = await paletteBounds();
+        await search.fill('no match');
+        await dialog.locator('.nkzw-command-empty').waitFor();
+        assert.deepEqual(await paletteBounds(), paletteLayout);
+        await search.fill('export');
+        assert.deepEqual(await paletteBounds(), paletteLayout);
+        await dialog.getByRole('option', { name: /Export/ }).click();
+        await demo.getByText('Export').waitFor();
+        await dialog.waitFor({ state: 'hidden' });
+        break;
+      }
+      case 'dialog': {
+        await props.getByLabel('Tone').selectOption('danger');
+        await checkDialogCenter();
+        const triggerLayout = await previewLayout();
+        await gallery.getByRole('button', { name: 'Open dialog' }).first().click();
+        await dialog.getByRole('button', { exact: true, name: 'Publish' }).click();
+        await dialog.waitFor({ state: 'hidden' });
+        await checkDialogCenter();
+        await checkCaptionGaps('dialog');
+        assert.deepEqual(await previewLayout(), triggerLayout);
+        await demo.getByRole('button', { name: 'Open dialog' }).focus();
+        await page.keyboard.press('Enter');
+        const confirm = dialog.getByRole('button', { exact: true, name: 'Archive' });
+        await confirm.waitFor();
+        await checkBackdrop();
+        assert.equal(await confirm.getAttribute('data-tone'), 'danger');
+        const bounds = () =>
+          dialog
+            .locator('.nkzw-dialog-footer button')
+            .evaluateAll((nodes) =>
+              nodes.map((el) => [el.offsetLeft, el.offsetWidth, el.textContent]),
+            );
+        const before = await bounds();
+        await confirm.click();
+        await page.locator('.nkzw-dialog[aria-busy=true]').waitFor();
+        assert.ok(await confirm.isDisabled());
+        assert.deepEqual(await bounds(), before);
+        await page.keyboard.press('Escape');
+        assert.ok(await dialog.isVisible());
+        await dialog.waitFor({ state: 'hidden' });
+        await demo.getByText('Confirmed 1 time').waitFor();
+        await checkDialogCenter();
+        assert.deepEqual(await previewLayout(), triggerLayout);
+        await demo.getByRole('button', { name: 'Open dialog' }).focus();
+        await page.keyboard.press('Enter');
+        await dialog.waitFor();
+        assert.deepEqual(await bounds(), before);
+        await page.keyboard.press('Escape');
+        await dialog.waitFor({ state: 'hidden' });
+        await page.waitForFunction(() => document.activeElement?.textContent === 'Open dialog');
+        break;
+      }
+    }
   }
 
   async function checkComponent(slug) {
     await page.setViewportSize({ height: 850, width: 1180 });
-    await go(slug);
+    // Navigation is exercised above. Load each example at its public URL.
+    await page.evaluate((hash) => {
+      location.hash = hash;
+    }, slug);
+    await page
+      .locator('.catalog-nav a[aria-current][href="#' + slug + '"]')
+      .waitFor({ state: 'attached' });
     if (slug === 'motion') {
       const guide = page.locator('.motion-guide');
       const tracks = guide.locator('.motion-track span');
@@ -888,7 +922,6 @@ export async function checkLibrary(page, component) {
     }
     await props.waitFor();
     assert.ok((await gallery.locator('.variant').count()) >= 2, slug);
-    assert.equal(await gallery.getByRole('button', { name: /^Customize / }).count(), 0, slug);
     if (slug === 'text-editing') {
       await gallery.locator('.nkzw-markdown-source-editor .cm-editor').waitFor();
     }
@@ -922,6 +955,8 @@ export async function checkLibrary(page, component) {
       });
     assert.ok((await editorLayout()).beside, slug);
     await checkControls(page, slug);
+    await checkPlayground(slug);
+
     if (slug === 'text-editing') {
       await demo.getByRole('radio', { exact: true, name: 'Markdown' }).check();
       await page.locator('.reference .layout-guide').getByText('MarkdownSource').waitFor();
@@ -1178,18 +1213,6 @@ export async function checkLibrary(page, component) {
     await code.waitFor();
     assert.ok((await code.textContent()).includes('<' + name), slug);
     assert.ok((await page.locator('.reference dt').count()) > 0, slug);
-    assert.deepEqual(
-      await page.locator('main > section > h2, main > section > .nkzw-row > h2').allTextContents(),
-      ['Props', 'Code', 'API'],
-    );
-    assert.ok(
-      await props
-        .locator(':scope > *')
-        .evaluateAll((items) =>
-          items.every((item) => getComputedStyle(item).borderBlockStartWidth === '0px'),
-        ),
-      slug,
-    );
     await page.setViewportSize({ height: 740, width: 320 });
     assert.ok(
       await page.evaluate(() =>

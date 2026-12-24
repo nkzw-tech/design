@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
+import { availableParallelism } from 'node:os';
 import { fileURLToPath } from 'node:url';
 import { renderDocument } from '@nkzw/design/document';
 import { renderReport } from '@nkzw/design/reports';
@@ -40,13 +41,13 @@ const [target, ...extra] = process.argv.slice(2);
 assert.equal(extra.length, 0, 'Pass a single suite name or component slug.');
 const suites = new Map([
   ['core', checkCore],
-  ['library', checkCatalog],
+  ['library', ({ page }) => checkLibrary(page)],
   ['reports', checkReports],
   ['slides', checkSlides],
   ['mockups', checkMockups],
 ]);
 if (target && !suites.has(target)) {
-  suites.set(target, ({ page }) => checkLibrary(page, target));
+  suites.set(target, ({ page }) => checkLibrary(page, () => [target]));
 }
 const selected = [...suites].filter(([name]) => !target || name === target);
 const fixtures = new Map();
@@ -59,7 +60,14 @@ function fixture(entry) {
 
 async function runSuite(browser, name, check) {
   const start = performance.now();
-  const page = await browser.newPage({ offline: true });
+  const page = await browser.newPage({
+    offline: true,
+    ...(name === 'touch' && {
+      hasTouch: true,
+      isMobile: true,
+      viewport: { height: 780, width: 390 },
+    }),
+  });
   // CI runs all browser suites concurrently on a shared runner.
   page.setDefaultTimeout(process.env.CI ? 20_000 : 3500);
   const errors = [];
@@ -94,6 +102,7 @@ async function runSuite(browser, name, check) {
   };
 
   await check({ browser, button, errors, fits, open, page, style });
+  await page.close();
   assert.deepEqual(errors, []);
   console.log(browser.browserType().name(), name, Math.round(performance.now() - start) + ' ms');
 }
@@ -101,7 +110,23 @@ async function runSuite(browser, name, check) {
 async function runBrowser(engine) {
   const browser = await engine.launch();
   try {
-    await Promise.all(selected.map(([name, check]) => runSuite(browser, name, check)));
+    const checks = selected.map(([name, check]) => runSuite(browser, name, check));
+    if (!target || target === 'library') {
+      checks.push(runSuite(browser, 'touch', checkTouch));
+      // Each engine visits every route once. Pages pull the next route when ready,
+      // so a long interaction like text editing doesn't hold up the other pages.
+      let queue;
+      const components = (routes) => (queue ??= routes.values());
+      const workers = Math.min(3, Math.ceil(availableParallelism() / 2));
+      for (let index = 0; index < workers; index++) {
+        checks.push(
+          runSuite(browser, 'components ' + (index + 1), ({ page }) =>
+            checkLibrary(page, components),
+          ),
+        );
+      }
+    }
+    await Promise.all(checks);
   } finally {
     await browser.close();
   }
@@ -457,15 +482,7 @@ async function checkCore({ button, page, style }) {
   assert.equal(await style('.nkzw-switch input', 'backgroundColor'), 'rgb(189, 157, 254)');
 }
 
-async function checkCatalog({ browser, page }) {
-  await checkLibrary(page);
-  const phone = await browser.newPage({
-    hasTouch: true,
-    isMobile: true,
-    offline: true,
-    viewport: { height: 780, width: 390 },
-  });
-  phone.setDefaultTimeout(3500);
+async function checkTouch({ page: phone }) {
   await phone.goto(new URL('../dist/library.html', import.meta.url).href);
   await phone.locator('.overview-card').filter({ hasText: 'Text editing' }).tap();
   await phone.waitForURL('**#text-editing');
@@ -481,7 +498,6 @@ async function checkCatalog({ browser, page }) {
   await phone.getByRole('searchbox').tap();
   await phone.locator('.catalog-nav a[href="#grid"]').tap();
   await phone.waitForURL('**#grid');
-  await phone.close();
 }
 
 function reportImage(name, color) {
@@ -794,7 +810,7 @@ async function checkReports({ browser, button, fits, open, page, style }) {
 async function checkSlides({ browser, errors }) {
   const deck = await fixture('scripts/deck.tsx');
   const slides = await browser.newPage();
-  slides.setDefaultTimeout(3500);
+  slides.setDefaultTimeout(process.env.CI ? 20_000 : 3500);
   slides.on('pageerror', (e) => errors.push(e.message));
   const html = await readFile('dist/slides/index.html', 'utf8');
   await slides.route('**/*', (route) =>
@@ -901,6 +917,7 @@ async function checkSlides({ browser, errors }) {
       .evaluate((node) => getComputedStyle(node).color),
     'rgb(102, 51, 153)',
   );
+  await slides.close();
 }
 
 async function checkMockups({ button, fits, page }) {

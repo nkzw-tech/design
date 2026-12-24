@@ -10,8 +10,13 @@ import { build, preview } from 'vite-plus';
 const root = mkdtempSync(join(tmpdir(), 'nkzw-consumer-'));
 const read = (file) => JSON.parse(readFileSync(file, 'utf8'));
 const write = (file, value) => writeFileSync(join(root, file), value);
-const run = (command, args, cwd = root) =>
-  execFileSync(command, args, { cwd, encoding: 'utf8', stdio: ['ignore', 'pipe', 'inherit'] });
+const run = (command, args, options) =>
+  execFileSync(command, args, {
+    cwd: root,
+    encoding: 'utf8',
+    stdio: ['ignore', 'pipe', 'inherit'],
+    ...options,
+  });
 
 try {
   const dependencies = {};
@@ -19,7 +24,12 @@ try {
   const archiveDir = process.env.NKZW_PACK_DIR;
   for (const folder of ['design', 'editor']) {
     const { name, version } = read(folder + '/package.json');
-    run('pnpm', ['pack', '--pack-destination', root], folder);
+    // The task already built both packages. A prepack here would replace the
+    // files while the browser and bundle tests are reading them.
+    run('pnpm', ['pack', '--pack-destination', root], {
+      cwd: folder,
+      env: { ...process.env, PNPM_CONFIG_IGNORE_SCRIPTS: 'true' },
+    });
     const archive = name.slice(1).replace('/', '-') + '-' + version + '.tgz';
     packages.push({ archive, name, version });
     dependencies[name] = 'file:' + archive;

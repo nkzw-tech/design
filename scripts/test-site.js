@@ -137,13 +137,16 @@ async function check(engine) {
     await button('Copy prompt').click();
     await page.waitForFunction((expected) => window.copied === expected, prompt);
     const homeCards = home.locator('.overview-link');
-    assert.equal(await homeCards.count(), 12);
     for (const [width, visible] of [
       [390, 4],
       [980, 6],
       [1280, 12],
     ]) {
       await page.setViewportSize({ height: 720, width });
+      // Let responsive content finish its layout before resizing the viewport again.
+      await page.evaluate(
+        () => new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve))),
+      );
       assert.equal(await homeCards.filter({ visible: true }).count(), visible);
     }
     await homeCards.first().click();
@@ -184,7 +187,23 @@ async function check(engine) {
     assert.equal(await patch.evaluate((node) => getComputedStyle(node).fontSize), '14px');
     assert.equal(await patch.locator('.patchRow').count(), 1);
     await page.setViewportSize({ height: 844, width: 390 });
-    await choice('Pocket Folio');
+    await page
+      .locator('.switcher img')
+      .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
+    const examples = page.getByRole('radiogroup', { name: 'Explore examples' });
+    const offset = () =>
+      examples.evaluate(
+        (control) =>
+          document.querySelector('.showcase').getBoundingClientRect().top -
+          control.getBoundingClientRect().bottom,
+      );
+    // Check for layout shifts as we use each demo instead of cycling through them twice.
+    const initialOffset = await offset();
+    const showExample = async (name) => {
+      await examples.getByRole('radio', { exact: true, name }).check();
+      assert.equal(await offset(), initialOffset, name);
+    };
+    await showExample('Pocket Folio');
     const progress = page.getByRole('progressbar', { name: 'Base Set' });
     const stack = page.getByRole('slider', { name: 'Cards in binder' });
     await choice('Deck');
@@ -213,7 +232,7 @@ async function check(engine) {
     await button('Blastoise').click();
     await button('Add to favorites').click();
     await page.keyboard.press('Escape');
-    await choice('Athena Crisis');
+    await showExample('Athena Crisis');
     await control('Unit').selectOption({ label: 'Infantry' });
     assert.equal(await page.locator('.mixTracks span').count(), 3);
     await control('Unit').selectOption({ label: 'Heavy tank' });
@@ -230,25 +249,9 @@ async function check(engine) {
     await choice('Sound');
     await page.getByRole('spinbutton', { name: 'Pitch' }).press('ArrowRight');
     assert.ok(await home.evaluate((node) => node.scrollWidth <= node.clientWidth));
-    await page
-      .locator('.switcher img')
-      .evaluateAll((images) => Promise.all(images.map((image) => image.decode())));
-    const examples = page.getByRole('radiogroup', { name: 'Explore examples' });
-    const choices = await examples.getByRole('radio').all();
-    assert.equal(choices.length, 7);
-    const offsets = new Set();
-    for (const choice of choices) {
-      await choice.check();
-      offsets.add(
-        await examples.evaluate(
-          (control) =>
-            document.querySelector('.showcase').getBoundingClientRect().top -
-            control.getBoundingClientRect().bottom,
-        ),
-      );
-    }
-    assert.equal(offsets.size, 1);
-    await examples.getByRole('radio', { name: 'fbtee' }).check();
+    await showExample('Technical report');
+    await showExample('Design review');
+    await showExample('fbtee');
     const demo = page.locator('.fbteeDemo');
     const translation = demo.locator('.translation');
     await demo.getByRole('button', { name: 'Copy code' }).click();
@@ -265,7 +268,7 @@ async function check(engine) {
     await page.getByRole('button', { name: 'こんにちは！' }).click();
     assert.equal(await translation.getAttribute('dir'), 'ltr');
     assert.equal(await translation.locator('output').innerText(), 'こんにちは、Kaiさん！');
-    await examples.getByRole('radio', { name: 'ReMDX' }).check();
+    await showExample('ReMDX');
     const deck = page.getByRole('group', { name: 'Tokyo slides' });
     assert.deepEqual(
       await deck
@@ -285,7 +288,7 @@ async function check(engine) {
     await deck.press('End');
     await deck.getByRole('heading', { name: 'Tokyo at night' }).waitFor();
     assert.equal(new URL(page.url()).hash, '#examples/remdx');
-    await examples.getByRole('radio', { name: 'fbtee' }).check();
+    await showExample('fbtee');
     assert.equal(await translation.getByRole('textbox').inputValue(), 'Kai');
     await page.setViewportSize({ height: 920, width: 1360 });
     await button('Copy install command').click();

@@ -3,19 +3,14 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "vp run build:site && node scripts/build.js",
-    "build:package": "vp run --filter @nkzw/design-editor build && vp run --filter @nkzw/design build",
-    "build:site": "vp run build:package && vp run --filter @nkzw/design-site build",
+    "build": "vp run build:all",
     "deploy:site": "vp run --filter @nkzw/design-site deploy",
     "dev": "vp run build:package && vp run --filter @nkzw/design-site dev",
     "prepare": "vp config",
     "preview": "vp run --filter @nkzw/design-site preview",
     "report": "node design/scripts/report.js",
     "test": "vp run test:all",
-    "test:browser": "node scripts/test.js",
-    "test:compiler": "node scripts/test-compiler.js",
-    "test:focus": "vp run build:package && node scripts/build.js && node scripts/test.js",
-    "test:pack": "node scripts/test-pack.js"
+    "test:focus": "vp run build:fixtures && node scripts/test.js"
   },
   "devDependencies": {
     "@fontsource-variable/inter": "^5.2.5",
