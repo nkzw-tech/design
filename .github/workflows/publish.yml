@@ -4,6 +4,7 @@ on:
   push:
     tags:
       - 'v[0-9]+.[0-9]+.[0-9]+'
+      - 'v[0-9]+.[0-9]+.[0-9]+-retry.[0-9]+'
 
 concurrency: publish
 
@@ -13,12 +14,14 @@ jobs:
     timeout-minutes: 20
     outputs:
       artifact: ${{ steps.upload.outputs.artifact-id }}
+      version: ${{ steps.version.outputs.version }}
     permissions:
       contents: read
 
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: voidzero-dev/setup-vp@3496cbd4e491436c9ab28d631857a07692cf5a74 # v1.23.0
@@ -27,13 +30,23 @@ jobs:
           run-install: false
 
       - name: Check package versions against the tag
+        id: version
+        shell: bash
         run: |
+          version=${GITHUB_REF_NAME#v}
+          if [[ "$version" == *-retry.* ]]; then
+            version=${version%-retry.*}
+            # A retry may fix CI but must publish the original release contents.
+            git diff --exit-code "refs/tags/v$version" HEAD -- . \
+              ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-site.js'
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
           for folder in design editor; do
             name=@nkzw/design
             if [ "$folder" = editor ]; then name=@nkzw/design-editor; fi
-            jq -e --arg name "$name" '
+            jq -e --arg name "$name" --arg version "$version" '
               .name == $name
-              and .private != true and ("v" + .version == env.GITHUB_REF_NAME)
+              and .private != true and .version == $version
             ' "$folder/package.json" > /dev/null || {
               echo "::error file=$folder/package.json::Check the package name and version against $GITHUB_REF_NAME"
               exit 1
@@ -76,19 +89,21 @@ jobs:
 
       - name: Verify and publish the packed packages
         shell: bash
+        env:
+          version: ${{ needs.build.outputs.version }}
         run: |
           names='@nkzw/design @nkzw/design-editor'
           for name in $names; do
             archive="./packages/${name##*/}.tgz"
-            tar -xOf "$archive" package/package.json | jq -e --arg name "$name" '
-              .name == $name and .private != true and ("v" + .version == env.GITHUB_REF_NAME)
+            tar -xOf "$archive" package/package.json | jq -e --arg name "$name" --arg version "$version" '
+              .name == $name and .private != true and .version == $version
             ' > /dev/null
           done
           for name in $names; do
             archive="./packages/${name##*/}.tgz"
             if ! npm publish "$archive" --access public --ignore-scripts; then
               # A retry may encounter packages already published by this run.
-              integrity=$(npm view "$name@${GITHUB_REF_NAME#v}" dist.integrity)
+              integrity=$(npm view "$name@$version" dist.integrity)
               test "$integrity" = "sha512-$(openssl dgst -sha512 -binary "$archive" | openssl base64 -A)"
             fi
           done

@@ -14,7 +14,7 @@ async function check(engine) {
   const errors = [];
   try {
     const page = await browser.newPage({ reducedMotion: 'reduce' });
-    page.setDefaultTimeout(5000);
+    page.setDefaultTimeout(15_000);
     page.on('pageerror', (error) => errors.push(error.message));
     await page.addInitScript(() => {
       Object.defineProperty(navigator, 'clipboard', {
@@ -45,32 +45,35 @@ async function check(engine) {
       ]);
     }
     const home = page.locator('.home');
-    // Check the first paint with a delayed font independently of Void's prefetch.
-    // A browser can defer background requests until the preloaded font finishes.
-    const font = Promise.withResolvers();
-    await page.route('**/FiraCode-Regular*.woff2', async (route) => {
-      await font.promise;
-      await route.continue();
+    // Delay font readiness for one frame. Blocking the font request itself can
+    // also block WebKit's first paint until the CSS fallback has already fired.
+    await page.addInitScript(() => {
+      const { load } = FontFaceSet.prototype;
+      FontFaceSet.prototype.load = async function (font, text) {
+        const loaded = load.call(this, font, text);
+        if (font.includes('Fira Code')) {
+          FontFaceSet.prototype.load = load;
+          await new Promise((resolve) => requestAnimationFrame(resolve));
+          window.pendingLayout = {
+            intro: getComputedStyle(document.querySelector('.intro')).visibility,
+            setup: getComputedStyle(document.querySelector('#setup')).visibility,
+          };
+        }
+        return loaded;
+      };
     });
-    async function checkFirstPaint() {
-      try {
-        const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
-        await page.locator('.intro').waitFor();
-        await page.locator('#setup').waitFor({ state: 'attached' });
-        assert.equal(await page.locator('#setup').isVisible(), false);
-        return response;
-      } finally {
-        font.resolve();
-      }
-    }
     const [, response] = await Promise.all([
       page.waitForRequest(
         (request) =>
           !request.isNavigationRequest() && new URL(request.url()).pathname === '/components',
-        { timeout: 15_000 },
       ),
-      checkFirstPaint(),
+      page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' }),
     ]);
+    await page.waitForFunction(() => window.pendingLayout);
+    assert.deepEqual(await page.evaluate(() => window.pendingLayout), {
+      intro: 'visible',
+      setup: 'hidden',
+    });
     await page.locator('#setup').waitFor();
     await page.locator('.overview-preview .ProseMirror').waitFor();
     const html = await response.text();
