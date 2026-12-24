@@ -52,21 +52,26 @@ export default defineConfig({
         dependsOn: ['build:editor'],
       },
       'build:site': {
-        cache: {
-          input: [
-            { auto: true },
-            '!site/.void/**',
-            '!site/.cloudflare/**',
-            '!site/dist/**',
-            '!site/.wrangler/**',
-          ],
-          output: [
-            'site/.cloudflare/output/**',
-            'site/dist/**',
-            'site/.void/*.ts',
-            'site/.void/tsconfig.json',
-          ],
-        },
+        // Void passes deployment settings and writes a Wrangler pointer only for deploys.
+        cache:
+          process.env.VOID_CLOUDFLARE_DEPLOY_BUILD === '1'
+            ? false
+            : {
+                input: [
+                  { auto: true },
+                  '!site/.void/**',
+                  '!site/.cloudflare/**',
+                  '!site/dist/**',
+                  '!site/.wrangler/**',
+                ],
+                output: [
+                  'site/.cloudflare/output/**',
+                  'site/dist/**',
+                  'site/.void/preview-deploy-config.json',
+                  'site/.void/*.ts',
+                  'site/.void/tsconfig.json',
+                ],
+              },
         command: 'vp build',
         cwd: 'site',
         dependsOn: ['build:package'],

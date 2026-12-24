@@ -51,6 +51,8 @@ export async function checkControls(page, slug) {
       await page.mouse.move(track.x + 2, track.y + 8);
       await page.mouse.down();
       await page.mouse.move(track.x + track.width * 0.625, track.y + 8, { steps: 6 });
+      // Wait for React to render the final pointer sample before releasing the drag.
+      await slider.and(page.locator('[aria-valuetext="18:30"]')).waitFor();
       await page.mouse.up();
       assert.equal(await slider.getAttribute('aria-valuetext'), '18:30');
       break;

@@ -110,23 +110,28 @@ async function runSuite(browser, name, check) {
 async function runBrowser(engine) {
   const browser = await engine.launch();
   try {
-    const checks = selected.map(([name, check]) => runSuite(browser, name, check));
+    // Share the available cores between engines. Starting every page at once can
+    // starve the production site's hydration and prefetch on small CI runners.
+    const slots = Math.max(2, Math.ceil(availableParallelism() / 2));
+    const checks = [...selected];
     if (!target || target === 'library') {
-      checks.push(runSuite(browser, 'touch', checkTouch));
+      checks.push(['touch', checkTouch]);
       // Each engine visits every route once. Pages pull the next route when ready,
       // so a long interaction like text editing doesn't hold up the other pages.
       let queue;
       const components = (routes) => (queue ??= routes.values());
-      const workers = Math.min(3, Math.ceil(availableParallelism() / 2));
+      const workers = Math.min(3, slots);
       for (let index = 0; index < workers; index++) {
-        checks.push(
-          runSuite(browser, 'components ' + (index + 1), ({ page }) =>
-            checkLibrary(page, components),
-          ),
-        );
+        checks.push(['components ' + (index + 1), ({ page }) => checkLibrary(page, components)]);
       }
     }
-    await Promise.all(checks);
+    const queue = checks.values();
+    async function worker() {
+      for (const [name, check] of queue) {
+        await runSuite(browser, name, check);
+      }
+    }
+    await Promise.all(Array.from({ length: Math.min(slots, checks.length) }, worker));
   } finally {
     await browser.close();
   }

@@ -74,13 +74,7 @@ async function check(engine) {
         return loaded;
       };
     });
-    const [, response] = await Promise.all([
-      page.waitForRequest(
-        (request) =>
-          !request.isNavigationRequest() && new URL(request.url()).pathname === '/components',
-      ),
-      page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' }),
-    ]);
+    const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
     await page.waitForFunction(() => window.pendingLayout);
     assert.deepEqual(await page.evaluate(() => window.pendingLayout), {
       animation: 'await-setup',
@@ -89,6 +83,13 @@ async function check(engine) {
     });
     await page.locator('#setup').waitFor();
     await page.locator('.overview-preview .ProseMirror').waitFor();
+    // Void schedules prefetch after hydration and visibility. Resource timing
+    // includes requests that finished while the setup block was still pending.
+    await page.waitForFunction(() =>
+      performance
+        .getEntriesByType('resource')
+        .some((entry) => new URL(entry.name).pathname === '/components'),
+    );
     const html = await response.text();
     assert.match(html, /Start using Apollo today/);
     assert.match(html, /<strong>Nakazawa Tech.*?Design System Apollo<\/strong>/);
