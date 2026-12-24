@@ -1,6 +1,6 @@
 {
   "name": "@nkzw/design",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "Apollo, Nakazawa Tech’s design system for React apps, reports and mockups.",
   "homepage": "https://design.nakazawa.tech/",
   "bugs": {

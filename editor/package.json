@@ -1,6 +1,6 @@
 {
   "name": "@nkzw/design-editor",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "description": "An optional Tiptap Markdown editor for Apollo.",
   "homepage": "https://design.nakazawa.tech/",
   "bugs": {
