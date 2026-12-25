@@ -73,7 +73,7 @@ The button disables itself and keeps its label while the action runs. If a pendi
 
 For `Tabs`, supply either `onChange` or `action`. Other tabs stay disabled during an action. Without a controlled `value`, the selection is optimistic until the action succeeds and the component commits it. With `value`, update the parent state to commit a change.
 
-Apollo wraps the callback in React 19’s `useTransition`. Return the promise so React can track the work. Each mounted control guards repeat activation during its own request. The host owns persistence, cancellation and errors. A button action receives no argument and a selection action receives the next value. Use a native form action when the callback needs `FormData`.
+Apollo runs actions in a React transition. Return the promise so React can track the work. Most controls guard repeat activation during their own request. The host owns persistence, cancellation and errors. A button action receives no argument and a selection action receives the next value. Use a native form action when the callback needs `FormData`.
 
 `Switch`, `Checkbox`, `Select`, `SegmentedControl` and `TagInput` use `useOptimistic` while the action is pending. Use the synchronous change prop instead for immediate edits. When a state update after an `await` should itself be a transition, wrap that update in `startTransition`.
 
@@ -103,7 +103,7 @@ export function Range({ save }: { save: (range: string) => Promise<boolean> }) {
 }
 ```
 
-- `SegmentedControl` receives the next value. `TagInput` receives the full next array on addition and removal. Use `onChange` or `setTags` respectively for synchronous edits.
+- `SegmentedControl` receives the next value. `TagInput` receives the full next array on addition and removal. Use `value` and `onChange` for synchronous edits.
 - `NumberInput` uses a text field with a numeric keyboard hint and digit validation. Set `decimal` to accept a point or comma, or `signed` to allow a minus sign and use a full keyboard. Keep the value as text during edits. The `size` prop reserves space in characters without limiting what can be entered. `Slider` sizes its number field from the range and step and snaps edits on Enter or blur.
 - `TextField` sends the edited string on Enter or blur. Use `onChange` for immediate typing and controlled values. A handled Enter skips form submission.
 - `Typeahead` passes the selected entry. The standalone `@nkzw/typeahead` still handles search, keyboard navigation and the synchronous `onSelect` return value.
@@ -439,23 +439,29 @@ Keep focus, typing and direct manipulation immediate. Shimmer cycles, slide tran
 
 Import these components from `@nkzw/design`. Omit the optional styling and content props to use the defaults.
 
-| Component          | Prop         | Default      | Other options                                      |
-| ------------------ | ------------ | ------------ | -------------------------------------------------- |
-| `TagInput`         | `variant`    | `soft`       | `outline`, `color`                                 |
-| `Button`           | `appearance` | `flat`       | `raised`, `tinted`                                 |
-| `SegmentedControl` | `variant`    | `inset`      | `bordered`, `accent`                               |
-| `CopyButton`       | `variant`    | `with-label` | `icon-only`, `quiet`                               |
-| `Avatar`           | `variant`    | `squircle`   | `circle`, `color`                                  |
-| `Select`           | `variant`    | `outline`    | `filled`, `quiet`                                  |
-| `TextField`        | `variant`    | `outline`    | `filled`, `inset`                                  |
-| `Typeahead`        | `variant`    | `with-icon`  | `plain`, `filled`                                  |
-| `Holo`             | `variant`    | `spectrum`   | `opal`, `prism`, `aurora`, `gold-leaf`, `titanium` |
-| `Shimmer`          | `variant`    | `silver`     | `pearl`, `pulse`                                   |
-| `Badge`            | `variant`    | `soft`       | `outline`                                          |
-| `Tooltip`          | `content`    | Text label   | Add `shortcut` or `description`                    |
-| `DropdownMenu`     | `items`      | Text labels  | Optional `icon` and `shortcut` per item            |
+| Component                                                     | Prop         | Default     | Other options                                      |
+| ------------------------------------------------------------- | ------------ | ----------- | -------------------------------------------------- |
+| `TagInput`                                                    | `variant`    | `soft`      | `outline`, `color`                                 |
+| `Button`                                                      | `appearance` | `flat`      | `raised`, `tinted`                                 |
+| `SegmentedControl`                                            | `variant`    | `inset`     | `bordered`, `accent`                               |
+| `CopyButton`                                                  | `variant`    | `primary`   | `quiet`                                            |
+| `Avatar`                                                      | `variant`    | `squircle`  | `circle`, `color`                                  |
+| `Select`, `TextField`, `Textarea`, `NumberInput`, `Typeahead` | `variant`    | `outline`   | `filled`, `inset`, `quiet`                         |
+| `Holo`                                                        | `variant`    | `spectrum`  | `opal`, `prism`, `aurora`, `gold-leaf`, `titanium` |
+| `Shimmer`                                                     | `variant`    | `silver`    | `pearl`, `pulse`                                   |
+| `Badge`                                                       | `variant`    | `soft`      | `outline`                                          |
+| `Tooltip`                                                     | `content`    | Text label  | Add `shortcut` or `description`                    |
+| `DropdownMenu`                                                | `items`      | Text labels | Optional `icon` and `shortcut` per item            |
 
 Use `appearance` for the button surface and `variant` for emphasis. A primary button can be flat, raised or tinted.
+
+Use `iconOnly` to hide the label on `Button` or `CopyButton`. Both support `small`, `medium` and `large` sizes. Medium follows the current density.
+
+`Button`, `Badge` and `Dialog` accept `neutral`, `success` and `danger` tones. `Note`, `Notice` and `Notification` also support `note` and `warning`. A danger notice or notification announces an alert by default.
+
+Use `wide` on `SegmentedControl`, `TabList` and `Tabs` to share the available width. Tabs do this by default. The older `narrow` flag is equivalent to `wide={false}`. On both Markdown editors, prefer `aria-label` over `ariaLabel`.
+
+Existing code can keep using `tags` and `setTags` on `TagInput`, `ratio` on `Image` and the `with-label` and `icon-only` variants on `CopyButton`. Prefer `value` and `onChange`, `aspectRatio` and `iconOnly` in new code.
 
 ## Fields and settings
 
@@ -492,6 +498,8 @@ Use `--nkzw-canvas` for navigation backgrounds and `--nkzw-nav-selected` with `-
 
 `TagInput` composes the standalone `@nkzw/typeahead`. Pass a stable data source and the selected values. Selecting a suggestion clears the input and removes the option from the list. Backspace in an empty input removes the last tag.
 
+With `action`, you can keep searching, adding and removing tags during a save. React queues the complete lists in edit order with `useActionState`. Return the save promise and update `value` on success. When the queue finishes, the input shows the last list the parent committed.
+
 ```tsx
 import { TagInput, TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/design';
 import { useState } from 'react';
@@ -511,8 +519,8 @@ export function Tags() {
         emptySuggestions={entries}
         label="Tags"
         placeholder="Add a tag…"
-        setTags={setTags}
-        tags={tags}
+        onChange={setTags}
+        value={tags}
       />
     </div>
   );
@@ -525,7 +533,11 @@ For the unstyled component, use `import { TagInput } from '@nkzw/design/tag-inpu
 
 For objects, pass `stringify` for the visible text and `toValue` for the entry’s unique string value. To accept new tags, pass `createEntry` to construct an entry from the query.
 
-## Clear a typeahead
+## Customize a typeahead
+
+`Typeahead` shows a search icon by default. Set `icon={false}` to hide it on any field variant, for example `<Typeahead dataSource={people} icon={false} inputProps={{ 'aria-label': 'Find a person' }} variant="inset" />`. The suggestions keep their own surface.
+
+The older `plain` and `with-icon` variants still render an outline with the icon hidden or shown respectively. An explicit `icon` prop takes precedence.
 
 Set `clearable` on `Typeahead` to show a clear button when the field has editable text. It clears the query, dismisses suggestions and keeps focus in the input. Use `clearLabel` to translate “Clear search”.
 

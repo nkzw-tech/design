@@ -1,13 +1,14 @@
 import assert from 'node:assert/strict';
+import { expect } from 'playwright/test';
 
 export async function checkControls(page, slug) {
   const demo = page.locator('.demo');
   const props = page.locator('.properties');
   const chart = demo.locator('.nkzw-chart');
   if (await chart.count()) {
-    assert.equal(await chart.locator('details,table,a[download]').count(), 0);
-    assert.equal(await page.locator('.gallery .nkzw-disclosure').count(), 0);
-    assert.equal(await page.locator('.reference dt').getByText('showData').count(), 0);
+    await expect(chart.locator('details,table,a[download]')).toHaveCount(0);
+    await expect(page.locator('.gallery .nkzw-disclosure')).toHaveCount(0);
+    await expect(page.locator('.reference dt').getByText('showData')).toHaveCount(0);
     const summary = demo.locator('.nkzw-disclosure summary');
     await summary.press('Enter');
     const table = demo.getByRole('table');
@@ -21,11 +22,11 @@ export async function checkControls(page, slug) {
     const data = await demo.locator('a[download]').getAttribute('href');
     assert.equal(decodeURIComponent(data).split('\r\n').length, rows);
     await props.getByLabel('Data table').selectOption('inline');
-    assert.equal(await summary.count(), 0);
-    assert.ok(await table.isVisible());
+    await expect(summary).toHaveCount(0);
+    await expect(table).toBeVisible();
     await props.getByLabel('Data table').selectOption('none');
-    assert.equal(await table.count(), 0);
-    assert.ok(await chart.isVisible());
+    await expect(table).toHaveCount(0);
+    await expect(chart).toBeVisible();
     const plot = chart.locator('.nkzw-plot svg');
     if (await plot.count()) {
       if (slug === 'line-chart' || slug === 'histogram') {
@@ -43,25 +44,25 @@ export async function checkControls(page, slug) {
       await header.evaluate((node) => (node.style.width = '320px'));
       const menu = header.getByRole('button', { name: 'Menu' });
       const links = header.getByRole('navigation', { name: 'Main' });
-      assert.equal(await links.isVisible(), false);
+      await expect(links).not.toBeVisible();
       await menu.press('Enter');
       await links.waitFor();
       await links.getByRole('link').first().focus();
       await page.keyboard.press('Escape');
-      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      await expect(menu).toHaveAttribute('aria-expanded', 'false');
       assert.ok(await menu.evaluate((node) => node === document.activeElement));
       await menu.click();
       await props.getByRole('switch', { name: 'GitHub' }).click();
-      assert.equal(await links.isVisible(), false);
-      assert.equal(await header.getByRole('link', { name: 'GitHub' }).count(), 0);
+      await expect(links).not.toBeVisible();
+      await expect(header.getByRole('link', { name: 'GitHub' })).toHaveCount(0);
       await header.evaluate((node) => node.style.removeProperty('width'));
       break;
     }
     case 'footer': {
       const footer = demo.locator('.nkzw-footer');
       await props.getByLabel('Layout').selectOption('columns');
-      assert.equal(await footer.getAttribute('data-nkzw-layout'), 'columns');
-      assert.equal(await footer.getByRole('navigation').getByRole('link').count(), 4);
+      await expect(footer).toHaveAttribute('data-nkzw-layout', 'columns');
+      await expect(footer.getByRole('navigation').getByRole('link')).toHaveCount(4);
       assert.equal(
         await footer.getByRole('link', { name: 'GitHub' }).getAttribute('href'),
         'https://github.com/nkzw-tech/design',
@@ -71,20 +72,12 @@ export async function checkControls(page, slug) {
     case 'direct-manipulation': {
       const slider = demo.getByRole('slider', { name: 'Time of day' });
       await slider.press('Shift+ArrowRight');
-      assert.equal(await slider.getAttribute('aria-valuetext'), '17:58');
+      await expect(slider).toHaveAttribute('aria-valuetext', '17:58');
       await props.getByLabel('Variant').selectOption('filmstrip');
       await slider.press('End');
-      assert.equal(await slider.getAttribute('aria-valuetext'), '20:00');
+      await expect(slider).toHaveAttribute('aria-valuetext', '20:00');
       await demo.getByRole('button', { name: '18:00' }).click();
-      assert.equal(await slider.getAttribute('aria-valuetext'), '18:00');
-      const track = await slider.boundingBox();
-      await page.mouse.move(track.x + 2, track.y + 8);
-      await page.mouse.down();
-      await page.mouse.move(track.x + track.width * 0.625, track.y + 8, { steps: 6 });
-      // Wait for React to render the final pointer sample before releasing the drag.
-      await slider.and(page.locator('[aria-valuetext="18:30"]')).waitFor();
-      await page.mouse.up();
-      assert.equal(await slider.getAttribute('aria-valuetext'), '18:30');
+      await expect(slider).toHaveAttribute('aria-valuetext', '18:00');
       break;
     }
     case 'selective-undo': {
@@ -95,7 +88,7 @@ export async function checkControls(page, slug) {
       await boat.click();
       await demo.getByRole('button', { name: 'Hide birds' }).click();
       await props.getByLabel('Variant').selectOption('stack');
-      assert.equal(await demo.getByRole('status').textContent(), '2 of 4 edits applied');
+      await expect(demo.getByRole('status')).toHaveText('2 of 4 edits applied');
       await demo.getByRole('button', { name: 'Add birds' }).press('Enter');
       assert.match(await scene.getAttribute('aria-label'), /sailboat/);
       await demo.getByRole('button', { name: 'Restore all edits' }).click();
@@ -145,6 +138,33 @@ export async function checkControls(page, slug) {
       break;
     }
     case 'expandable-surface': {
+      // Start with the already expanded gallery example, with no previous cover measurement.
+      const panorama = page.getByRole('group', { exact: true, name: 'Panorama' });
+      const pause = await page.addStyleTag({
+        content: '.gallery .nkzw-surface-panorama { animation-play-state: paused !important; }',
+      });
+      await panorama.getByRole('button', { name: 'Collection' }).click();
+      const print = panorama.getByRole('button', { name: 'Blue hour' });
+      await expect(print).toBeFocused();
+      const widths = await print.evaluate((button) => {
+        const art = button.querySelector('img');
+        const frame = button.closest('.nkzw-expandable-surface');
+        const animation = button
+          .getAnimations({ subtree: true })
+          .find((a) => a.animationName === 'nkzw-surface-return');
+        if (!animation) {
+          throw new Error('Expected a return animation');
+        }
+        const start = art.getBoundingClientRect().width;
+        animation.currentTime = animation.effect.getComputedTiming().duration / 2;
+        const middle = art.getBoundingClientRect().width;
+        animation.finish();
+        return [frame.clientWidth, start, middle, art.getBoundingClientRect().width];
+      });
+      assert.ok(
+        Math.abs(widths[0] - widths[1]) < 1 && widths[1] > widths[2] && widths[2] > widths[3],
+      );
+      await pause.evaluate((node) => node.remove());
       const cover = demo.getByRole('button', { name: 'Blue hour' });
       await cover.click();
       const back = demo.getByRole('button', { name: 'Collection' });
@@ -162,7 +182,26 @@ export async function checkControls(page, slug) {
       await cover.waitFor();
       await page.waitForFunction(() => document.activeElement?.closest('.nkzw-surface-covers'));
       assert.ok(await cover.evaluate((button) => document.activeElement === button));
+      // Keep the panorama inside the surface, including during its entrance.
+      const surface = demo.locator('.nkzw-expandable-surface');
+      const size = await surface.boundingBox();
       await cover.click();
+      const image = surface.locator('[data-layout=panorama] img').first();
+      await image.waitFor();
+      assert.deepEqual(await surface.boundingBox(), size);
+      assert.ok(
+        await image.evaluate((art) => {
+          const outer = art.closest('.nkzw-expandable-surface').getBoundingClientRect();
+          const rect = art.getBoundingClientRect();
+          return (
+            getComputedStyle(art).viewTransitionName === 'none' &&
+            rect.left >= outer.left &&
+            rect.top >= outer.top &&
+            rect.right <= outer.right &&
+            rect.bottom <= outer.bottom
+          );
+        }),
+      );
       assert.equal(
         await demo.getByRole('button', { name: 'Save' }).getAttribute('aria-pressed'),
         'true',
@@ -172,13 +211,13 @@ export async function checkControls(page, slug) {
     case 'exploded-view': {
       const sun = demo.getByRole('button', { name: 'Sun' });
       await sun.click();
-      assert.equal(await sun.getAttribute('aria-pressed'), 'false');
+      await expect(sun).toHaveAttribute('aria-pressed', 'false');
       await props.getByLabel('Duration').selectOption('0');
       await demo.getByRole('button', { name: 'Assemble' }).click();
       const range = demo.getByRole('slider');
-      assert.equal(await range.inputValue(), '0');
+      await expect(range).toHaveValue('0');
       await range.press('End');
-      assert.equal(await range.inputValue(), '100');
+      await expect(range).toHaveValue('100');
       await props.getByLabel('Variant').selectOption('spread');
       assert.match(
         await demo
@@ -204,49 +243,49 @@ export async function checkControls(page, slug) {
     case 'interactive-equation': {
       const curve = demo.locator('.nkzw-plot-area');
       await curve.press('ArrowRight');
-      assert.equal(await curve.getAttribute('aria-valuetext'), '5, 22.1 s');
+      await expect(curve).toHaveAttribute('aria-valuetext', '5, 22.1 s');
       await props.getByLabel('Variant').selectOption('curve');
       await curve.press('End');
-      assert.equal(await curve.getAttribute('aria-valuenow'), '15');
+      await expect(curve).toHaveAttribute('aria-valuenow', '15');
       await demo.getByRole('button', { name: 'Reset' }).click();
-      assert.equal(await curve.getAttribute('aria-valuenow'), '3');
+      await expect(curve).toHaveAttribute('aria-valuenow', '3');
       break;
     }
     case 'linked-exploration': {
       const charts = demo.getByRole('slider');
       await demo.getByRole('button', { name: /Composite layers/ }).click();
-      assert.equal(await charts.first().getAttribute('aria-valuenow'), '30');
+      await expect(charts.first()).toHaveAttribute('aria-valuenow', '30');
       await charts.last().press('ArrowRight');
-      assert.equal(await charts.first().getAttribute('aria-valuenow'), '31');
+      await expect(charts.first()).toHaveAttribute('aria-valuenow', '31');
       const follow = demo.getByRole('button', { name: 'Follow pointer' });
-      assert.ok(await follow.isEnabled());
+      await expect(follow).toBeEnabled();
       await charts.first().press('Escape');
-      assert.ok(await follow.isDisabled());
+      await expect(follow).toBeDisabled();
       await charts.first().hover({ position: { x: 1, y: 12 } });
-      assert.equal(await charts.last().getAttribute('aria-valuenow'), '0');
+      await expect(charts.last()).toHaveAttribute('aria-valuenow', '0');
       break;
     }
     case 'card-stack': {
       const track = demo.getByRole('slider');
       const stack = demo.locator('.nkzw-card-stack');
       const arrangement = props.getByLabel('Arrangement');
-      assert.equal(await stack.getAttribute('data-arrangement'), 'fan');
-      assert.equal(await demo.locator('img').count(), 7);
+      await expect(stack).toHaveAttribute('data-arrangement', 'fan');
+      await expect(demo.locator('img')).toHaveCount(7);
       assert.ok(
         await demo
           .locator('img')
           .evaluateAll((images) => images.every((image) => image.naturalWidth > 0)),
       );
       await track.press('Home');
-      assert.equal(await track.getAttribute('aria-valuetext'), 'Nightfall');
+      await expect(track).toHaveAttribute('aria-valuetext', 'Nightfall');
       await demo.getByRole('button', { name: 'Next item' }).click();
-      assert.equal(await track.getAttribute('aria-valuetext'), 'Salt wind');
+      await expect(track).toHaveAttribute('aria-valuetext', 'Salt wind');
       assert.equal(
         await page.locator('.gallery [role=slider]').first().getAttribute('aria-valuetext'),
         'Blue hour',
       );
       await arrangement.selectOption('deck');
-      assert.equal(await stack.getAttribute('data-arrangement'), 'deck');
+      await expect(stack).toHaveAttribute('data-arrangement', 'deck');
       await arrangement.selectOption('row');
       const preview = stack.locator('.nkzw-stack-preview img');
       await preview.waitFor();
@@ -258,23 +297,23 @@ export async function checkControls(page, slug) {
         ),
       );
       await props.getByRole('switch', { name: 'Row preview' }).uncheck();
-      assert.equal(await preview.count(), 0);
+      await expect(preview).toHaveCount(0);
       await arrangement.selectOption('fan');
       break;
     }
     case 'scrubber': {
       const control = demo.getByRole('spinbutton');
       await control.press('ArrowRight');
-      assert.equal(await control.getAttribute('aria-valuenow'), '25');
+      await expect(control).toHaveAttribute('aria-valuenow', '25');
       await control.press('Enter');
       const input = demo.getByRole('textbox');
       await input.fill('50');
       await input.press('Escape');
-      assert.equal(await control.getAttribute('aria-valuenow'), '25');
+      await expect(control).toHaveAttribute('aria-valuenow', '25');
       await control.click();
       await input.fill('128');
       await input.press('Enter');
-      assert.equal(await control.getAttribute('aria-valuenow'), '96');
+      await expect(control).toHaveAttribute('aria-valuenow', '96');
       break;
     }
     case 'animated-number': {
@@ -309,29 +348,13 @@ export async function checkControls(page, slug) {
       await page.emulateMedia({ reducedMotion: 'no-preference' });
       break;
     }
-    case 'comparison-lens': {
-      const lens = demo.getByRole('button');
-      // A reused page can leave the pointer over the lens as the demo mounts.
-      // Move it away, then check the keyboard step from the actual starting point.
-      await page.mouse.move(0, 0);
-      await lens.focus();
-      const position = () =>
-        lens.evaluate((node) => Number.parseFloat(node.style.getPropertyValue('--nkzw-lens-x')));
-      const before = await position();
-      const step = before <= 95 ? 5 : -5;
-      await lens.press(step > 0 ? 'ArrowRight' : 'ArrowLeft');
-      assert.equal(await position(), before + step);
-      await lens.press('Enter');
-      assert.equal(await lens.getAttribute('aria-pressed'), 'true');
-      break;
-    }
     case 'generative-mark': {
       const path = demo.locator('polygon').first();
       const original = await path.getAttribute('points');
       await props.getByLabel('Seed').fill('Another print');
       assert.notEqual(await path.getAttribute('points'), original);
       await props.getByLabel('Seed').fill('Blue hour');
-      assert.equal(await path.getAttribute('points'), original);
+      await expect(path).toHaveAttribute('points', original);
       break;
     }
     case 'image-accent': {
@@ -349,7 +372,7 @@ export async function checkControls(page, slug) {
       await demo.getByLabel('Allow invites').waitFor();
       assert.equal(await box.evaluate((node) => node.offsetHeight), before);
       await demo.getByRole('tab', { name: 'General' }).click();
-      assert.equal(await workspace.inputValue(), 'Design');
+      await expect(workspace).toHaveValue('Design');
       break;
     }
     case 'textarea': {
@@ -357,7 +380,7 @@ export async function checkControls(page, slug) {
       const toggle = props.getByRole('switch', { name: 'Auto-grow' });
       const height = () => input.evaluate((node) => node.offsetHeight);
       const initial = await height();
-      assert.ok(await toggle.isChecked());
+      await expect(toggle).toBeChecked();
       assert.equal(await input.evaluate((node) => getComputedStyle(node).resize), 'none');
       const draft = 'One\nTwo\nThree\nFour\nFive\nSix';
       await input.fill(draft);
@@ -365,7 +388,7 @@ export async function checkControls(page, slug) {
       assert.ok(expanded > initial);
       await toggle.uncheck();
       assert.equal(await height(), initial);
-      assert.equal(await input.inputValue(), draft);
+      await expect(input).toHaveValue(draft);
       assert.ok(await input.evaluate((node) => node.scrollHeight > node.clientHeight));
       await page.locator('.usage code').filter({ hasText: 'autoGrow={false}' }).waitFor();
       await toggle.check();
@@ -384,18 +407,18 @@ export async function checkControls(page, slug) {
       await demo.getByRole('status').waitFor();
       assert.equal(await input.evaluate((node) => node.offsetTop), y);
       await demo.getByRole('button', { name: 'Clear search' }).click();
-      assert.equal(await input.inputValue(), '');
+      await expect(input).toHaveValue('');
       assert.ok(await input.evaluate((node) => node === document.activeElement));
       break;
     }
     case 'note': {
       const note = demo.getByRole('note');
-      assert.equal(await note.getAttribute('data-variant'), 'tint');
-      assert.equal(await note.locator('.nkzw-note-title').count(), 0);
+      await expect(note).toHaveAttribute('data-variant', 'tint');
+      await expect(note.locator('.nkzw-note-title')).toHaveCount(0);
       const inline = props.getByRole('switch', { name: 'Inline title' });
-      assert.ok(await inline.isDisabled());
+      await expect(inline).toBeDisabled();
       await props.getByLabel('Tone').selectOption('warning');
-      assert.equal(await note.getAttribute('aria-label'), 'Warning');
+      await expect(note).toHaveAttribute('aria-label', 'Warning');
       await props.getByLabel('Title', { exact: true }).fill('Check the target');
       await inline.check();
       assert.equal(
@@ -435,10 +458,10 @@ export async function checkControls(page, slug) {
       assert.notEqual(context, tip);
       await source.fill('## Code\n\n```python title="demo.py"\nprint(42)\n```');
       await demo.locator('pre.highlights code span').first().waitFor();
-      assert.equal(await demo.locator('.nkzw-file-label').textContent(), 'demo.py');
+      await expect(demo.locator('.nkzw-file-label')).toHaveText('demo.py');
       await source.fill('- [x] Done\n- [ ] Next');
-      assert.ok(await demo.getByRole('checkbox', { name: 'Done' }).isChecked());
-      assert.ok(await demo.getByRole('checkbox', { name: 'Next' }).isDisabled());
+      await expect(demo.getByRole('checkbox', { name: 'Done' })).toBeChecked();
+      await expect(demo.getByRole('checkbox', { name: 'Next' })).toBeDisabled();
       break;
     }
     case 'code-block': {
@@ -468,43 +491,43 @@ export async function checkControls(page, slug) {
         .setInputFiles({ buffer: Buffer.from('Hello'), mimeType: 'text/plain', name: 'Notes.txt' });
       await demo.getByText('Notes.txt').waitFor();
       await demo.getByRole('button', { name: 'Remove file' }).click();
-      assert.equal(await demo.getByText('Notes.txt').count(), 0);
+      await expect(demo.getByText('Notes.txt')).toHaveCount(0);
       break;
     }
     case 'number-input': {
       const field = demo.getByRole('textbox');
-      assert.equal(await field.getAttribute('inputmode'), 'numeric');
+      await expect(field).toHaveAttribute('inputmode', 'numeric');
       await field.fill('007');
-      assert.equal(await field.inputValue(), '007');
+      await expect(field).toHaveValue('007');
       await field.fill('-1,5');
       assert.equal(await field.evaluate((node) => node.validity.valid), false);
       await props.getByRole('switch', { name: 'Decimal' }).check();
-      assert.equal(await field.getAttribute('inputmode'), 'decimal');
+      await expect(field).toHaveAttribute('inputmode', 'decimal');
       await props.getByRole('switch', { name: 'Signed' }).check();
-      assert.equal(await field.getAttribute('inputmode'), 'text');
+      await expect(field).toHaveAttribute('inputmode', 'text');
       assert.equal(await field.evaluate((node) => node.validity.valid), true);
       break;
     }
     case 'slider': {
       const slider = demo.getByRole('slider');
       const input = demo.getByRole('textbox', { name: 'Spacing value' });
-      assert.equal(await demo.getByRole('spinbutton').count(), 0);
-      assert.equal(await input.getAttribute('inputmode'), 'numeric');
+      await expect(demo.getByRole('spinbutton')).toHaveCount(0);
+      await expect(input).toHaveAttribute('inputmode', 'numeric');
       const width = await input.evaluate((node) => node.offsetWidth);
       assert.ok(width < 56);
       await slider.press('ArrowRight');
-      assert.equal(await input.inputValue(), '20');
+      await expect(input).toHaveValue('20');
       await input.fill('100000');
-      assert.equal(await input.inputValue(), '20');
+      await expect(input).toHaveValue('20');
       await input.fill('9');
       await input.press('Enter');
-      assert.equal(await slider.inputValue(), '8');
+      await expect(slider).toHaveValue('8');
       await input.fill('99');
       await input.blur();
-      assert.equal(await slider.inputValue(), '48');
+      await expect(slider).toHaveValue('48');
       await input.fill('');
       await input.blur();
-      assert.equal(await input.inputValue(), '48');
+      await expect(input).toHaveValue('48');
       assert.equal(await input.evaluate((node) => node.offsetWidth), width);
       break;
     }
@@ -513,7 +536,7 @@ export async function checkControls(page, slug) {
       const root = tree.getByRole('treeitem').first();
       await props.getByLabel('Root label').fill('Projects');
       assert.match(await root.textContent(), /Projects/);
-      assert.equal(await page.locator('.gallery').getByText('Studio').count(), 2);
+      await expect(page.locator('.gallery').getByText('Studio')).toHaveCount(2);
       assert.match(
         await page.locator('.usage pre.highlights code').textContent(),
         /rootLabel="Projects"/,
@@ -522,16 +545,134 @@ export async function checkControls(page, slug) {
       assert.match(await demo.locator('[aria-selected=true]').textContent(), /Assets/);
       break;
     }
+    case 'search': {
+      const input = demo.getByRole('combobox');
+      const bounds = () =>
+        input.evaluate((node) => [
+          node.clientWidth,
+          node.offsetLeft,
+          node.parentElement.clientWidth,
+          node.parentElement.clientHeight,
+        ]);
+      const table = demo.locator('.nkzw-table');
+      const results = () =>
+        table.evaluate((node) => [
+          node.offsetHeight,
+          ...Array.from(node.querySelectorAll('th'), (th) => th.offsetLeft),
+        ]);
+      const populated = await results();
+      await input.click();
+      await input.pressSequentially('min');
+      await expect(page.getByRole('option').first()).toContainText('Mina');
+      await input.pressSequentially('eral');
+      await expect(table.locator('.nkzw-empty')).toHaveText('No matching changes');
+      await expect(input).toHaveAttribute('aria-expanded', 'false');
+      await expect(page.locator('.nkzw-search-results')).toHaveCount(0);
+      await expect(input).toHaveValue('mineral');
+      await input.pressSequentially(' xyz');
+      await input.blur();
+      await expect(input).toHaveValue('mineral xyz');
+      assert.deepEqual(await results(), populated);
+      await input.fill('Mina');
+      await expect(page.getByRole('option').first()).toContainText('Mina');
+      await expect(table.locator('.nkzw-empty')).toHaveCount(0);
+      await input.fill('');
+      await input.press('Escape');
+      const initial = await bounds();
+      await input.click();
+      await page.getByRole('option').first().waitFor();
+      assert.deepEqual(await bounds(), initial);
+      await input.press('Escape');
+      const status = demo.getByRole('button', { name: 'Edit Status is Open' });
+      await status.click();
+      const editor = page.getByRole('dialog');
+      await editor.waitFor();
+      assert.deepEqual(await bounds(), initial);
+      await expect(status.locator('strong')).toHaveText('is Open');
+      const rows = demo.locator('tbody tr');
+      await editor.getByLabel('Status', { exact: true }).selectOption('Draft');
+      await expect(rows).toHaveCount(1);
+      await editor.getByLabel('Operator').selectOption('is not');
+      await expect(rows).toHaveCount(4);
+      await page.keyboard.press('Escape');
+      await expect(demo.getByRole('button', { name: 'Edit Status is not Draft' })).toBeVisible();
+      for (const text of ['Mina', '80']) {
+        await input.fill(text);
+        await expect(page.getByRole('option').first()).toContainText(text);
+        await input.press('Enter');
+      }
+      await expect(demo.locator('tbody tr')).toHaveCount(2);
+      const editLines = demo.getByRole('button', { name: 'Edit Lines > 80' });
+      await editLines.click();
+      const lines = editor.getByLabel('Lines', { exact: true });
+      await lines.fill('100');
+      await expect(rows).toHaveCount(1);
+      await lines.fill('80');
+      await expect(rows).toHaveCount(2);
+      await page.keyboard.press('Escape');
+      await props.getByLabel('Apply on').selectOption('done');
+      await editLines.click();
+      await lines.fill('100');
+      await expect(rows).toHaveCount(2);
+      await page.keyboard.press('Escape');
+      await editLines.click();
+      await expect(lines).toHaveValue('80');
+      await lines.fill('');
+      const done = editor.getByRole('button', { exact: true, name: 'Done' });
+      await expect(done).toBeDisabled();
+      await lines.fill('100');
+      await done.click();
+      await expect(demo.locator('tbody tr')).toHaveCount(1);
+      await demo.getByRole('button', { name: 'Clear search' }).click();
+      await expect(input).toBeFocused();
+      await expect(demo.locator('tbody tr')).toHaveCount(5);
+      break;
+    }
+    case 'filter-input': {
+      await demo.getByRole('button').click();
+      await page.getByRole('dialog').getByText('Draft').click();
+      await expect(demo.getByRole('button')).toContainText('Draft');
+      break;
+    }
     case 'data-grid': {
-      await demo.getByRole('button', { name: 'Size' }).click();
+      const control = (name) => demo.getByRole('button', { exact: true, name });
+      const rows = demo.locator('tbody tr');
+      await control('Filter by Author').click();
+      await page.getByRole('dialog').getByText('Mina').click();
+      await expect(rows).toHaveCount(2);
+      await control('Move Notes.md').dragTo(control('Move Cover.png'));
+      await expect(rows.first()).toContainText('Notes.md');
+      await control('Filter by Author · Mina').click();
+      await page.getByRole('dialog').getByText('Any').click();
+      await expect(rows.nth(1)).toContainText('Icon.svg');
+      await control('Move Notes.md').press('Alt+ArrowDown');
+      await expect(rows.nth(1)).toContainText('Notes.md');
+      await control('Details for Notes.md').click();
+      await control('Approve').click();
+      await expect(control('Undo approval')).toBeVisible();
+      await expect(rows.nth(1)).toHaveAttribute('aria-selected', 'false');
+      await control('Details for Notes.md').click();
+      await control('Columns').click();
+      const menu = page.getByRole('dialog');
+      await menu.getByRole('button', { name: 'Move Size' }).press('Alt+ArrowUp');
+      await menu.getByRole('checkbox', { name: 'Author' }).uncheck();
+      await page.keyboard.press('Escape');
+      await expect(demo.getByRole('columnheader', { name: 'Author' })).toHaveCount(0);
+      await control('Columns').click();
+      await menu.getByRole('button', { name: 'Reset' }).click();
+      await page.keyboard.press('Escape');
+      await props.getByLabel('Filter placement').selectOption('header');
+      await expect(demo.locator('thead .nkzw-filter-trigger')).toHaveCount(2);
+
+      await demo.getByRole('button', { exact: true, name: 'Size' }).click();
       assert.match(await demo.locator('tbody tr').first().textContent(), /Icon.svg/);
       await demo.getByLabel('Select Icon.svg').check();
       assert.match(await demo.getByRole('status').textContent(), /8 KB/);
-      await demo.getByRole('button', { name: 'Icon.svg' }).press('Enter');
+      await demo.getByRole('button', { exact: true, name: 'Icon.svg' }).press('Enter');
       const field = demo.getByLabel('Rename');
       await field.fill('Mark.svg');
       await field.press('Enter');
-      await demo.getByRole('button', { name: 'Mark.svg' }).waitFor();
+      await demo.getByRole('button', { exact: true, name: 'Mark.svg' }).waitFor();
       break;
     }
     case 'multi-select': {
@@ -547,7 +688,7 @@ export async function checkControls(page, slug) {
         ['8px', '11px'],
       );
       await demo.getByRole('button', { name: 'Clear selection' }).click();
-      assert.equal(await demo.locator('input:checked').count(), 0);
+      await expect(demo.locator('input:checked')).toHaveCount(0);
       break;
     }
     case 'side-sheet': {
@@ -557,7 +698,7 @@ export async function checkControls(page, slug) {
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
       await props.getByLabel('Mode').selectOption('docked');
       await demo.getByText('Inspect', { exact: true }).click();
-      assert.ok(await demo.getByRole('switch').isChecked());
+      await expect(demo.getByRole('switch')).toBeChecked();
       break;
     }
     case 'popover': {

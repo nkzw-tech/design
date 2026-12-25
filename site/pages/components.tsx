@@ -1,22 +1,19 @@
-import { useHead } from '@void/react';
-import { ApolloLogo } from '../src/Logo.js';
+import { useHead, useNavigation } from '@void/react';
+import type { ReactNode } from 'react';
 import Library from '../src/main.js';
-import { SiteLink } from '../src/SiteLink.js';
+import { SiteHeader } from '../src/SiteNavigation.js';
 
 function PageTitle({ title }: { title: string }) {
   useHead({ title });
   return null;
 }
 
+function LibraryHeader({ children }: { children: ReactNode }) {
+  return <SiteHeader page="components">{children}</SiteHeader>;
+}
+
 export default function Components() {
-  return (
-    <Library
-      homeLink={
-        <SiteLink aria-label="Apollo home" className="library-brand" href="/">
-          <ApolloLogo />
-        </SiteLink>
-      }
-      PageTitle={PageTitle}
-    />
-  );
+  const { location } = useNavigation();
+  const destinationHash = location?.pathname === '/components' ? location.hash : undefined;
+  return <Library destinationHash={destinationHash} Header={LibraryHeader} PageTitle={PageTitle} />;
 }

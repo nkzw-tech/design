@@ -17,6 +17,7 @@
   },
   "files": [
     "dist",
+    "docs",
     "scripts/cli.js",
     "scripts/report.js",
     "skills",
@@ -66,6 +67,18 @@
     ".": {
       "types": "./dist/index.d.ts",
       "default": "./dist/index.js"
+    },
+    "./fbtee": {
+      "types": "./dist/fbtee.d.ts",
+      "default": "./dist/fbtee.js"
+    },
+    "./fbtee/strings.json": {
+      "types": "./dist/Strings.json",
+      "default": "./dist/Strings.json"
+    },
+    "./locale": {
+      "types": "./dist/locale.d.ts",
+      "default": "./dist/locale.js"
     },
     "./unstyled": {
       "types": "./dist/unstyled.d.ts",
@@ -224,8 +237,8 @@
     "access": "public"
   },
   "scripts": {
-    "build": "node ../scripts/prepare-package.js && tsrs -p tsconfig.build.json && node ../scripts/compile.js && node scripts/package.js",
-    "prepack": "vp -C .. run build:package"
+    "build": "node ../scripts/prepare-package.js && tsrs -p tsconfig.build.json && node ../scripts/compile.js && node scripts/package.js && node scripts/fbtee.js",
+    "prepack": "vp -C .. run build:docs"
   },
   "dependencies": {
     "@base-ui/react": "^1.10.0",
@@ -238,10 +251,12 @@
     "parse5": "^8.1.1"
   },
   "devDependencies": {
+    "@nkzw/fbtee-compiler": "7.0.0",
     "@nkzw/remdx": "21.1.1",
     "@types/react": "catalog:",
     "@types/react-dom": "catalog:",
     "@vitejs/plugin-react": "catalog:",
+    "fbtee": "7.0.0",
     "oxc-transform-react": "catalog:",
     "react": "catalog:",
     "react-dom": "catalog:",
@@ -251,10 +266,14 @@
   "peerDependencies": {
     "@nkzw/design-editor": "workspace:^",
     "@nkzw/remdx": "^21.1.1 || ^22.0.0",
+    "fbtee": "^7.0.0",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },
   "peerDependenciesMeta": {
+    "fbtee": {
+      "optional": true
+    },
     "@nkzw/design-editor": {
       "optional": true
     },

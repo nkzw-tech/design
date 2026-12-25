@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 export function Demo({
   label,
-  narrow,
   variant,
+  wide,
 }: {
   label: string;
-  narrow: boolean;
   variant: 'segmented' | 'underline';
+  wide: boolean;
 }) {
   const [invite, setInvite] = useState(true);
   return (
@@ -31,8 +31,8 @@ export function Demo({
         { content: 'Hana Ito and Jun Park', label: 'Team', value: 'team' },
       ]}
       label={label}
-      narrow={narrow}
       variant={variant}
+      wide={wide}
     />
   );
 }

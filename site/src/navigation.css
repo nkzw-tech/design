@@ -1,0 +1,84 @@
+:is(.home, .asyncGuide, .library):has(> .apolloHeader) {
+  --apollo-header-height: 72px;
+}
+
+.home,
+.asyncGuide {
+  --apollo-content-width: min(1120px, 100% - 2 * var(--nkzw-space-32));
+}
+@media (width <= 900px) {
+  .home,
+  .asyncGuide {
+    --apollo-content-width: calc(100% - 2 * var(--nkzw-space-16));
+  }
+}
+.apolloHeader > .nkzw-site-row,
+:is(.home, .asyncGuide) > .nkzw-footer > .nkzw-site-row {
+  width: var(--apollo-content-width);
+}
+
+.apolloHeader {
+  --header-opacity: clamp(0, 1 - 5 * var(--expanded, 0), 1);
+  position: sticky;
+  letter-spacing: -0.02em;
+  inset-block-start: 0;
+  z-index: 5;
+}
+.apolloHeader[data-scrolled]::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  opacity: var(--header-opacity);
+  pointer-events: none;
+  background: color-mix(in srgb, var(--nkzw-surface) 86%, transparent);
+  backdrop-filter: blur(20px) saturate(140%);
+  box-shadow: 0 1px var(--nkzw-border);
+}
+.apolloHeader .nkzw-site-links > a[aria-current='location'] {
+  background: var(--nkzw-site-tint);
+}
+.library > .apolloHeader {
+  background: var(--nkzw-surface);
+  box-shadow: 0 1px var(--nkzw-border);
+}
+.library .apolloHeader .nkzw-row {
+  flex-wrap: nowrap;
+}
+.library .apolloHeader .appearance-picker span,
+.settingsAppearance {
+  display: none;
+}
+.library .apolloHeader .nkzw-button:not([data-icon-only]) {
+  padding-inline: var(--nkzw-space-8);
+}
+@media (width < 1080px) {
+  .library .apolloHeader .appearance-picker {
+    display: none;
+  }
+  .settingsAppearance {
+    display: flex;
+    justify-content: center;
+  }
+  .settingsAppearance .appearance-picker span {
+    display: inline;
+  }
+}
+@media (820px <= width < 944px) {
+  .apolloHeader .nkzw-site-links > a {
+    padding-inline: var(--nkzw-space-8);
+  }
+}
+@media (640px <= width < 820px) {
+  .apolloHeader .nkzw-site-links {
+    gap: 2px;
+  }
+  .apolloHeader .nkzw-site-links > a {
+    padding-inline: var(--nkzw-space-4);
+    font-size: 13px;
+  }
+}
+@media (width < 640px) {
+  :is(.home, .asyncGuide, .library):has(> .apolloHeader) {
+    --apollo-header-height: 60px;
+  }
+}

@@ -1,3 +1,6 @@
-import { defineHead } from 'void';
+import { siteHead } from '../src/siteHead.js';
 
-export const head = defineHead(() => ({ title: 'Components · Apollo' }));
+export const head = siteHead(
+  'Components · Apollo',
+  'Explore Apollo components, change their props and copy the code into your app.',
+);

@@ -3,7 +3,7 @@ name: report
 description: Turn findings, proposals or measurements into a readable HTML report or interactive technical comparison with @nkzw/design. Use for recommendations, walkthroughs and performance analysis.
 ---
 
-Apply the [shared design defaults](../design/SKILL.md). Use [$mockup](../mockup/SKILL.md) when the main task is choosing a design.
+Apply the [shared design defaults and installed reference](../design/SKILL.md). Use [$mockup](../mockup/SKILL.md) when the main task is choosing a design.
 
 ## Tell the reader what to do
 
@@ -23,8 +23,8 @@ Follow the component guide’s layout. Keep the entire report inside one page, i
 
 - Keep headings and a short subtitle on the canvas. Put each argument, demo or set of results in a `Box` from `@nkzw/design` or `<div class="nkzw-panel nkzw-stack">`. Group an explanation with the thing it explains. A paragraph rarely needs a box of its own. Avoid nested panels.
 - Default to a [left sidebar](references/html.md#give-readers-a-way-back) for reports with several sections. Link to the headings and highlight the current section. On phones, place the links above the page. Use a single reading column for a short, linear report.
-- Anchor changing content at the top of a stable frame. Keep instructions next to their controls. Use the [demo layout](references/html.md#frame-a-demo) for a wide preview with a separate explanation. Match frame sizes and caption gaps for comparisons. Stack mismatched examples.
-- Use the shared components in the report and its demos. For multiline writing, use `<div data-nkzw-editor="Notes"></div>` offline or `MarkdownEditor` with `toolbar={false}` in React. Use React when a demo needs a component that the offline generator does not support.
+- Follow the [demo checks](../design/SKILL.md#build-a-demo). Keep instructions next to their controls. Use the [demo layout](references/html.md#frame-a-demo) for a wide preview with a separate explanation.
+- For multiline writing offline, use `<div data-nkzw-editor="Notes"></div>`. Use React when a demo needs a component that the offline generator does not support.
 - Use Apollo `Disclosure` for supporting detail. The offline report command styles `<details><summary>…</summary>…</details>` automatically. Never draw a caret with a text character.
 
 ## Choose the simplest visualization that answers the question
@@ -62,4 +62,4 @@ With a project installation, use `pnpm exec design`. In a source checkout, run `
 
 When fresh data or shared state requires a server, use the existing host or [start a local Vite+ and Void app](references/live.md). Keep secrets on the server.
 
-Follow the report yourself. Check links, commands, controls and calculations. Open the delivered file offline at phone and desktop widths. Inspect each section link, open disclosures and try the longest state of each demo. Check edges, wrapping and gaps in the rendered result. Keep the evidence readable without JavaScript. Remove repeated setup, filler and prose that just reads the chart aloud.
+Follow the report yourself. Check links, commands, controls and calculations. Inspect each section link, open disclosures and try the longest state of each demo. Keep the evidence readable without JavaScript. Remove repeated setup, filler and prose that just reads the chart aloud.

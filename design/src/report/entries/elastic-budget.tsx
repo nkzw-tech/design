@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { ElasticBudget } from '../../ElasticBudget.js';
+import { createReportRoot } from '../root.js';
 import { samples } from '../table.js';
 
 function Allocation({
@@ -31,6 +31,6 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-elastic
     data.series[0].values.every((n) => Number.isSafeInteger(n) && n >= 0) &&
     Number.isSafeInteger(data.series[0].values.reduce((a, b) => a + b, 0))
   ) {
-    createRoot(element).render(<Allocation data={data} element={element} />);
+    createReportRoot(element).render(<Allocation data={data} element={element} />);
   }
 }

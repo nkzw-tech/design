@@ -15,7 +15,7 @@ export function Editor({ save }: { save: (markdown: string) => Promise<void> }) 
 
   return (
     <section data-nkzw="auto">
-      <MarkdownEditor action={save} ariaLabel="Release notes" onChange={setText} value={text} />
+      <MarkdownEditor action={save} aria-label="Release notes" onChange={setText} value={text} />
     </section>
   );
 }
@@ -56,7 +56,7 @@ export function Notes() {
 
   return (
     <main data-nkzw="auto">
-      <MarkdownSource ariaLabel="Travel notes" value={value} onChange={setValue} variant="plain" />
+      <MarkdownSource aria-label="Travel notes" value={value} onChange={setValue} variant="plain" />
     </main>
   );
 }

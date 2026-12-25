@@ -1,12 +1,12 @@
 import { MarkdownEditor } from '@nkzw/design-editor';
-import { createRoot } from 'react-dom/client';
+import { createReportRoot, messages } from '../root.js';
 
 for (const element of document.querySelectorAll<HTMLElement>('div[data-nkzw-editor]')) {
   const initial = element.textContent;
   element.dataset.value = initial;
-  createRoot(element).render(
+  createReportRoot(element).render(
     <MarkdownEditor
-      ariaLabel={element.dataset.nkzwEditor || 'Notes'}
+      aria-label={element.dataset.nkzwEditor || messages.notes}
       onChange={(markdown) => {
         element.dataset.value = markdown;
         element.dispatchEvent(new Event('change', { bubbles: true }));

@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { templates } from './messages.js';
 
 export type MockupOption = { description?: string; id: string; label: string };
 export type MockupDecision = {
@@ -84,7 +85,11 @@ export function readExport(review: MockupReview, raw: unknown) {
   return parseRecords(raw.records);
 }
 
-export function summarize(review: MockupReview, records: Records) {
+export function summarize(
+  review: MockupReview,
+  records: Records,
+  m: Record<'changesRequested' | 'updated' | 'open', string> = templates,
+) {
   const rows = review.decisions.map((decision) => {
     const { id, options, revision, title } = decision;
     const key = id + '/' + revision;
@@ -96,7 +101,7 @@ export function summarize(review: MockupReview, records: Records) {
     const prior = entry.choice && !selected ? entry : previous ? records[previous] : undefined;
     const status = entry.revise ? 'revise' : selected ? 'chosen' : prior ? 'updated' : 'open';
     const state =
-      selected?.label ?? (entry.revise ? 'Changes requested' : prior ? 'Updated' : 'Open');
+      selected?.label ?? (entry.revise ? m.changesRequested : prior ? m.updated : m.open);
     return {
       data: {
         choice: selected?.id ?? null,

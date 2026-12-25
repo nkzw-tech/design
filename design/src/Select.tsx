@@ -1,6 +1,7 @@
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
 import type { ComponentProps } from 'react';
-import { type Action, useSelection } from './useAction.js';
+import type { FieldVariant } from './props.js';
+import { type ChangeHandler, useSelection } from './useAction.js';
 
 export type SelectProps = Omit<
   ComponentProps<'select'>,
@@ -8,11 +9,8 @@ export type SelectProps = Omit<
 > & {
   rootClassName?: string;
   value: string;
-  variant?: 'outline' | 'filled' | 'quiet';
-} & (
-    | { action: Action<string>; onChange?: never }
-    | { action?: never; onChange: (value: string) => void }
-  );
+  variant?: FieldVariant;
+} & ChangeHandler<string>;
 
 export function Select({
   action,

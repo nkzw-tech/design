@@ -13,6 +13,12 @@ export function Tags(
 ) {
   const [tags, setTags] = useState<ReadonlyArray<string>>(['Design', 'Mobile']);
   return (
-    <TagInput {...topics} {...props} emptyResult="No matching tags" setTags={setTags} tags={tags} />
+    <TagInput
+      {...topics}
+      {...props}
+      emptyResult="No matching tags"
+      onChange={setTags}
+      value={tags}
+    />
   );
 }

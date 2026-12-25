@@ -1,3 +1,4 @@
+import type { FeedbackTone } from '@nkzw/design';
 import { Notice } from '@nkzw/design';
 import { useState } from 'react';
 
@@ -10,7 +11,7 @@ export function Demo({
   message: string;
   retry: boolean;
   title: string;
-  tone: 'danger' | 'success' | 'neutral';
+  tone: FeedbackTone;
 }) {
   const [saved, setSaved] = useState(false);
   return (

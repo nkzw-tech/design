@@ -6,6 +6,7 @@ import { createHighlighter, isSupportedLanguage } from '@pierre/highlights/core'
 import tsx from '@pierre/highlights/langs/tsx';
 import { useEffect, useRef, useState } from 'react';
 import { CopyButton } from './CopyButton.js';
+import { useMessages } from './locale.js';
 import dark from './themes/dunkel.json' with { type: 'json' };
 import light from './themes/licht.json' with { type: 'json' };
 import '#styles/layout';
@@ -53,19 +54,29 @@ function Highlight({ code, language = 'tsx' }: { code: string; language?: string
   }, [code, language]);
   const html = result?.code === code && result.language === language ? result.html : undefined;
   useEffect(() => {
-    const pre = wrapper.current?.querySelector('pre');
-    if (!pre) {
-      return;
-    }
+    // Highlighting replaces the pre. Observe its stable container and update
+    // keyboard access outside resize delivery, after layout has settled.
+    const container = wrapper.current!;
+    let frame: number;
     const observer = new ResizeObserver(() => {
-      if (pre.scrollWidth > pre.clientWidth || pre.scrollHeight > pre.clientHeight) {
-        pre.tabIndex = 0;
-      } else {
-        pre.removeAttribute('tabindex');
-      }
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => {
+        const pre = container.querySelector('pre');
+        if (!pre) {
+          return;
+        }
+        if (pre.scrollWidth > pre.clientWidth || pre.scrollHeight > pre.clientHeight) {
+          pre.tabIndex = 0;
+        } else {
+          pre.removeAttribute('tabindex');
+        }
+      });
     });
-    observer.observe(pre);
-    return () => observer.disconnect();
+    observer.observe(container);
+    return () => {
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+    };
   }, [html, code]);
   return html ? (
     <div dangerouslySetInnerHTML={{ __html: html }} ref={wrapper} />
@@ -95,9 +106,11 @@ function FileLabel({ name }: { name: string }) {
 }
 
 function CopyCode({ code }: { code: string }) {
+  const m = useMessages();
+
   return (
     <CopyButton iconOnly text={code} variant="quiet">
-      Copy code
+      {m.copyCode}
     </CopyButton>
   );
 }
@@ -108,6 +121,8 @@ export function CodeBlock(
     | { files: readonly [SourceFile, ...Array<SourceFile>] }
   ),
 ) {
+  const m = useMessages();
+
   const [active, setActive] = useState(0);
   if (!('files' in props) || props.files.length === 1) {
     const { code, language, name } = 'files' in props ? props.files[0] : props;
@@ -135,7 +150,7 @@ export function CodeBlock(
       value={selected}
     >
       <div className="nkzw-code-toolbar">
-        <Tabs.List activateOnFocus aria-label="Source files">
+        <Tabs.List activateOnFocus aria-label={m.sourceFiles}>
           {files.map(({ name }, index) => (
             <Tabs.Tab key={name} value={index}>
               <FileLabel name={name} />

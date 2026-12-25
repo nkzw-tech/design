@@ -3,17 +3,58 @@ name: deploy-site
 on:
   push:
     branches: [main]
+  pull_request:
+    branches: [main]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: cloudflare-production
+  group: ${{ github.event_name == 'pull_request' && github.ref || 'cloudflare-production' }}
   cancel-in-progress: false
 
 jobs:
+  website:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        browser: [chromium, webkit]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: voidzero-dev/setup-vp@3496cbd4e491436c9ab28d631857a07692cf5a74 # v1.23.0
+        with:
+          node-version: '26'
+          cache: true
+          run-install: false
+
+      - run: vp install --frozen-lockfile
+      - run: vp exec playwright install --with-deps ${{ matrix.browser }}
+      - run: vp run test:site --project=${{ matrix.browser }}
+
+      - name: Check the workspace and site compiler once
+        if: matrix.browser == 'chromium'
+        run: |
+          vp run test:check
+          vp run test:compiler:site
+
+      - name: Save browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics-${{ matrix.browser }}
+          path: .local/test-results
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7
+
   deploy:
+    needs: website
     if: github.repository == 'nkzw-tech/design' && github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15

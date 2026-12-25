@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { InteractiveEquation } from '../../InteractiveEquation.js';
 import { Scrubber } from '../../Scrubber.js';
 import { numberOption } from '../numberOption.js';
+import { createReportRoot } from '../root.js';
 import { samples } from '../table.js';
 
 type Samples = NonNullable<ReturnType<typeof samples>>;
@@ -73,6 +73,6 @@ function Equation({ data, element }: { data: Samples; element: HTMLElement }) {
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-interactive-equation]')) {
   const data = samples(element.dataset.nkzwInteractiveEquation);
   if (data) {
-    createRoot(element).render(<Equation data={data} element={element} />);
+    createReportRoot(element).render(<Equation data={data} element={element} />);
   }
 }

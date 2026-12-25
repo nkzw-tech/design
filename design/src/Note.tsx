@@ -4,13 +4,18 @@ import { NoteIcon } from '@phosphor-icons/react/Note';
 import { WarningIcon } from '@phosphor-icons/react/Warning';
 import { WarningOctagonIcon } from '@phosphor-icons/react/WarningOctagon';
 import type { ComponentProps, ReactNode } from 'react';
+import { useMessages } from './locale.js';
+import type { FeedbackTone } from './props.js';
 
-const tones = {
-  danger: { Icon: WarningOctagonIcon, label: 'Danger' },
-  neutral: { Icon: NoteIcon, label: 'Context' },
-  note: { Icon: InfoIcon, label: 'Note' },
-  success: { Icon: CheckCircleIcon, label: 'Success' },
-  warning: { Icon: WarningIcon, label: 'Warning' },
+const tones: Record<
+  FeedbackTone,
+  { Icon: typeof InfoIcon; label: 'danger' | 'context' | 'note' | 'success' | 'warning' }
+> = {
+  danger: { Icon: WarningOctagonIcon, label: 'danger' },
+  neutral: { Icon: NoteIcon, label: 'context' },
+  note: { Icon: InfoIcon, label: 'note' },
+  success: { Icon: CheckCircleIcon, label: 'success' },
+  warning: { Icon: WarningIcon, label: 'warning' },
 };
 
 export type NoteProps = Omit<ComponentProps<'div'>, 'title'> & {
@@ -18,7 +23,7 @@ export type NoteProps = Omit<ComponentProps<'div'>, 'title'> & {
   icon?: ReactNode;
   inlineTitle?: boolean;
   title?: ReactNode;
-  tone?: 'note' | 'warning' | 'danger' | 'success' | 'neutral';
+  tone?: FeedbackTone;
   variant?: 'tint' | 'rule' | 'border';
 };
 
@@ -32,10 +37,12 @@ export function Note({
   variant = 'tint',
   ...props
 }: NoteProps) {
+  const m = useMessages();
+
   const { Icon, label } = tones[tone];
   return (
     <div
-      aria-label={title ? undefined : label}
+      aria-label={title ? undefined : m[label]}
       className={className ? 'nkzw-note ' + className : 'nkzw-note'}
       data-tone={tone}
       data-variant={variant}

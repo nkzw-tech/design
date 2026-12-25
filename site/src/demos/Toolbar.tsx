@@ -1,7 +1,13 @@
 import { Toolbar, Button } from '@nkzw/design';
 import { useState } from 'react';
 
-export function Demo({ align, label }: { align: 'between' | 'start' | 'end'; label: string }) {
+export function Demo({
+  align,
+  label,
+}: {
+  align: 'between' | 'start' | 'center' | 'end';
+  label: string;
+}) {
   const [zoom, setZoom] = useState(100);
   return (
     <Toolbar align={align} label={label}>

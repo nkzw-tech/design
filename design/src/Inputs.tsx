@@ -3,15 +3,13 @@ import { UploadSimpleIcon } from '@phosphor-icons/react/UploadSimple';
 import { XIcon } from '@phosphor-icons/react/X';
 import { useImperativeHandle, useRef, useState, useId, type ReactNode, type Ref } from 'react';
 import { Checkbox, Fieldset, Field } from './Forms.js';
+import { useMessages, useLocale } from './locale.js';
 import { Button, NumberInput } from './react.js';
 import { SearchInput } from './SearchInput.js';
 import { sliderStyle } from './slider.js';
-import { type Action, useSelection } from './useAction.js';
+import { type ChangeHandler, useSelection } from './useAction.js';
 
-type Change<T> = { value: T } & (
-  | { action?: never; onChange: (value: T) => void }
-  | { action: Action<T>; onChange?: never }
-);
+type Change<T> = { value: T } & ChangeHandler<T>;
 type Choice = { description?: ReactNode; disabled?: boolean; label: string; value: string };
 type Choices = { disabled?: boolean; label: string; name?: string; options: ReadonlyArray<Choice> };
 export type RadioGroupProps = Choices & Change<string>;
@@ -56,7 +54,7 @@ export type MultiSelectProps = Choices &
   Change<Array<string>> & { clearLabel?: string; searchable?: boolean };
 export function MultiSelect({
   action,
-  clearLabel = 'Clear selection',
+  clearLabel: clearLabelProp,
   disabled,
   label,
   name,
@@ -65,6 +63,8 @@ export function MultiSelect({
   searchable = false,
   value,
 }: MultiSelectProps) {
+  const m = useMessages();
+  const clearLabel = clearLabelProp === undefined ? m.clearSelection : clearLabelProp;
   const [query, setQuery] = useState('');
   const { pending, select, value: selected } = useSelection(value, action, onChange);
   const visible = options.filter(
@@ -81,7 +81,7 @@ export function MultiSelect({
       legend={label}
     >
       {searchable && (
-        <SearchField label={'Filter ' + label.toLowerCase()} onChange={setQuery} value={query} />
+        <SearchField label={m.filter(label.toLowerCase())} onChange={setQuery} value={query} />
       )}
       <div className="nkzw-options">
         {visible.map((item) => (
@@ -97,7 +97,7 @@ export function MultiSelect({
         ))}
         {!visible.length && (
           <span className="nkzw-hint" role="status">
-            No matches
+            {m.noMatches}
           </span>
         )}
       </div>
@@ -219,6 +219,8 @@ export function Slider({
   unit = '',
   value,
 }: SliderProps) {
+  const m = useMessages();
+
   const [draft, setDraft] = useState<string | null>(null);
   const id = useId();
   const props = { disabled, max, min, step };
@@ -267,8 +269,8 @@ export function Slider({
         {numberField ? (
           <span className="nkzw-slider-value">
             <NumberInput
-              aria-description={min + ' to ' + max + unit + ', step ' + step}
-              aria-label={label + ' value'}
+              aria-description={m.range(String(min), max + unit, String(step))}
+              aria-label={m.valueLabel(label)}
               decimal={precision > 0}
               disabled={disabled}
               onBlur={(event) => update(event.currentTarget, true)}
@@ -311,14 +313,16 @@ export type DatePickerProps = {
 };
 export function DatePicker({
   end,
-  endLabel = 'End date',
+  endLabel: endLabelProp,
   label,
   onChange,
   onEndChange,
   value,
   ...props
 }: DatePickerProps) {
-  const error = end && value && end < value ? 'Choose a date on or after the start.' : undefined;
+  const m = useMessages();
+  const endLabel = endLabelProp === undefined ? m.endDate : endLabelProp;
+  const error = end && value && end < value ? m.endBeforeStart : undefined;
   return (
     <div className="nkzw-dates nkzw-stack">
       <Field label={label}>
@@ -351,12 +355,15 @@ export function DatePicker({
     </div>
   );
 }
-function size(bytes: number) {
-  if (bytes < 1000) {
-    return bytes === 1 ? '1 byte' : bytes + ' bytes';
-  }
-  const unit = bytes >= 1000 * 1000 ? 'MB' : 'KB';
-  return Number((bytes / (unit === 'MB' ? 1000 * 1000 : 1000)).toFixed(1)) + ' ' + unit;
+function size(bytes: number, locale: string) {
+  const unit = bytes >= 1_000_000 ? 'megabyte' : bytes >= 1000 ? 'kilobyte' : 'byte';
+  const scale = unit === 'megabyte' ? 1_000_000 : unit === 'kilobyte' ? 1000 : 1;
+  return new Intl.NumberFormat(locale, {
+    maximumFractionDigits: 1,
+    style: 'unit',
+    unit,
+    unitDisplay: unit === 'byte' ? 'long' : 'short',
+  }).format(bytes / scale);
 }
 
 export type FileUploadProps = Change<File | null> & {
@@ -370,14 +377,18 @@ export type FileUploadProps = Change<File | null> & {
 export function FileUpload({
   accept,
   action,
-  chooseLabel = 'Choose file',
+  chooseLabel: chooseLabelProp,
   disabled,
   label,
   onChange,
-  removeLabel = 'Remove file',
-  replaceLabel = 'Replace file',
+  removeLabel: removeLabelProp,
+  replaceLabel: replaceLabelProp,
   value,
 }: FileUploadProps) {
+  const { locale, messages: m } = useLocale();
+  const chooseLabel = chooseLabelProp === undefined ? m.chooseFile : chooseLabelProp;
+  const removeLabel = removeLabelProp === undefined ? m.removeFile : removeLabelProp;
+  const replaceLabel = replaceLabelProp === undefined ? m.replaceFile : replaceLabelProp;
   const { pending, select: setFile, value: file } = useSelection(value, action, onChange);
   const inactive = disabled || pending;
 
@@ -422,7 +433,7 @@ export function FileUpload({
       </span>
       <div className="nkzw-file-info" role="status">
         <strong title={file?.name}>{file?.name ?? label}</strong>
-        {file && <span className="nkzw-hint">{size(file.size)}</span>}
+        {file && <span className="nkzw-hint">{size(file.size, locale)}</span>}
       </div>
       <label className="nkzw-button nkzw-file-trigger">
         {file ? replaceLabel : chooseLabel}

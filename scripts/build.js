@@ -1,43 +1,12 @@
 import { mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { renderReport } from '@nkzw/design/reports';
 import remdx from '@nkzw/vite-plugin-remdx';
-import react from '@vitejs/plugin-react';
-import { build } from 'vite-plus';
 import { technicalReport } from '../examples/technical.js';
-
-async function bundle(entry, name, plugins = []) {
-  const result = await build({
-    build: {
-      lib: { entry, formats: ['iife'], name },
-      write: false,
-    },
-    configFile: false,
-    define: { 'process.env.NODE_ENV': '"production"' },
-    logLevel: 'error',
-    plugins,
-  });
-  const { output } = Array.isArray(result) ? result[0] : result;
-  const css = output.find((file) => file.fileName.endsWith('.css')).source;
-  const script = output
-    .find((file) => file.type === 'chunk')
-    .code.replaceAll('</script', String.raw`<\/script`);
-  return { css, script };
-}
+import { bundle } from './bundle.js';
 
 const read = (file) => readFileSync(file, 'utf8');
-mkdirSync('dist', { recursive: true });
 const fontLicense = new URL('./fonts/OFL.txt', import.meta.resolve('@nkzw/design/tokens.css'));
-const licenses = ['node_modules/@fontsource-variable/inter/LICENSE', fontLicense]
-  .map(read)
-  .join('\n');
-const site = await bundle('site/src/offline.tsx', 'Library', [
-  react({ compiler: { panicThreshold: 'all_errors' }, exclude: [/\/node_modules\//, /\/dist\//] }),
-]);
-const offline = read('site/examples/offline.html').replace(
-  '<script type="module" src="/src/offline.tsx"></script>',
-  () => `<style>/*! ${licenses} */${site.css}</style><script>${site.script}</script>`,
-);
-writeFileSync('dist/library.html', offline);
+mkdirSync('dist', { recursive: true });
 for (const file of ['starter', 'report']) {
   writeFileSync(
     'dist/' + file + '.html',
@@ -49,6 +18,8 @@ writeFileSync(
   await renderReport({ body: technicalReport, title: 'Filtering selected tags' }),
 );
 
+// ReMDX chooses its JSX runtime when the plugin is created, before Vite starts.
+process.env.NODE_ENV = 'production';
 const deck = await bundle('examples/deck.js', 'Deck', [remdx()]);
 mkdirSync('dist/slides', { recursive: true });
 writeFileSync(

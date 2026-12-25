@@ -3,10 +3,11 @@ import { Tooltip as BaseTooltip } from '@base-ui/react/tooltip';
 import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
 import { CheckIcon } from '@phosphor-icons/react/Check';
 import { Fragment, useId, useRef, type ReactElement, type ReactNode } from 'react';
+import type { Alignment, OverlaySide } from './props.js';
 import { type Action, useAction } from './useAction.js';
 import { usePortal } from './usePortal.js';
 export type TooltipProps = {
-  align?: 'start' | 'center' | 'end';
+  align?: Alignment;
   children: ReactElement;
   className?: string;
   content: ReactNode;
@@ -14,7 +15,7 @@ export type TooltipProps = {
   description?: ReactNode;
   disabled?: boolean;
   shortcut?: string;
-  side?: 'top' | 'bottom' | 'left' | 'right';
+  side?: OverlaySide;
 };
 export function Tooltip({
   align = 'center',
@@ -73,11 +74,11 @@ export function Tooltip({
 }
 
 type MenuOptions = {
-  align?: 'start' | 'center' | 'end';
+  align?: Alignment;
   className?: string;
   disabled?: boolean;
   label: string;
-  side?: 'top' | 'bottom' | 'left' | 'right';
+  side?: OverlaySide;
   trigger?: ReactElement;
 };
 export type DropdownMenuProps<T extends string> = MenuOptions & {

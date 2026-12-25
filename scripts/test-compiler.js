@@ -5,20 +5,21 @@ import { transformSync } from 'oxc-transform-react';
 
 // The site runs fbtee before React, so React never sees namespaced JSX like <fbt:param>.
 const siteRequire = createRequire(new URL('../site/package.json', import.meta.url));
-const { fbtee } = siteRequire('@nkzw/vite-plugin-fbtee');
-const translations = fbtee().transform;
+const workspaces = process.argv.slice(2);
+assert.ok(workspaces.length);
 
 // Vite logs diagnostics but doesn't expose per-function outcomes. Check the
 // original sources, including components that only ship in the offline bundles.
-for (const workspace of ['design', 'editor', 'site']) {
+for (const workspace of workspaces) {
+  const translations =
+    workspace === 'site' ? siteRequire('@nkzw/vite-plugin-fbtee').fbtee().transform : null;
   let compiled = 0;
   const files = globSync(workspace + '/{src,examples}/**/*.{js,jsx,ts,tsx}', {
     exclude: ['**/__tests__/**', '**/*.d.ts'],
   });
   for (const file of files) {
     const input = readFileSync(file, 'utf8');
-    const source =
-      workspace === 'site' ? (translations.handler(input, file)?.code ?? input) : input;
+    const source = translations?.handler(input, file)?.code ?? input;
     const result = transformSync(file, source, {
       reactCompiler: {
         environment: {

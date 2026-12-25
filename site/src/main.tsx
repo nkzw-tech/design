@@ -22,16 +22,30 @@ function subscribe(navigate: () => void) {
   window.addEventListener('hashchange', navigate);
   return () => window.removeEventListener('hashchange', navigate);
 }
+function OfflineHeader({ children }: { children: ReactNode }) {
+  return (
+    <header className="library-header">
+      <a aria-label="Apollo components" className="library-brand" href="#components">
+        <ApolloLogo />
+      </a>
+      {children}
+    </header>
+  );
+}
+
 export default function Library({
-  homeLink,
+  destinationHash,
+  Header = OfflineHeader,
   PageTitle,
 }: {
-  homeLink?: ReactNode;
+  destinationHash?: string;
+  Header?: ComponentType<{ children: ReactNode }>;
   PageTitle?: ComponentType<{ title: string }>;
 }) {
   const hash = useSyncExternalStore(
     subscribe,
-    () => location.hash.slice(1),
+    // Void can mount the library before committing the destination to history.
+    () => (destinationHash ?? location.hash).slice(1),
     () => '',
   );
   const route =
@@ -82,12 +96,7 @@ export default function Library({
       >
         Skip to content
       </a>
-      <header className="library-header">
-        {homeLink ?? (
-          <a aria-label="Apollo components" className="library-brand" href="#components">
-            <ApolloLogo />
-          </a>
-        )}
+      <Header>
         <div className="nkzw-row">
           {picker}
           <AccentPicker accent={accent} onChange={(accent) => change({ accent })} />
@@ -98,12 +107,12 @@ export default function Library({
             onClick={() => setSettings(true)}
           />
         </div>
-      </header>
+      </Header>
       <div className="catalog">
         <Sidebar route={route} />
         <main aria-label={pageTitle} id="content" tabIndex={-1}>
           {overview ? (
-            <Overview appearance={appearance} density={density} />
+            <Overview all={route === 'all'} appearance={appearance} density={density} />
           ) : route === 'text' ? (
             <TextGuide />
           ) : route === 'motion' ? (
@@ -146,6 +155,7 @@ export default function Library({
         </main>
       </div>
       <Dialog onOpenChange={setSettings} open={settings} size="small" title="Preview settings">
+        {Header !== OfflineHeader && <div className="settingsAppearance">{picker}</div>}
         <StyleFields change={change} preferences={preferences} />
       </Dialog>
     </div>

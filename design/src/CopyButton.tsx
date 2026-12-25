@@ -1,7 +1,8 @@
 import { CheckIcon } from '@phosphor-icons/react/Check';
 import { CopyIcon } from '@phosphor-icons/react/Copy';
 import { useState } from 'react';
-import { Button, StableLabel } from './react.js';
+import { useMessages } from './locale.js';
+import { Button, StableLabel, type ButtonProps } from './react.js';
 import type { Action } from './useAction.js';
 import { useCopiedState } from './useCopiedState.js';
 export type CopyButtonProps = {
@@ -11,8 +12,10 @@ export type CopyButtonProps = {
   copiedLabel?: string;
   iconOnly?: boolean;
   inline?: boolean;
+  size?: ButtonProps['size'];
   text: string;
-  variant?: 'with-label' | 'icon-only' | 'quiet';
+  /** Prefer iconOnly over the legacy icon-only and with-label variants. */
+  variant?: ButtonProps['variant'] | 'with-label' | 'icon-only';
 };
 
 export function CopyButton(props: CopyButtonProps) {
@@ -21,16 +24,21 @@ export function CopyButton(props: CopyButtonProps) {
 
 function CopyAction({
   action,
-  children = 'Copy',
+  children: childrenProp,
   className,
-  copiedLabel = 'Copied',
+  copiedLabel: copiedLabelProp,
   iconOnly,
   inline,
+  size,
   text,
-  variant = 'with-label',
+  variant = 'primary',
 }: CopyButtonProps) {
+  const m = useMessages();
+  const children = childrenProp === undefined ? m.copy : childrenProp;
+  const copiedLabel = copiedLabelProp === undefined ? m.copied : copiedLabelProp;
   const [copied, markCopied] = useCopiedState(1800);
   const [manual, setManual] = useState(false);
+  const hideLabel = iconOnly ?? variant === 'icon-only';
   const label = copied ? copiedLabel : children;
   const control = (
     <>
@@ -63,15 +71,16 @@ function CopyAction({
               }
             : undefined
         }
-        title={iconOnly || variant === 'icon-only' ? label : undefined}
+        size={size}
+        title={hideLabel ? label : undefined}
         variant={variant === 'quiet' ? 'quiet' : 'primary'}
-        {...((iconOnly ?? variant === 'icon-only')
+        {...(hideLabel
           ? { children: label, iconOnly: true }
           : { children: <StableLabel reserve={[children, copiedLabel]}>{label}</StableLabel> })}
       />
       {manual && (
         <textarea
-          aria-label="Copy manually"
+          aria-label={m.copyManually}
           autoFocus
           className="nkzw-input"
           onFocus={(event) => event.target.select()}

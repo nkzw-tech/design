@@ -1,6 +1,7 @@
 import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { Compartment, EditorState, Transaction } from '@codemirror/state';
 import { EditorView, keymap, placeholder as hint } from '@codemirror/view';
+import { useMessages } from '@nkzw/design/locale';
 import { useImperativeHandle, useLayoutEffect, useRef, useTransition } from 'react';
 import type { MarkdownEditorProps } from './index.js';
 import { sourceFormatting } from './sourceFormatting.js';
@@ -9,6 +10,7 @@ import '#styles/source';
 export type MarkdownSourceProps = Pick<
   MarkdownEditorProps,
   | 'action'
+  | 'aria-label'
   | 'ariaLabel'
   | 'autoFocus'
   | 'className'
@@ -30,11 +32,11 @@ export type MarkdownSourceProps = Pick<
 
 const settings = new Compartment();
 function configure({
-  ariaLabel = 'Markdown source',
+  'aria-label': ariaLabel,
   placeholder,
   readOnly = false,
   spellCheck = true,
-}: MarkdownSourceProps) {
+}: MarkdownSourceProps & { 'aria-label': string }) {
   return [
     EditorState.readOnly.of(readOnly),
     EditorView.editable.of(!readOnly),
@@ -49,19 +51,22 @@ function configure({
   ];
 }
 
-export function MarkdownSource(props: MarkdownSourceProps) {
+export function MarkdownSource(input: MarkdownSourceProps) {
+  const m = useMessages();
+
+  const props = {
+    ...input,
+    'aria-label': input['aria-label'] ?? input.ariaLabel ?? m.markdownSource,
+  };
   const {
-    ariaLabel,
     className,
     headingMarkers = 'auto',
     ligatures,
     onBlur,
     onFocus,
     onKeyDown,
-    placeholder,
     readOnly,
     ref,
-    spellCheck,
     value,
     variant = 'embedded',
   } = props;
@@ -70,7 +75,18 @@ export function MarkdownSource(props: MarkdownSourceProps) {
   const current = useRef(props);
   const [pending, start] = useTransition();
   useLayoutEffect(() => {
+    const previous = current.current;
     current.current = props;
+    // The initial configuration is installed when the view is created.
+    if (
+      previous['aria-label'] !== props['aria-label'] ||
+      previous.ariaLabel !== props.ariaLabel ||
+      previous.placeholder !== props.placeholder ||
+      previous.readOnly !== props.readOnly ||
+      previous.spellCheck !== props.spellCheck
+    ) {
+      view.current?.dispatch({ effects: settings.reconfigure(configure(props)) });
+    }
   });
 
   useLayoutEffect(() => {
@@ -104,16 +120,6 @@ export function MarkdownSource(props: MarkdownSourceProps) {
       editor.destroy();
     };
   }, []);
-
-  useLayoutEffect(() => {
-    const editor = view.current;
-    if (!editor) {
-      return;
-    }
-    editor.dispatch({
-      effects: settings.reconfigure(configure({ ariaLabel, placeholder, readOnly, spellCheck })),
-    });
-  }, [ariaLabel, placeholder, readOnly, spellCheck]);
 
   useLayoutEffect(() => {
     const editor = view.current;

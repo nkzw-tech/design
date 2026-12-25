@@ -31,4 +31,14 @@ jobs:
 
       - run: vp install --frozen-lockfile
       - run: vp exec playwright install --with-deps chromium webkit
-      - run: vp run test:all
+      - run: vp run test:package
+
+      - name: Save browser diagnostics
+        if: failure()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: browser-diagnostics
+          path: .local/test-results
+          include-hidden-files: true
+          if-no-files-found: ignore
+          retention-days: 7

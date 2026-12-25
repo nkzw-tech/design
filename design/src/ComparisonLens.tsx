@@ -1,4 +1,5 @@
 import { useRef, useState, type ReactNode, type CSSProperties } from 'react';
+import { useMessages } from './locale.js';
 import '#styles/tokens';
 import '#styles/comparison-lens';
 
@@ -19,6 +20,8 @@ export function ComparisonLens({
   size = 40,
   variant = 'circle',
 }: ComparisonLensProps) {
+  const m = useMessages();
+
   const [{ x, y }, setPoint] = useState({ x: 50, y: 50 });
   const [full, setFull] = useState(false);
   const drag = useRef<{ moved: boolean; x: number; y: number } | null>(null);
@@ -26,7 +29,7 @@ export function ComparisonLens({
 
   return (
     <button
-      aria-description="Move the pointer or use arrow keys to compare, and press Enter to toggle the full image."
+      aria-description={m.compareImages}
       aria-label={label}
       aria-pressed={full}
       className="nkzw-comparison-lens"

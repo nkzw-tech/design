@@ -1,4 +1,5 @@
 import { useId, useState, type PointerEvent } from 'react';
+import { useLocale } from './locale.js';
 import '#styles/tokens';
 import '#styles/interactive-plot';
 
@@ -22,7 +23,7 @@ export function InteractivePlot({
   axis,
   commitOnRelease,
   disabled,
-  format = String,
+  format: formatProp,
   index,
   labels,
   name,
@@ -33,6 +34,9 @@ export function InteractivePlot({
   target,
   values,
 }: PlotProps) {
+  const { locale, messages } = useLocale();
+  const format =
+    formatProp ?? new Intl.NumberFormat(locale, { maximumSignificantDigits: 12 }).format;
   const gradient = useId();
   const [preview, setPreview] = useState<number>();
   const last = values.length - 1;
@@ -144,7 +148,7 @@ export function InteractivePlot({
         {target !== undefined && (
           <span className="nkzw-plot-goal" style={{ top: y(target) + '%' }}>
             <span style={current > last * 0.5 ? { left: 0, right: 'auto' } : undefined}>
-              {format(target)} target
+              {messages.target(format(target))}
             </span>
           </span>
         )}

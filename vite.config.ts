@@ -1,8 +1,9 @@
+import { availableParallelism } from 'node:os';
 import nkzw from '@nkzw/oxlint-config/vite-plus/with-sorting';
 import { defineConfig } from 'vite-plus';
 import { fastForks } from 'vitest-pool-fastforks';
 
-const generated = ['.local/', 'coverage/', '**/dist/'];
+const generated = ['.local/', 'design/docs/', 'coverage/', '**/dist/'];
 
 export default defineConfig({
   fmt: {
@@ -34,15 +35,42 @@ export default defineConfig({
     tasks: {
       'build:all': {
         command: [],
-        dependsOn: ['build:fixtures', 'build:site'],
+        dependsOn: ['build:fixtures', 'build:guide', 'build:site'],
+      },
+      'build:docs': {
+        cache: {
+          input: [
+            'site/src/**',
+            'site/examples/offline.html',
+            'scripts/build-docs.js',
+            'docs/**',
+            'design/package.json',
+            'dist/library.html',
+          ],
+          output: ['design/docs/**'],
+        },
+        command: 'node scripts/build-docs.js',
+        dependsOn: ['build:guide'],
       },
       'build:editor': {
         command: 'node --run build',
         cwd: 'editor',
       },
       'build:fixtures': {
-        cache: { output: ['dist/*.html', 'dist/slides/index.html'] },
+        cache: {
+          output: [
+            'dist/starter.html',
+            'dist/report.html',
+            'dist/technical.html',
+            'dist/slides/index.html',
+          ],
+        },
         command: 'node scripts/build.js',
+        dependsOn: ['build:package'],
+      },
+      'build:guide': {
+        cache: { output: ['dist/library.html'] },
+        command: 'node scripts/build-guide.js',
         dependsOn: ['build:package'],
       },
       'build:package': {
@@ -78,20 +106,24 @@ export default defineConfig({
       },
       'test:all': {
         command: [],
-        dependsOn: [
-          'test:browser',
-          'test:site',
-          'test:pack',
-          'test:bundle',
-          'test:unit',
-          'test:check',
-          'test:compiler',
-        ],
+        dependsOn: ['test:package', 'test:website'],
       },
       'test:browser': {
         // Playwright reads the file URLs in a separate process.
-        cache: { input: [{ auto: true }, 'dist/*.html', 'dist/slides/index.html'], output: [] },
-        command: 'node scripts/test.js',
+        cache: {
+          input: [
+            { auto: true },
+            'tests/e2e/**',
+            'tests/page.js',
+            'tests/playwright.config.ts',
+            'dist/starter.html',
+            'dist/report.html',
+            'dist/technical.html',
+            'dist/slides/index.html',
+          ],
+          output: [],
+        },
+        command: 'playwright test -c tests/playwright.config.ts',
         dependsOn: ['build:fixtures'],
       },
       'test:bundle': {
@@ -102,8 +134,23 @@ export default defineConfig({
         command: 'vp check',
         dependsOn: ['build:site'],
       },
+      'test:check:packages': {
+        command: 'vp check design editor',
+        dependsOn: ['build:package'],
+      },
       'test:compiler': {
-        command: 'node scripts/test-compiler.js',
+        command: [],
+        dependsOn: ['test:compiler:packages', 'test:compiler:site'],
+      },
+      'test:compiler:packages': {
+        command: 'node scripts/test-compiler.js design editor',
+      },
+      'test:compiler:site': {
+        command: 'node scripts/test-compiler.js site',
+      },
+      'test:components': {
+        command: 'vp test run --config tests/components.config.ts',
+        dependsOn: ['build:package'],
       },
       'test:pack': {
         // The release job needs the actual tested archives outside the workspace.
@@ -111,18 +158,32 @@ export default defineConfig({
           ? false
           : {
               input: [
-                'scripts/test-pack.js',
+                'tests/consumer/**',
+                'tests/pack.config.ts',
+                'tests/playwright.config.ts',
                 'pnpm-lock.yaml',
                 'pnpm-workspace.yaml',
                 'package.json',
                 '{design,editor}/{package.json,LICENSE,README.md}',
                 '{design,editor}/dist/**',
-                'design/{skills,scripts}/**',
+                'design/{skills,scripts,docs}/**',
               ],
               output: [],
             },
-        command: 'node scripts/test-pack.js',
-        dependsOn: ['build:package'],
+        command: 'playwright test -c tests/pack.config.ts',
+        dependsOn: ['build:docs'],
+      },
+      'test:package': {
+        command: [],
+        dependsOn: [
+          'test:browser',
+          'test:check:packages',
+          'test:pack',
+          'test:bundle',
+          'test:unit',
+          'test:components',
+          'test:compiler:packages',
+        ],
       },
       'test:site': {
         cache: {
@@ -130,18 +191,28 @@ export default defineConfig({
           input: [
             { auto: true },
             'site/.cloudflare/output/**',
+            'site/tests/**',
+            'tests/page.js',
+            'tests/playwright.config.ts',
+            'tests/website.config.ts',
+            'tests/site-preview.js',
+            'dist/library.html',
             '!site/.void',
             '!site/.void/**',
             '!site/.wrangler/**',
           ],
           output: [],
         },
-        command: 'node scripts/test-site.js',
-        dependsOn: ['build:site'],
+        command: 'playwright test -c tests/website.config.ts',
+        dependsOn: ['build:site', 'build:guide'],
       },
       'test:unit': {
         command: 'vp test run',
         dependsOn: ['build:package'],
+      },
+      'test:website': {
+        command: [],
+        dependsOn: ['test:site', 'test:check', 'test:compiler:site'],
       },
     },
   },
@@ -149,7 +220,9 @@ export default defineConfig({
   test: {
     clearMocks: true,
     include: ['design/src/**/__tests__/**/*.test.{ts,tsx}'],
-    maxConcurrency: 2,
+    // The CLI tests spend most of their time waiting for independent child processes.
+    maxConcurrency: Math.min(6, availableParallelism()),
+    maxWorkers: 2,
     pool: fastForks(),
   },
 });

@@ -1,6 +1,7 @@
 import { useState, type ReactNode } from 'react';
 import type { Accent } from './index.js';
 import { InteractivePlot } from './InteractivePlot.js';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import '#styles/linked-exploration';
 
@@ -26,6 +27,8 @@ export function LinkedExploration({
   onChange,
   series,
 }: LinkedExplorationProps) {
+  const m = useMessages();
+
   const [cursor, setCursor] = useState(defaultIndex);
   const [pinned, setPinned] = useState(defaultPinned);
   const clamp = (i: number) => Math.max(0, Math.min(labels.length - 1, Math.round(i)));
@@ -69,7 +72,7 @@ export function LinkedExploration({
       <div className="nkzw-linked-controls">
         <strong aria-live={pinned ? 'polite' : 'off'}>{labels[index]}</strong>
         <Button disabled={!pinned} onClick={follow}>
-          Follow pointer
+          {m.followPointer}
         </Button>
       </div>
     </div>

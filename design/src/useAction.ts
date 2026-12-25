@@ -2,6 +2,11 @@ import { useOptimistic, useRef, useTransition } from 'react';
 
 export type Action<T = void> = (value: T) => void | Promise<void>;
 
+// Synchronous updates and transition actions are mutually exclusive.
+export type ChangeHandler<T> =
+  | { action: Action<T>; onChange?: never }
+  | { action?: never; onChange: (value: T) => void };
+
 export function useAction<T>(action?: Action<T>) {
   const [pending, startTransition] = useTransition();
   const running = useRef(false);

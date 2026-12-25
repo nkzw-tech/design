@@ -2,6 +2,7 @@ import { Popover } from '@base-ui/react/popover';
 import { SmileyIcon } from '@phosphor-icons/react/Smiley';
 import { nameToEmoji } from 'gemoji';
 import { useId, useMemo, useRef, useState } from 'react';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import { SearchInput } from './SearchInput.js';
 import { useAction, type Action } from './useAction.js';
@@ -79,8 +80,10 @@ export function EmojiPicker({
   disabled,
   emoji = githubEmoji,
   iconOnly = true,
-  label = 'Insert emoji',
+  label: labelProp,
 }: EmojiPickerProps) {
+  const m = useMessages();
+  const label = labelProp === undefined ? m.insertEmoji : labelProp;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const [index, setIndex] = useState(0);
@@ -153,7 +156,7 @@ export function EmojiPicker({
                 aria-autocomplete="list"
                 aria-controls={id}
                 aria-expanded
-                aria-label="Find an emoji"
+                aria-label={m.findEmoji}
                 autoComplete="off"
                 className="nkzw-input nkzw-field nkzw-field-outline"
                 onChange={(e) => search(e.target.value)}
@@ -173,14 +176,14 @@ export function EmojiPicker({
                     search('');
                   }
                 }}
-                placeholder="Find an emoji"
+                placeholder={m.findEmoji}
                 ref={input}
                 role="combobox"
                 value={query}
               />
             </SearchInput>
             <div
-              aria-label="Emoji"
+              aria-label={m.emoji}
               className="nkzw-emoji-options"
               id={id}
               key={query}
@@ -206,7 +209,7 @@ export function EmojiPicker({
                 );
               })}
             </div>
-            {open && !names.length && <div role="status">No matching emoji</div>}
+            {open && !names.length && <div role="status">{m.noEmoji}</div>}
           </Popover.Popup>
         </Popover.Positioner>
       </Popover.Portal>

@@ -1,11 +1,12 @@
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/MagnifyingGlass';
 import { XCircleIcon } from '@phosphor-icons/react/XCircle';
 import type { ReactNode } from 'react';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 
 export function SearchInput({
   children,
-  clearLabel = 'Clear search',
+  clearLabel: clearLabelProp,
   icon = true,
   onClear,
 }: {
@@ -14,6 +15,8 @@ export function SearchInput({
   icon?: boolean;
   onClear?: () => void;
 }) {
+  const m = useMessages();
+  const clearLabel = clearLabelProp === undefined ? m.clearSearch : clearLabelProp;
   return (
     <span className="nkzw-search-input">
       {icon && <MagnifyingGlassIcon aria-hidden size={17} />}

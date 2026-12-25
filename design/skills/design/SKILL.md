@@ -5,6 +5,8 @@ description: Build or refine apps, components and interfaces with @nkzw/design a
 
 Start with the task someone needs to complete. Preserve the host app’s design choices and framework. Explicit requests take precedence over these defaults.
 
+When Apollo is installed, start with `node_modules/@nkzw/design/docs/index.md`. Read only the relevant files under `docs/components/` for imports, working examples and props. Use `docs/guide.md` for integration and open `docs/library.html` to try the controls offline. Prefer the installed version over remembered APIs. Without a local copy, use the [component guide](https://design.nakazawa.tech/components).
+
 ## First adoption
 
 For an existing app, inspect its theme and start with one representative screen. For a new app, use the requested starter and set the theme on the app root. Reuse preferences from the project, prompt or CLI. Ask once about any missing choices and offer the defaults together.
@@ -33,12 +35,24 @@ Keep these choices in one place and skip onboarding for routine changes, mockups
 - Use sentence case throughout. Preserve names, acronyms, code and quotes. Keep headings, subtitles and standalone copy to one sentence each. Omit decorative numbering, status dots, redundant labels, branding and asides. Check the edges for filler like “Sample data”, “Try it” or “Saved locally”.
 - Use `NumberInput` for typed numbers and size it to the expected value. Set `decimal` for fractions and `signed` for negative values. For plain HTML, use a text input with the appropriate keyboard hint. Avoid native number spinners.
 - Use `Note` for inline guidance. Omit the title for compact warnings. In Markdown, put `> [!TIP]` or `> [!CONTEXT]` on the first line of a quote for a blue tip or gray context.
-- For multiline prose and feedback, use `<MarkdownEditor ariaLabel="Notes" toolbar={false} />` from `@nkzw/design-editor`. Use `MarkdownSource` from `@nkzw/design-editor/source` to edit literal Markdown. Avoid resize handles.
+- For multiline prose and feedback, use `<MarkdownEditor aria-label="Notes" toolbar={false} />` from `@nkzw/design-editor`. Use `MarkdownSource` from `@nkzw/design-editor/source` to edit literal Markdown. Avoid resize handles.
 - Align a heading and its adjacent subtitle on the text baseline. Wrap the subtitle below on narrow screens.
 - Render Markdown with `Markdown` from `@nkzw/design/markdown`. Use `headingOffset={1}` under a page title.
 - Use `CodeBlock` from `@nkzw/design/code-block` for Fira Code and Licht/Dunkel highlighting.
 - Inherit typography and colors. Use `--nkzw-accent` for text and focus, `--nkzw-accent-fill` for solid controls. Blue is the default. Set `data-nkzw-accent` on a section to change it. Keep light-mode buttons light, never black. Reserve success and danger for their meanings.
 - Inherit the default curve. Use `--nkzw-radius` for controls, `--nkzw-panel-radius` for panels and `nkzw-round` for circles. `data-nkzw-shape` accepts `default`, `softer`, `tighter`, `rounded` or `rectangular`. Unsupported browsers get the smaller rounded radii.
+
+## Link previews
+
+For a public site, compose a 1200 × 630 PNG from its wordmark, type and artwork. Reuse it across pages with a distinct title, description and canonical URL for each. Include Open Graph metadata, image dimensions, alt text and `twitter:card=summary_large_image` in the initial HTML. Check the image at thumbnail size and verify the built page without JavaScript.
+
+In Void, serve a static default from `public/og.png` and set the absolute public URLs in `defineHead`. Use `OgImageResponse` from `void/image` when the artwork or title changes per post or shared object.
+
+## Build a demo
+
+- Use the actual controls. Center fixed-size examples and anchor changing ones at the top. Reserve space for the largest state so typing, filtering and errors keep controls in place. Match frame sizes and caption gaps in comparisons. Stack mismatched examples.
+- Keep preview interactions separate from prop editors and review decisions. Isolate any write from real accounts and production data.
+- Check narrow and wide layouts, keyboard focus, touch, both appearances and reduced motion. Exercise long labels, empty results, pending, failure and retry. Inspect wrapping, spacing and page edges. Open standalone files offline.
 
 ## Choose an interaction
 
@@ -57,4 +71,3 @@ For direct editing, consider `DirectManipulation` for a path or filmstrip, `Sele
 - Use Apollo’s `--nkzw-duration-*` and `--nkzw-ease*` tokens inside `@media (prefers-reduced-motion: no-preference)`. Keep routine feedback at 80–180 ms (`instant`, `fast`, `normal`, `press`). Reserve longer motion for lift, playful scaling and larger entrances. Use springs for tactile feedback and make exits as fast as or faster than entrances.
 - Animate specific properties, usually opacity, translation or scale. Avoid layout changes and never use `transition: all`. Keep typing, focus and direct manipulation immediate.
 - Consider React’s `<ViewTransition>` when it clarifies a change. Respect reduced motion. For requested shaders, use Paper Shaders in the host app with a static fallback.
-- Check narrow and wide layouts, both appearances, keyboard navigation and visible focus. Exercise long labels, empty results, pending, failure and retry. Verify controls stay in place throughout.

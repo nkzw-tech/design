@@ -27,11 +27,23 @@
   .nkzw-notification:has(.nkzw-notification-dismiss) {
     padding-inline-end: 8px;
   }
+  .nkzw-notification[data-tone='note'] {
+    --nkzw-feedback-color: var(--nkzw-info);
+  }
+  .nkzw-notification[data-tone='warning'] {
+    --nkzw-feedback-color: var(--nkzw-warning);
+  }
   .nkzw-notification[data-tone='success'] {
-    background: color-mix(in srgb, var(--nkzw-success) 10%, var(--nkzw-surface));
-    border-color: color-mix(in srgb, var(--nkzw-success) 18%, var(--nkzw-surface));
-    color: color-mix(in srgb, var(--nkzw-success) 36%, var(--nkzw-text));
-    --nkzw-notification-shadow: color-mix(in srgb, var(--nkzw-success) 72%, black);
+    --nkzw-feedback-color: var(--nkzw-success);
+  }
+  .nkzw-notification[data-tone='danger'] {
+    --nkzw-feedback-color: var(--nkzw-danger);
+  }
+  .nkzw-notification[data-tone]:not([data-tone='neutral']) {
+    background: color-mix(in srgb, var(--nkzw-feedback-color) 10%, var(--nkzw-surface));
+    border-color: color-mix(in srgb, var(--nkzw-feedback-color) 18%, var(--nkzw-surface));
+    color: color-mix(in srgb, var(--nkzw-feedback-color) 36%, var(--nkzw-text));
+    --nkzw-notification-shadow: color-mix(in srgb, var(--nkzw-feedback-color) 72%, black);
   }
   .nkzw-notification > .nkzw-button {
     --nkzw-height: 20px;

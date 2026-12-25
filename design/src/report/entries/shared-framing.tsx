@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { SharedFraming, type Frame, type FrameFormat } from '../../SharedFraming.js';
 import { numberOption } from '../numberOption.js';
+import { createReportRoot, messages } from '../root.js';
 
 function Crops({
   element,
@@ -30,7 +30,7 @@ function Crops({
     <SharedFraming
       aspectRatio={ratio}
       formats={formats}
-      label={element.getAttribute('aria-label') || 'Crops'}
+      label={element.getAttribute('aria-label') || messages.crops}
       onChange={setPoint}
       subjects={subjects}
       value={point}
@@ -54,7 +54,7 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-shared-
     formats.every((f) => f.aspectRatio > 0 && f.label) &&
     new Set(formats.map((f) => f.label)).size === formats.length
   ) {
-    createRoot(element).render(
+    createReportRoot(element).render(
       <Crops element={element} formats={formats} image={image} ratio={ratio} />,
     );
   }

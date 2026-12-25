@@ -2,8 +2,9 @@ import { Tabs as BaseTabs } from '@base-ui/react/tabs';
 import { CaretRightIcon } from '@phosphor-icons/react/CaretRight';
 import { useState, type ComponentProps, type ReactNode } from 'react';
 import { DisclosureCaret } from './DisclosureCaret.js';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
-import { type Action, useSelection } from './useAction.js';
+import { type Action, type ChangeHandler, useSelection } from './useAction.js';
 
 type TabItem<T extends string> = {
   ariaLabel?: string;
@@ -13,15 +14,20 @@ type TabItem<T extends string> = {
   value: T;
 };
 
-export type TabListProps<T extends string> = {
+type TabLayout = {
+  /** @deprecated Use wide={false} for narrow tabs. */
+  narrow?: boolean;
+  variant?: 'segmented' | 'underline';
+  wide?: boolean;
+};
+
+export type TabListProps<T extends string> = TabLayout & {
   className?: string;
   items: ReadonlyArray<TabItem<T>>;
   label: string;
-  narrow?: boolean;
   onChange: (value: T) => void;
   onReselect?: (value: T) => void;
   value: T;
-  variant?: 'segmented' | 'underline';
 };
 
 function TabRoot<T extends string>({
@@ -35,6 +41,7 @@ function TabRoot<T extends string>({
   pending,
   value,
   variant = 'segmented',
+  wide = !narrow,
 }: TabListProps<T> & { children?: ReactNode; pending?: boolean }) {
   return (
     <BaseTabs.Root
@@ -53,12 +60,12 @@ function TabRoot<T extends string>({
         aria-label={label}
         className={
           variant === 'segmented'
-            ? narrow && !children
+            ? !wide && !children
               ? 'nkzw-segments'
               : 'nkzw-segments nkzw-segments-wide'
             : 'nkzw-tab-strip'
         }
-        data-narrow={narrow || undefined}
+        data-narrow={!wide || undefined}
       >
         {items.map((item) => (
           <BaseTabs.Tab
@@ -84,16 +91,14 @@ export function TabList<T extends string>(props: TabListProps<T>) {
   return <TabRoot {...props} />;
 }
 
-export type TabsProps = {
+export type TabsProps = TabLayout & {
   items: ReadonlyArray<TabItem<string> & { content: ReactNode }>;
   label: string;
-  narrow?: boolean;
   value?: string;
-  variant?: 'segmented' | 'underline';
 } & (
-  | { action: Action<string>; onChange?: never }
-  | { action?: never; onChange?: (value: string) => void }
-);
+    | { action: Action<string>; onChange?: never }
+    | { action?: never; onChange?: (value: string) => void }
+  );
 export function Tabs({
   action,
   items,
@@ -102,6 +107,7 @@ export function Tabs({
   onChange,
   value,
   variant = 'segmented',
+  wide = !narrow,
 }: TabsProps) {
   const [current, setCurrent] = useState(() => items.find((item) => !item.disabled)?.value ?? '');
   function commit(next: string) {
@@ -128,11 +134,11 @@ export function Tabs({
       className="nkzw-tabs"
       items={items}
       label={label}
-      narrow={narrow}
       onChange={select}
       pending={pending}
       value={active}
       variant={variant}
+      wide={wide}
     >
       <div className="nkzw-tab-panels">
         {items.map((item) => (
@@ -149,7 +155,9 @@ export type BreadcrumbsProps = {
   items: ReadonlyArray<{ href?: string; label: string }>;
   label?: string;
 };
-export function Breadcrumbs({ items, label = 'Breadcrumbs' }: BreadcrumbsProps) {
+export function Breadcrumbs({ items, label: labelProp }: BreadcrumbsProps) {
+  const m = useMessages();
+  const label = labelProp === undefined ? m.breadcrumbs : labelProp;
   return (
     <nav aria-label={label} className="nkzw-crumbs">
       <ol>
@@ -248,18 +256,19 @@ export type PaginationProps = {
   pages: number;
 } & (
   | { action?: never; href: (page: number) => string; onChange?: never }
-  | { action?: never; href?: never; onChange: (page: number) => void }
-  | { action: Action<number>; href?: never; onChange?: never }
+  | ({ href?: never } & ChangeHandler<number>)
 );
 export function Pagination({
   action,
   disabled,
   href,
-  label = 'Pages',
+  label: labelProp,
   onChange,
   page,
   pages,
 }: PaginationProps) {
+  const m = useMessages();
+  const label = labelProp === undefined ? m.pages : labelProp;
   const { pending, select } = useSelection(page, action, onChange);
   const link = (next: number, title: string) => {
     const off = disabled || pending || next < 1 || next > pages;
@@ -275,11 +284,11 @@ export function Pagination({
   };
   return (
     <nav aria-busy={pending || undefined} aria-label={label} className="nkzw-pagination">
-      {link(page - 1, 'Previous')}
+      {link(page - 1, m.previous)}
       <span aria-live="polite">
         {page} / {pages}
       </span>
-      {link(page + 1, 'Next')}
+      {link(page + 1, m.next)}
     </nav>
   );
 }

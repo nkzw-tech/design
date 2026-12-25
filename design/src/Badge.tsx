@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { Button } from './Button.js';
+import type { ActionTone } from './props.js';
 import type { Action } from './useAction.js';
 
 export type BadgeProps = {
@@ -8,7 +9,7 @@ export type BadgeProps = {
   children: ReactNode;
   className?: string;
   title?: string;
-  tone?: 'success' | 'danger';
+  tone?: ActionTone;
   variant?: 'soft' | 'outline';
 };
 
@@ -23,7 +24,7 @@ export function Badge({
   const props = {
     ...attributes,
     className: className ? 'nkzw-badge ' + className : 'nkzw-badge',
-    'data-tone': tone,
+    'data-tone': tone === 'neutral' ? undefined : tone,
     'data-variant': variant,
   };
   return action ? (

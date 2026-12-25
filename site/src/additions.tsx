@@ -14,6 +14,7 @@ import { Demo as EmptyStateDemo } from './demos/EmptyState.js';
 import { Demo as ExpandableSurfaceDemo } from './demos/ExpandableSurface.js';
 import { Demo as ExplodedViewDemo } from './demos/ExplodedView.js';
 import { Demo as FileUploadDemo } from './demos/FileUpload.js';
+import { Demo as FilterInputDemo } from './demos/FilterInput.js';
 import { Demo as FooterDemo } from './demos/Footer.js';
 import { Demo as GenerativeMarkDemo } from './demos/GenerativeMark.js';
 import { Demo as HeaderDemo } from './demos/Header.js';
@@ -35,6 +36,7 @@ import { Demo as RadioGroupDemo } from './demos/RadioGroup.js';
 import { Demo as RankedBarsDemo } from './demos/RankedBars.js';
 import { Demo as ScatterPlotDemo } from './demos/ScatterPlot.js';
 import { Demo as ScrubberDemo } from './demos/Scrubber.js';
+import { Demo as SearchDemo } from './demos/Search.js';
 import { Demo as SearchFieldDemo } from './demos/SearchField.js';
 import { Demo as SelectiveUndoDemo } from './demos/SelectiveUndo.js';
 import { Demo as SharedFramingDemo } from './demos/SharedFraming.js';
@@ -115,11 +117,28 @@ export const additions = {
   ),
   DataGrid: example(
     'DataGrid',
-    { editable: true, label: 'Files', selectable: true },
+    {
+      customizeColumns: true,
+      details: true,
+      draggable: true,
+      editable: true,
+      filterPlacement: pick('toolbar', 'header', 'none'),
+      label: 'Files',
+      selectable: true,
+    },
     (props) => <DataGridDemo {...props} />,
     [
-      ['Editable', {}],
-      ['Read only', { editable: false, selectable: false }],
+      ['Drag handles and details', { customizeColumns: false, editable: false, selectable: false }],
+      [
+        'Column filters',
+        {
+          details: false,
+          draggable: false,
+          editable: false,
+          filterPlacement: 'header',
+          selectable: false,
+        },
+      ],
     ],
   ),
   DataTable: example(
@@ -159,7 +178,6 @@ export const additions = {
       ['Accordion', { accordion: true }],
     ],
   ),
-
   ElasticBudget: example(
     'ElasticBudget',
     { disabled: false, variant: pick('sliders', 'mix') },
@@ -191,6 +209,7 @@ export const additions = {
       ],
     ],
   ),
+
   ExpandableSurface: example(
     'ExpandableSurface',
     { backLabel: 'Collection', expanded: false, variant: pick('folio', 'panorama') },
@@ -221,6 +240,15 @@ export const additions = {
     [
       ['Any file', {}],
       ['Images', { accept: 'images', label: 'Drop an image here' }],
+    ],
+  ),
+  FilterInput: example(
+    'FilterInput',
+    { disabled: false, iconOnly: false, label: 'Status' },
+    (props) => <FilterInputDemo {...props} />,
+    [
+      ['Label', {}],
+      ['Icon', { iconOnly: true }],
     ],
   ),
   Footer: example(
@@ -272,10 +300,10 @@ export const additions = {
     'Image',
     {
       alt: 'Christoph Nakazawa',
+      aspectRatio: pick('16 / 9', '1 / 1', '4 / 3'),
       caption: true,
       fit: pick('cover', 'contain'),
       missing: false,
-      ratio: pick('16 / 9', '1 / 1', '4 / 3'),
     },
     (props) => <ImageDemo {...props} />,
     [
@@ -359,7 +387,7 @@ export const additions = {
       message: 'Your draft is still available.',
       retry: true,
       title: 'Save failed',
-      tone: pick('danger', 'success', 'neutral'),
+      tone: pick('danger', 'success', 'neutral', 'note', 'warning'),
     },
     (props) => <NoticeDemo {...props} />,
     [
@@ -471,6 +499,20 @@ export const additions = {
       ['Stepper', { variant: 'stepper' }],
     ],
   ),
+  Search: example(
+    'Search',
+    {
+      applyOn: pick('change', 'done'),
+      disabled: false,
+      initialFilter: pick('status', 'lines'),
+      label: 'Search or add a filter',
+    },
+    (props) => <SearchDemo {...props} key={props.initialFilter} />,
+    [
+      ['Apply on change', {}],
+      ['Apply on Done', { applyOn: 'done', initialFilter: 'lines' }],
+    ],
+  ),
   SearchField: example(
     'SearchField',
     { disabled: false, icon: true, label: 'Find a project' },
@@ -551,27 +593,27 @@ export const additions = {
   ),
   TabList: example(
     'TabList',
-    { label: 'Calendar view', narrow: true, variant: pick('segmented', 'underline') },
+    { label: 'Calendar view', variant: pick('segmented', 'underline'), wide: false },
     (props) => <TabListDemo {...props} />,
     [
       ['Compact', {}],
-      ['Full width', { narrow: false }],
+      ['Full width', { wide: true }],
       ['Underline', { variant: 'underline' }],
     ],
   ),
   Tabs: example(
     'Tabs',
-    { label: 'Workspace', narrow: false, variant: pick('segmented', 'underline') },
+    { label: 'Workspace', variant: pick('segmented', 'underline'), wide: true },
     (props) => <TabsDemo {...props} />,
     [
       ['Equal width', {}],
       ['Underline', { variant: 'underline' }],
-      ['Narrow', { narrow: true }],
+      ['Narrow', { wide: false }],
     ],
   ),
   Toolbar: example(
     'Toolbar',
-    { align: pick('between', 'start', 'end'), label: 'Zoom controls' },
+    { align: pick('between', 'start', 'center', 'end'), label: 'Zoom controls' },
     (props) => <ToolbarDemo {...props} />,
     [
       ['Spread', {}],

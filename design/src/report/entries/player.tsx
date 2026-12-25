@@ -4,9 +4,9 @@ import { ArrowRightIcon } from '@phosphor-icons/react/ArrowRight';
 import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
 import { useCallback, useEffect, useLayoutEffect, useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { Button, StableLabel } from '../../react.js';
 import { sliderStyle } from '../../slider.js';
+import { createReportRoot, messages } from '../root.js';
 
 function ReportPlayer({
   playback,
@@ -50,39 +50,45 @@ function ReportPlayer({
   }, [advance, playing]);
 
   return (
-    <div aria-label={playback ? 'Playback' : 'Steps'} className="nkzw-player" role="group">
+    <div
+      aria-label={playback ? messages.playback : messages.steps}
+      className="nkzw-player"
+      role="group"
+    >
       <div className="nkzw-row nkzw-between">
         {playback && (
           <Button onClick={() => (playing ? setPlaying(false) : advance())} variant="primary">
             {playing ? <PauseIcon size={15} weight="fill" /> : <PlayIcon size={15} weight="fill" />}
-            <StableLabel reserve={['Play', 'Pause']}>{playing ? 'Pause' : 'Play'}</StableLabel>
+            <StableLabel reserve={[messages.play, messages.pause]}>
+              {playing ? messages.pause : messages.play}
+            </StableLabel>
           </Button>
         )}
         <span role="status">{label}</span>
         <div className="nkzw-row">
-          <Button aria-label="Restart" onClick={() => seek(0)} title="Restart">
+          <Button aria-label={messages.restart} onClick={() => seek(0)} title={messages.restart}>
             <ArrowCounterClockwiseIcon size={16} />
           </Button>
           <Button
-            aria-label="Previous step"
+            aria-label={messages.previousStep}
             disabled={index === 0}
             onClick={() => seek(index - 1)}
-            title="Previous step"
+            title={messages.previousStep}
           >
             <ArrowLeftIcon size={16} />
           </Button>
           <Button
-            aria-label="Next step"
+            aria-label={messages.nextStep}
             disabled={index === last}
             onClick={() => seek(index + 1)}
-            title="Next step"
+            title={messages.nextStep}
           >
             <ArrowRightIcon size={16} />
           </Button>
         </div>
       </div>
       <input
-        aria-label="Choose a step"
+        aria-label={messages.chooseStep}
         aria-valuetext={label}
         className="nkzw-slider"
         max={last}
@@ -101,7 +107,7 @@ for (const player of document.querySelectorAll('[data-nkzw-steps], [data-nkzw-pl
   if (steps.length > 1) {
     const controls = document.createElement('div');
     player.append(controls);
-    createRoot(controls).render(
+    createReportRoot(controls).render(
       <ReportPlayer playback={player.hasAttribute('data-nkzw-player')} steps={steps} />,
     );
   }

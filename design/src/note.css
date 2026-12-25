@@ -2,7 +2,7 @@
   .nkzw-note {
     /* Semantic colors stay distinct even when the app has a different accent. */
     --nkzw-note-fill: light-dark(#0173f5, #79affe);
-    --nkzw-note-ink: light-dark(#005ecd, #93beff);
+    --nkzw-note-ink: var(--nkzw-info);
     --nkzw-note-light: 9%;
     --nkzw-note-dark: 14%;
     --nkzw-note-icon: color-mix(in srgb, var(--nkzw-note-fill) 70%, var(--nkzw-note-ink));
@@ -26,7 +26,7 @@
   }
   .nkzw-note[data-tone='warning'] {
     --nkzw-note-fill: light-dark(#f5bb18, #ffd451);
-    --nkzw-note-ink: light-dark(#875000, #ffda71);
+    --nkzw-note-ink: var(--nkzw-warning);
     --nkzw-note-icon: light-dark(#ae7400, #ffcf40);
     --nkzw-note-light: 16%;
     --nkzw-note-dark: 12%;

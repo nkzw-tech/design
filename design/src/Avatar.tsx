@@ -1,5 +1,6 @@
 import { type HTMLAttributeReferrerPolicy, useState } from 'react';
 import { Button } from './Button.js';
+import type { ControlSize } from './props.js';
 import type { Action } from './useAction.js';
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
@@ -42,7 +43,7 @@ export type AvatarProps = {
   decorative?: boolean;
   name: string;
   referrerPolicy?: HTMLAttributeReferrerPolicy;
-  size?: 'small' | 'medium' | 'large';
+  size?: ControlSize;
   url?: string;
 };
 

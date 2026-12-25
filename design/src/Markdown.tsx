@@ -4,6 +4,7 @@ import { parseFragment, type DefaultTreeAdapterTypes } from 'parse5';
 import { createElement, useId, type ReactNode } from 'react';
 import { CodeBlock } from './CodeBlock.js';
 import { Checkbox } from './Forms.js';
+import { useMessages, type DesignMessages } from './locale.js';
 import { Disclosure } from './Navigation.js';
 import { Note, type NoteProps } from './Note.js';
 import '#styles/note';
@@ -34,15 +35,15 @@ function text(node: Node): string {
 }
 
 const callouts = {
-  CAUTION: ['danger', 'Caution'],
-  CONTEXT: ['neutral', 'Context'],
-  DANGER: ['danger', 'Danger'],
-  IMPORTANT: ['note', 'Important'],
-  NEUTRAL: ['neutral', 'Context'],
-  NOTE: ['note', 'Note'],
-  SUCCESS: ['success', 'Success'],
-  TIP: ['note', 'Tip'],
-  WARNING: ['warning', 'Warning'],
+  CAUTION: ['danger', 'caution'],
+  CONTEXT: ['neutral', 'context'],
+  DANGER: ['danger', 'danger'],
+  IMPORTANT: ['note', 'important'],
+  NEUTRAL: ['neutral', 'context'],
+  NOTE: ['note', 'note'],
+  SUCCESS: ['success', 'success'],
+  TIP: ['note', 'tip'],
+  WARNING: ['warning', 'warning'],
 } as const satisfies Record<string, readonly [NoteProps['tone'], string]>;
 
 // Only consume a marker on the first line of a quote. Keep the parsed body
@@ -81,7 +82,7 @@ function callout(nodes: Array<Node>) {
 
 // Words filters URLs and raw HTML. Convert its output to React on both server and
 // client so controls hydrate normally, without mounting separate React roots.
-function render(nodes: Array<Node>, offset: number): ReactNode {
+function render(messages: DesignMessages, nodes: Array<Node>, offset: number): ReactNode {
   return nodes.map((node, key) => {
     if ('value' in node) {
       return node.value;
@@ -95,12 +96,12 @@ function render(nodes: Array<Node>, offset: number): ReactNode {
       if (note) {
         return (
           <Note
-            icon={note.title === 'Tip' ? <LightbulbIcon weight="fill" /> : undefined}
+            icon={note.title === 'tip' ? <LightbulbIcon weight="fill" /> : undefined}
             key={key}
-            title={note.title}
+            title={messages[note.title]}
             tone={note.tone}
           >
-            {render(note.body, offset)}
+            {render(messages, note.body, offset)}
           </Note>
         );
       }
@@ -125,9 +126,10 @@ function render(nodes: Array<Node>, offset: number): ReactNode {
           <Disclosure
             defaultOpen={attr(node, 'open') !== undefined}
             key={key}
-            title={render(summary.childNodes, offset)}
+            title={render(messages, summary.childNodes, offset)}
           >
             {render(
+              messages,
               childNodes.filter((item) => item !== summary),
               offset,
             )}
@@ -145,13 +147,14 @@ function render(nodes: Array<Node>, offset: number): ReactNode {
         <Checkbox
           checked={attr(first, 'checked') !== undefined}
           disabled
-          label={render(childNodes.slice(1, end), offset)}
+          label={render(messages, childNodes.slice(1, end), offset)}
         />,
-        render(childNodes.slice(end), offset),
+        render(messages, childNodes.slice(end), offset),
       );
     }
     // Words separates table rows and cells with newlines, which React cannot hydrate inside tables.
     const children = render(
+      messages,
       tag === 'table' || tag === 'thead' || tag === 'tbody' || tag === 'tr'
         ? childNodes.filter((child) => 'tagName' in child)
         : childNodes,
@@ -263,13 +266,14 @@ function documentNodes(source: string, id: string) {
 }
 
 export function Markdown({ children, className, headingOffset = 0, ligatures }: MarkdownProps) {
+  const messages = useMessages();
   const id = useId();
   return (
     <div
       className={className ? 'nkzw-markdown ' + className : 'nkzw-markdown'}
       data-nkzw-ligatures={ligatures}
     >
-      {render(documentNodes(children, id), headingOffset)}
+      {render(messages, documentNodes(children, id), headingOffset)}
     </div>
   );
 }

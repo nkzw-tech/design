@@ -25,6 +25,7 @@ import {
   SegmentedControl,
   Select,
 } from './index.js';
+import { useMessages } from './locale.js';
 import { Markdown } from './Markdown.js';
 import {
   readExport,
@@ -41,16 +42,6 @@ import '#styles/mockups';
 
 export type { MockupReview, MockupDecision, MockupOption } from './mockup-model.js';
 type Mode = 'preview' | 'overview' | 'together' | 'choices' | 'chosen';
-const shortcuts = [
-  { keys: '← →', label: 'Browse options or choices' },
-  { keys: '↑ ↓ / K J', label: 'Previous or next decision' },
-  { keys: 'Enter', label: 'Open focused design' },
-  { keys: 'N', label: 'Next open decision' },
-  { keys: 'O', label: 'Overview' },
-  { keys: 'C', label: 'Review choices' },
-  { keys: 'Esc', label: 'Back to grid or preview' },
-  { keys: '?', label: 'Keyboard shortcuts' },
-];
 type View = { mode: Mode; screen: string; variant: string };
 type Row = ReturnType<typeof summarize>['rows'][number];
 export type MockupWorkspaceProps = {
@@ -127,6 +118,7 @@ function Import({
   replace: (records: Records) => void;
   review: MockupReview;
 }) {
+  const m = useMessages();
   const picker = useRef<HTMLInputElement>(null);
   const [draft, setDraft] = useState<Records | null>(null);
   const [invalid, setInvalid] = useState(false);
@@ -152,16 +144,16 @@ function Import({
         ref={picker}
         type="file"
       />
-      <Button onClick={() => picker.current?.click()}>Import JSON</Button>
-      {invalid && <p role="alert">Choose a valid export from this review.</p>}
+      <Button onClick={() => picker.current?.click()}>{m.importJSON}</Button>
+      {invalid && <p role="alert">{m.invalidExport}</p>}
       {draft && (
-        <div aria-label="Confirm import" className="nkzw-stack" role="group">
-          <strong>Replace the current choices and notes?</strong>
-          <p>{summarize(review, draft).summary}</p>
+        <div aria-label={m.confirmImport} className="nkzw-stack" role="group">
+          <strong>{m.replaceChoices}</strong>
+          <p>{summarize(review, draft, m).summary}</p>
           <div className="nkzw-row">
-            <Button onClick={() => setDraft(null)}>Cancel</Button>
+            <Button onClick={() => setDraft(null)}>{m.cancel}</Button>
             <Button onClick={() => replace(draft)} tone="danger">
-              Replace decisions
+              {m.replaceDecisions}
             </Button>
           </div>
         </div>
@@ -233,8 +225,19 @@ function Workspace({
   renderChoices,
   review,
 }: MockupWorkspaceProps) {
+  const m = useMessages();
+  const shortcuts = [
+    { keys: '← →', label: m.browseOptions },
+    { keys: '↑ ↓ / K J', label: m.switchDecision },
+    { keys: 'Enter', label: m.focusedDesign },
+    { keys: 'N', label: m.nextOpen },
+    { keys: 'O', label: m.overview },
+    { keys: 'C', label: m.reviewChoices },
+    { keys: 'Esc', label: m.gridOrPreview },
+    { keys: '?', label: m.keyboardShortcuts },
+  ];
   const { loading, problem, records, store, warning } = useReviewStore(review, endpoint);
-  const { choices, exportData, rows, summary } = summarize(review, records);
+  const { choices, exportData, rows, summary } = summarize(review, records, m);
   const [view, setView] = useState(() => readView(review, embedded));
   const [panel, dialog] = useState<'' | 'shortcuts' | 'decisions' | 'notes' | 'discard'>('');
   const [compact, narrow] = useState(false);
@@ -395,14 +398,14 @@ function Workspace({
     const chosen = row.selected === item;
     return (
       <Button
-        aria-label={(chosen ? 'Clear ' : 'Choose ') + item.label}
+        aria-label={chosen ? m.clearOption(item.label) : m.chooseOption(item.label)}
         aria-pressed={chosen}
         className="mock-pick"
         icon={chosen ? <CheckIcon weight="bold" /> : undefined}
         onClick={() => change(row, { choice: chosen ? undefined : item.id, revise: false })}
         tone={chosen ? 'success' : undefined}
       >
-        {chosen ? 'Chosen' : 'Choose'}
+        {chosen ? m.chosen : m.choose}
       </Button>
     );
   }
@@ -415,26 +418,26 @@ function Workspace({
       variant: item.id,
     });
   }
-  const noteLabel = 'Notes on ' + decision.title.toLowerCase();
+  const noteLabel = m.notesOn(decision.title.toLowerCase());
   const notes = (
     <div className="mock-note nkzw-stack" data-nkzw-gap="8">
       {prior && !current.selected && (
         <div className="mock-prior">
-          <strong>Previous decision</strong>
+          <strong>{m.previousDecision}</strong>
           <span>
             {decision.options.find((item) => item.id === prior.choice)?.label ??
               prior.choice ??
-              (prior.revise ? 'Changes requested' : 'Open')}
+              (prior.revise ? m.changesRequested : m.open)}
           </span>
           {prior.note && <Markdown headingOffset={2}>{prior.note}</Markdown>}
         </div>
       )}
       <strong>{noteLabel}</strong>
       <MarkdownEditor
-        ariaLabel={noteLabel}
+        aria-label={noteLabel}
         key={current.key}
         onChange={(note) => change(current, { note })}
-        placeholder="What would you change?"
+        placeholder={m.notePlaceholder}
         toolbar={false}
         value={entry.note ?? ''}
       />
@@ -443,7 +446,7 @@ function Workspace({
         onClick={() => change(current, { choice: undefined, revise: !entry.revise })}
         tone={entry.revise ? 'danger' : undefined}
       >
-        {entry.revise ? 'Withdraw request' : 'Request changes'}
+        {entry.revise ? m.withdraw : m.requestChanges}
       </Button>
     </div>
   );
@@ -451,12 +454,12 @@ function Workspace({
     <Popover
       align="end"
       className="nkzw-mock-decisions"
-      label="Decisions"
+      label={m.decisions}
       onOpenChange={(open) => dialog(open ? 'decisions' : '')}
       open={panel === 'decisions'}
-      title="Decisions"
+      title={m.decisions}
       trigger={
-        <Button aria-label="Decisions" icon={<ListChecksIcon />} iconOnly title="Decisions" />
+        <Button aria-label={m.decisions} icon={<ListChecksIcon />} iconOnly title={m.decisions} />
       }
     >
       <div className="mock-summary nkzw-stack" data-nkzw-gap="16">
@@ -470,7 +473,7 @@ function Workspace({
           </div>
         ))}
         <div className="mock-line">
-          <CopyButton text={summary}>Copy decisions</CopyButton>
+          <CopyButton text={summary}>{m.copyDecisions}</CopyButton>
           <a
             className="nkzw-button"
             download={review.id + '.json'}
@@ -479,7 +482,7 @@ function Workspace({
               encodeURIComponent(JSON.stringify(exportData, null, 2))
             }
           >
-            Export JSON
+            {m.exportJSON}
           </a>
           <Import
             replace={(records) => {
@@ -504,7 +507,7 @@ function Workspace({
         )
       }
     >
-      {chosen ? 'Choices' : overview || together ? 'Preview' : 'Overview'}
+      {chosen ? m.choices : overview || together ? m.preview : m.overview}
     </Button>
   );
   function tile(row: Row, item: MockupOption) {
@@ -517,7 +520,7 @@ function Workspace({
         <div className="mock-snapshot">
           <Snapshot>{() => preview(row, item, true)}</Snapshot>
           <button
-            aria-label={'Open ' + (gallery ? row.decision.title + ' · ' : '') + item.label}
+            aria-label={m.openOption((gallery ? row.decision.title + ' · ' : '') + item.label)}
             data-current={(current === row && (gallery || option === item)) || undefined}
             onClick={() => navigate(row, item, gallery ? 'chosen' : 'preview')}
             type="button"
@@ -525,7 +528,11 @@ function Workspace({
         </div>
         <div className="mock-line">
           <strong>{gallery ? row.decision.title : item.label}</strong>
-          {gallery ? <Button onClick={() => navigate(row, item)}>Compare</Button> : pick(row, item)}
+          {gallery ? (
+            <Button onClick={() => navigate(row, item)}>{m.compare}</Button>
+          ) : (
+            pick(row, item)
+          )}
         </div>
         {gallery ? <p>{item.label}</p> : item.description && <p>{item.description}</p>}
       </div>
@@ -535,15 +542,16 @@ function Workspace({
     <div className="mock-host" data-nkzw="auto" ref={root}>
       {(warning || problem) && (
         <div className="mock-error" role="alert">
-          {warning}
+          {warning && m[warning]}
           {problem === 'conflict' ? (
             <>
-              Shared decisions changed. Export your draft before reloading.
-              <Button onClick={() => dialog('discard')}>Reload shared decisions</Button>
+              {m.conflict}
+              <Button onClick={() => dialog('discard')}>{m.reloadShared}</Button>
             </>
           ) : problem === 'offline' ? (
             <>
-              Couldn’t sync decisions.<Button onClick={() => void store.load()}>Retry</Button>
+              {m.syncFailure}
+              <Button onClick={() => void store.load()}>{m.retry}</Button>
             </>
           ) : null}
         </div>
@@ -552,11 +560,9 @@ function Workspace({
         <aside className="mock-side">
           <div className="mock-side-title">
             <strong>{review.title}</strong>
-            <span>
-              {rows.length - open.length} of {rows.length}
-            </span>
+            <span>{m.itemCount(String(rows.length - open.length), String(rows.length))}</span>
           </div>
-          <nav aria-label="Decisions">
+          <nav aria-label={m.decisions}>
             {rows.map((row) => (
               <button
                 aria-current={!gallery && !together && current === row ? 'page' : undefined}
@@ -584,7 +590,7 @@ function Workspace({
             icon={<GridFourIcon />}
             onClick={() => navigate(current, option, 'choices')}
           >
-            Review choices
+            {m.reviewChoices}
           </Button>
           {renderCombined && (
             <Button
@@ -592,30 +598,30 @@ function Workspace({
               icon={<StackSimpleIcon />}
               onClick={() => navigate(current, option, together ? 'preview' : 'together')}
             >
-              Combined preview
+              {m.combinedPreview}
             </Button>
           )}
           <div className="mock-grow" />
           {!together && !gallery && notes}
           <Button icon={<KeyboardIcon />} onClick={() => dialog('shortcuts')} variant="quiet">
-            Keyboard shortcuts
+            {m.keyboardShortcuts}
           </Button>
         </aside>
         <div className="mock-main">
           <div className="mock-toolbar">
             {gallery ? (
-              <strong>Review choices</strong>
+              <strong>{m.reviewChoices}</strong>
             ) : chosen ? (
               <strong>
                 {decision.title} · {option.label}
               </strong>
             ) : overview ? (
-              <strong>Overview</strong>
+              <strong>{m.overview}</strong>
             ) : together ? (
-              <strong>Combined preview</strong>
+              <strong>{m.combinedPreview}</strong>
             ) : (
               <Select
-                aria-label="Decision"
+                aria-label={m.decision}
                 onChange={(id) => navigate(rows.find((row) => row.decision.id === id) ?? current)}
                 value={decision.id}
                 variant="quiet"
@@ -631,18 +637,18 @@ function Workspace({
               <div className="mock-options">
                 {overview ? (
                   <SegmentedControl
-                    label="Filter decisions"
+                    label={m.filterDecisions}
                     onChange={(id) => filter(id === 'open')}
                     options={[
-                      { label: 'All decisions', value: 'all' },
-                      { label: 'Needs review (' + open.length + ')', value: 'open' },
+                      { label: m.allDecisions, value: 'all' },
+                      { label: m.needsReview(String(open.length)), value: 'open' },
                     ]}
                     value={pendingOnly ? 'open' : 'all'}
                   />
                 ) : (
                   decision.options.length > 1 && (
                     <SegmentedControl
-                      label="Preview"
+                      label={m.preview}
                       onChange={(id) =>
                         navigate(
                           current,
@@ -663,20 +669,20 @@ function Workspace({
               {!overview && !gallery && (
                 <>
                   <Button
-                    aria-label="Reset preview"
+                    aria-label={m.resetPreview}
                     icon={<ArrowCounterClockwiseIcon />}
                     iconOnly
                     onClick={restart}
-                    title="Reset preview"
+                    title={m.resetPreview}
                     variant="quiet"
                   />
                   <Button
-                    aria-label="Narrow preview"
+                    aria-label={m.narrowPreview}
                     aria-pressed={compact}
                     icon={<DeviceMobileIcon />}
                     iconOnly
                     onClick={() => narrow(!compact)}
-                    title="Narrow preview"
+                    title={m.narrowPreview}
                     variant="quiet"
                   />
                 </>
@@ -698,15 +704,15 @@ function Workspace({
                   }}
                   align="end"
                   items={[
-                    ...(!gallery && !chosen ? [{ label: 'Review choices', value: 'choices' }] : []),
-                    { label: 'Keyboard shortcuts', value: 'shortcuts' },
-                    ...(!together && !gallery ? [{ label: 'Notes', value: 'notes' }] : []),
+                    ...(!gallery && !chosen ? [{ label: m.reviewChoices, value: 'choices' }] : []),
+                    { label: m.keyboardShortcuts, value: 'shortcuts' },
+                    ...(!together && !gallery ? [{ label: m.notes, value: 'notes' }] : []),
                     ...(renderCombined && !together
-                      ? [{ label: 'Combined preview', value: 'together' }]
+                      ? [{ label: m.combinedPreview, value: 'together' }]
                       : []),
-                    ...(!overview && !gallery ? [{ label: 'Reset preview', value: 'reset' }] : []),
+                    ...(!overview && !gallery ? [{ label: m.resetPreview, value: 'reset' }] : []),
                   ]}
-                  label="More"
+                  label={m.more}
                 />
               </div>
             </div>
@@ -719,9 +725,9 @@ function Workspace({
                 </div>
               ) : (
                 <div className="nkzw-panel nkzw-row nkzw-between">
-                  Choose a design in Overview to review it here.
+                  {m.chooseInOverview}
                   <Button onClick={() => navigate(current, option, 'overview')}>
-                    Browse designs
+                    {m.browseDesigns}
                   </Button>
                 </div>
               )}
@@ -730,7 +736,7 @@ function Workspace({
             <div className="mock-scroll">
               <div className="mock-overview">
                 {pendingOnly && !open.length && (
-                  <Button onClick={() => filter(false)}>Show all decisions</Button>
+                  <Button onClick={() => filter(false)}>{m.showAll}</Button>
                 )}
                 {visibleRows.map((row) => (
                   <section key={row.key}>
@@ -744,7 +750,7 @@ function Workspace({
                         }}
                         variant="quiet"
                       >
-                        {row.entry.note ? 'Edit note' : 'Add note'}
+                        {row.entry.note ? m.editNote : m.addNote}
                       </Button>
                     </div>
                     <div
@@ -774,25 +780,23 @@ function Workspace({
               <div className="mock-footer">
                 {chosen ? (
                   <>
-                    <Button onClick={() => navigate(current, option)}>Compare</Button>
+                    <Button onClick={() => navigate(current, option)}>{m.compare}</Button>
                     <div className="mock-tools">
                       <Button
                         disabled={!choiceIndex}
                         icon={<ArrowLeftIcon />}
                         onClick={() => navigate(picked[choiceIndex - 1], undefined, 'chosen')}
                       >
-                        Previous
+                        {m.previous}
                       </Button>
-                      <span>
-                        {choiceIndex + 1} of {picked.length}
-                      </span>
+                      <span>{m.itemCount(String(choiceIndex + 1), String(picked.length))}</span>
                       <Button
                         disabled={choiceIndex === picked.length - 1}
                         icon={<ArrowRightIcon />}
                         iconPosition="end"
                         onClick={() => navigate(picked[choiceIndex + 1], undefined, 'chosen')}
                       >
-                        Next
+                        {m.next}
                       </Button>
                     </div>
                   </>
@@ -802,7 +806,7 @@ function Workspace({
                       <Button key={row.key} onClick={() => navigate(row)} variant="quiet">
                         {row.decision.title +
                           ' · ' +
-                          (row.selected?.label ?? row.decision.options[0].label + ' (default)')}
+                          (row.selected?.label ?? m.defaultOption(row.decision.options[0].label))}
                       </Button>
                     ))}
                   </div>
@@ -820,11 +824,11 @@ function Workspace({
                           iconPosition="end"
                           onClick={() => navigate(next)}
                         >
-                          Next
+                          {m.next}
                         </Button>
                       ) : (
                         <Button onClick={() => navigate(current, option, 'choices')}>
-                          Review choices
+                          {m.reviewChoices}
                         </Button>
                       )}
                     </div>
@@ -847,15 +851,15 @@ function Workspace({
           panel === 'notes'
             ? decision.title
             : panel === 'discard'
-              ? 'Discard this draft?'
-              : 'Keyboard shortcuts'
+              ? m.discardDraft
+              : m.keyboardShortcuts
         }
       >
         {panel === 'notes' ? (
           notes
         ) : panel === 'discard' ? (
           <div className="nkzw-row">
-            <Button onClick={() => dialog('')}>Cancel</Button>
+            <Button onClick={() => dialog('')}>{m.cancel}</Button>
             <Button
               onClick={() => {
                 dialog('');
@@ -863,7 +867,7 @@ function Workspace({
               }}
               tone="danger"
             >
-              Discard and reload
+              {m.discardReload}
             </Button>
           </div>
         ) : panel === 'shortcuts' ? (

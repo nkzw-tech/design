@@ -1,4 +1,5 @@
 import { Popover } from '@base-ui/react/popover';
+import { useMessages } from '@nkzw/design/locale';
 import { LinkSimpleBreakIcon } from '@phosphor-icons/react/LinkSimpleBreak';
 import { getMarkRange, posToDOMRect, type Editor } from '@tiptap/core';
 import { useRef, useState } from 'react';
@@ -54,6 +55,8 @@ export function LinkPopup({
   close: () => void;
   target: ReturnType<typeof linkTarget>;
 }) {
+  const m = useMessages();
+
   const { editor, href, range } = target;
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(href);
@@ -104,14 +107,14 @@ export function LinkPopup({
           sideOffset={8}
         >
           <Popover.Popup
-            aria-label={href ? 'Edit link' : 'Add link'}
+            aria-label={href ? m.editLink : m.addLink}
             className="nkzw-popup nkzw-link-popup"
             finalFocus={false}
             initialFocus={input}
           >
             <input
               aria-invalid={invalid || undefined}
-              aria-label="Link URL"
+              aria-label={m.linkURL}
               autoComplete="off"
               className="nkzw-input nkzw-field nkzw-field-outline"
               inputMode="url"
@@ -133,12 +136,12 @@ export function LinkPopup({
             />
             {href && (
               <button
-                aria-label="Remove link"
+                aria-label={m.removeLink}
                 className="nkzw-button"
                 data-icon-only
                 data-variant="quiet"
                 onClick={() => apply(null)}
-                title="Remove link"
+                title={m.removeLink}
                 type="button"
               >
                 <LinkSimpleBreakIcon size={18} />
@@ -154,7 +157,7 @@ export function LinkPopup({
               }}
               type="button"
             >
-              {href ? 'Apply' : 'Add link'}
+              {href ? m.apply : m.addLink}
             </button>
           </Popover.Popup>
         </Popover.Positioner>

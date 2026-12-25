@@ -8,6 +8,8 @@ import {
   type ReactNode,
   type RefObject,
 } from 'react';
+import { useMessages } from './locale.js';
+import type { ActionTone } from './props.js';
 import { Button } from './react.js';
 import { useAction } from './useAction.js';
 import { usePortal } from './usePortal.js';
@@ -25,7 +27,7 @@ export function Modal({
   busy,
   children,
   className,
-  closeLabel = 'Close',
+  closeLabel: closeLabelProp,
   compact,
   headerActions,
   initialFocus,
@@ -44,6 +46,8 @@ export function Modal({
   side?: 'left' | 'right';
   size?: DialogProps['size'];
 }) {
+  const m = useMessages();
+  const closeLabel = closeLabelProp === undefined ? m.close : closeLabelProp;
   const { container, trigger } = usePortal();
   return (
     <Base.Root
@@ -101,7 +105,7 @@ export type DialogProps = ModalProps & {
         cancelLabel?: string;
         confirmLabel: string;
         footer?: never;
-        tone?: 'success' | 'danger';
+        tone?: ActionTone;
       }
     | {
         action?: never;
@@ -115,7 +119,7 @@ export type DialogProps = ModalProps & {
 export function Dialog({
   action,
   busy,
-  cancelLabel = 'Cancel',
+  cancelLabel: cancelLabelProp,
   children,
   confirmLabel,
   description,
@@ -125,6 +129,8 @@ export function Dialog({
   tone,
   ...modal
 }: DialogProps) {
+  const m = useMessages();
+  const cancelLabel = cancelLabelProp === undefined ? m.cancel : cancelLabelProp;
   const [confirmation, confirm] = useState(0);
   const handled = useRef(0);
   const { pending, run } = useAction<void>(async () => {

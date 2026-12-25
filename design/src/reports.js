@@ -78,7 +78,7 @@ ${notices.replaceAll('*/', '* /')}
   };
 }
 
-/** @param {Parameters<typeof renderDocument>[0]} options */
+/** @param {Parameters<typeof renderDocument>[0] & {messages?: import('./messages.js').MessageTemplates}} options */
 export async function renderReport(options) {
   if (/<pre[\s>]/i.test(options.body)) {
     const { highlightBlocks } = await import('./highlight-blocks.js');
@@ -89,11 +89,19 @@ export async function renderReport(options) {
     options = { ...options, body: styleDisclosures(options.body) };
   }
   const bundle = controlsFor(options.body);
+  const messages = options.messages
+    ? ' data-nkzw-messages="' +
+      JSON.stringify(options.messages)
+        .replaceAll('&', '&amp;')
+        .replaceAll('"', '&quot;')
+        .replaceAll('<', '&lt;') +
+      '"'
+    : '';
   return renderDocument(
     bundle
       ? {
           ...options,
-          body: options.body + '\n<script>' + bundle.script + '</script>',
+          body: options.body + '\n<script' + messages + '>' + bundle.script + '</script>',
           styles: bundle.styles + (options.styles ?? ''),
         }
       : options,

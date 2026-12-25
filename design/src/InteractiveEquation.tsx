@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { InteractivePlot } from './InteractivePlot.js';
-import { useSelection, type Action } from './useAction.js';
+import { useSelection, type ChangeHandler } from './useAction.js';
 import '#styles/interactive-equation';
 
 export type InteractiveEquationProps = {
@@ -13,10 +13,7 @@ export type InteractiveEquationProps = {
   target?: number;
   values: ReadonlyArray<number>;
   variant?: 'inline' | 'curve';
-} & (
-  | { action: Action<number>; onChange?: never }
-  | { action?: never; onChange: (index: number) => void }
-);
+} & ChangeHandler<number>;
 
 export function InteractiveEquation({
   action,

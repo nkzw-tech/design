@@ -12,10 +12,6 @@ export default defineConfig({
     meta: [
       { charset: 'utf8' },
       { content: 'width=device-width, initial-scale=1', name: 'viewport' },
-      {
-        content: 'A design system for every app, interactive report and mockup.',
-        name: 'description',
-      },
     ],
   },
   inference: {

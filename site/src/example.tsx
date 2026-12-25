@@ -84,6 +84,7 @@ const placement = {
   Field: 'top',
   Fieldset: 'top',
   FileUpload: 'center',
+  FilterInput: 'center',
   Footer: 'top',
   GenerativeMark: 'center',
   Grid: 'top',
@@ -114,6 +115,7 @@ const placement = {
   RankedBars: 'top',
   ScatterPlot: 'top',
   Scrubber: 'center',
+  Search: 'top',
   SearchField: 'top',
   SegmentedControl: 'center',
   Select: 'center',
@@ -325,5 +327,5 @@ export function example<Name extends Example, C extends Controls>(
       </>
     );
   }
-  return { name, Playground, ...componentInfo(name) };
+  return { initial, name, Playground, ...componentInfo(name) };
 }

@@ -1,10 +1,7 @@
 import { useRef, useState, type ChangeEvent, type PointerEvent } from 'react';
-import { useSelection, type Action } from './useAction.js';
+import { useSelection, type ChangeHandler } from './useAction.js';
 
-export type Selection<T> = { disabled?: boolean; value: T } & (
-  | { action: Action<T>; onChange?: never }
-  | { action?: never; onChange: (next: T) => void }
-);
+export type Selection<T> = { disabled?: boolean; value: T } & ChangeHandler<T>;
 export type Point = { x: number; y: number };
 export const clamp = (n: number, min = 0, max = 1) => Math.max(min, Math.min(max, n));
 

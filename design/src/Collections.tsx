@@ -5,8 +5,19 @@ import { DownloadSimpleIcon } from '@phosphor-icons/react/DownloadSimple';
 import { FolderIcon } from '@phosphor-icons/react/Folder';
 import { FolderOpenIcon } from '@phosphor-icons/react/FolderOpen';
 import { PencilSimpleIcon } from '@phosphor-icons/react/PencilSimple';
-import { useState, type ReactNode, type KeyboardEvent } from 'react';
+import { Fragment, useState, type ReactNode, type KeyboardEvent } from 'react';
+import { FilterInput } from './FilterInput.js';
+import {
+  matchesFilter,
+  type FilterOptions,
+  type FilterToken,
+  type SearchQuery,
+} from './filters.js';
 import { Checkbox } from './Forms.js';
+import { ColumnWidth, GridColumns } from './GridColumns.js';
+import { useMessages } from './locale.js';
+import { reordered, useReorder } from './Reorder.js';
+import { useSelection, type Action } from './useAction.js';
 
 export type TreeItem = {
   children?: ReadonlyArray<TreeItem>;
@@ -148,12 +159,21 @@ export type SortableTableProps<T> = {
   items: ReadonlyArray<T>;
   label: string;
 };
-export type DataGridProps<T> = SortableTableProps<T> & {
+export type DataGridProps<T> = Omit<SortableTableProps<T>, 'columns'> & {
+  columns: ReadonlyArray<TableColumn<T> & { filter?: FilterOptions }>;
+  customizeColumns?: boolean;
+  empty?: ReactNode;
+  filterPlacement?: 'toolbar' | 'header';
   onRename?: (item: T, name: string) => void;
   onSelect?: (ids: Array<string>) => void;
+  renderDetail?: (item: T) => ReactNode;
+  search?: SearchQuery;
   selected?: ReadonlyArray<string>;
-  summary?: (items: Array<T>) => ReactNode;
-};
+  summary?: (items: Array<T>, visible: ReadonlyArray<T>) => ReactNode;
+} & (
+    | { onReorder?: (items: Array<T>) => void; reorderAction?: never }
+    | { onReorder?: never; reorderAction: Action<Array<T>> }
+  );
 
 export function SortableTable<T>(props: SortableTableProps<T>) {
   return <Rows {...props} grid={false} />;
@@ -162,24 +182,72 @@ export function DataGrid<T>(props: DataGridProps<T>) {
   return <Rows {...props} grid />;
 }
 function Rows<T>({
-  columns,
+  columns: source,
+  customizeColumns,
   defaultSort,
   descending = false,
+  empty,
+  filterPlacement = 'toolbar',
   getId,
   grid,
-  items,
+  items: input,
   label,
   onRename,
+  onReorder,
   onSelect,
+  renderDetail,
+  reorderAction,
+  search,
   selected = [],
   summary,
 }: DataGridProps<T> & { grid: boolean }) {
+  const m = useMessages();
+
   const [sort, setSort] = useState({ descending, key: defaultSort });
   const [editing, setEditing] = useState<string>();
   const [focus, setFocus] = useState<{ column: number; row?: string }>({ column: 0 });
+  const [expanded, expand] = useState<string>();
+  const [hidden, hide] = useState<Array<string>>([]);
+  const [order, orderBy] = useState<Array<string>>([]);
+  const [width, resize] = useState(208);
+  const [filters, setFilters] = useState<Array<FilterToken>>([]);
+  const setWidth = (next: number) => resize(Math.min(640, Math.max(120, Math.round(next))));
+  const rank = (key: string) =>
+    key === source[0]?.key ? -1 : order.includes(key) ? order.indexOf(key) : order.length;
+  const ordered =
+    customizeColumns && order.length
+      ? source.toSorted((a, b) => rank(a.key) - rank(b.key))
+      : source;
+  const columns = customizeColumns
+    ? ordered.filter((c, i) => !i || !hidden.includes(c.key))
+    : source;
+  const {
+    pending,
+    select: reorder,
+    value: items,
+  } = useSelection(input.slice(), reorderAction, onReorder);
+  const query = search?.query.trim().toLowerCase();
+  const filtered =
+    filters.length || search
+      ? items.filter(
+          (item) =>
+            (!query ||
+              source.some((col) => String(col.value(item)).toLowerCase().includes(query))) &&
+            source.every((col) => {
+              const quick = col.filter && filters.find((f) => f.field === col.key);
+              return (
+                (!quick || matchesFilter(col.value(item), quick)) &&
+                (!search ||
+                  search.filters.every(
+                    (f) => f.field !== col.key || matchesFilter(col.value(item), f),
+                  ))
+              );
+            }),
+        )
+      : items;
   const column = columns.find((c) => c.key === sort.key);
   const rows = column
-    ? items.toSorted((a, b) => {
+    ? filtered.toSorted((a, b) => {
         const x = column.value(a),
           y = column.value(b);
         return (
@@ -189,11 +257,42 @@ function Rows<T>({
             : String(x).localeCompare(String(y), undefined, { numeric: true }))
         );
       })
-    : items;
+    : filtered;
   const Arrow = sort.descending ? ArrowDownIcon : ArrowUpIcon;
   const ids = new Set(selected);
-  const selection = items.filter((item) => ids.has(getId(item)));
-  const offset = onSelect ? 1 : 0;
+  const selection = ids.size ? items.filter((item) => ids.has(getId(item))) : [];
+  const movable = !!(onReorder || reorderAction) && !column;
+  const moves = useReorder(rows, (from, to) => {
+    const next = reordered(rows, from, to);
+    if (rows === items) {
+      reorder(next);
+      return;
+    }
+    // Only swap visible slots, leaving hidden rows at their original positions.
+    const positions = new Map(rows.map((item, i) => [getId(item), next[i]]));
+    reorder(items.map((item) => positions.get(getId(item)) ?? item));
+  });
+  const visibleIds = onSelect ? rows.map(getId) : [];
+  const selectedCount = visibleIds.filter((id) => ids.has(id)).length;
+  const offset = Number(!!onSelect) + Number(movable);
+  function filterControl(col: (typeof source)[number]) {
+    return (
+      col.filter && (
+        <FilterInput
+          field={{ ...col.filter, key: col.key, label: col.label }}
+          iconOnly={filterPlacement === 'header'}
+          key={col.key}
+          onChange={(next) =>
+            setFilters([...filters.filter((f) => f.field !== col.key), ...(next ? [next] : [])])
+          }
+          value={filters.find((f) => f.field === col.key) ?? null}
+        />
+      )
+    );
+  }
+  const toolbar = filterPlacement === 'toolbar' && source.some((col) => col.filter);
+  const manual = column && (onReorder || reorderAction);
+  const tools = toolbar || customizeColumns || manual;
   // Filtering rows or hiding a column must leave the grid reachable by Tab.
   const active =
     focus.column < columns.length + offset &&
@@ -213,8 +312,14 @@ function Rows<T>({
     if (!cell || cell.closest('table') !== e.currentTarget) {
       return;
     }
-    let r = (cell.parentElement as HTMLTableRowElement).rowIndex,
-      c = cell.cellIndex;
+    const navRows = Array.from(e.currentTarget.rows).filter(
+      (row) => !row.hasAttribute('data-detail'),
+    );
+    let r = navRows.indexOf(cell.parentElement as HTMLTableRowElement);
+    if (r < 0) {
+      return;
+    }
+    let c = cell.cellIndex;
     switch (e.key) {
       case 'ArrowDown':
         r++;
@@ -249,17 +354,19 @@ function Rows<T>({
         return;
     }
     e.preventDefault();
-    e.currentTarget.rows[r]?.cells[c]?.querySelector<HTMLElement>('[tabindex]')?.focus();
+    navRows[r]?.cells[c]?.querySelector<HTMLElement>('[tabindex]')?.focus();
   }
   const refocus = (node: HTMLInputElement) => {
     const cell = node.parentElement;
     setEditing(undefined);
-    requestAnimationFrame(() => cell?.querySelector('button')?.focus());
+    requestAnimationFrame(() =>
+      cell?.querySelector<HTMLButtonElement>('button:not(.nkzw-grid-expand)')?.focus(),
+    );
   };
   const editable = (id: string, item: T, name: string) => {
     return editing === id ? (
       <input
-        aria-label="Rename"
+        aria-label={m.rename}
         autoFocus
         className="nkzw-input"
         defaultValue={name}
@@ -278,125 +385,244 @@ function Rows<T>({
         }}
       />
     ) : (
-      <button onClick={() => setEditing(id)} tabIndex={tab(offset, id)} type="button">
+      <button
+        className="nkzw-table-action"
+        onClick={() => setEditing(id)}
+        tabIndex={tab(offset, id)}
+        type="button"
+      >
         {columns[0].render?.(item) ?? name}
         <PencilSimpleIcon aria-hidden size={13} />
       </button>
     );
   };
   return (
-    <div className="nkzw-table">
-      <div>
-        <table
-          aria-label={label}
-          aria-multiselectable={onSelect ? true : undefined}
-          onFocus={
-            grid
-              ? (e) => {
-                  const cell = e.target.closest<HTMLTableCellElement>('th,td');
-                  if (cell && cell.closest('table') === e.currentTarget) {
-                    const row = (cell.parentElement as HTMLTableRowElement).rowIndex;
-                    setFocus({
-                      column: cell.cellIndex,
-                      row: row > 0 ? getId(rows[row - 1]) : undefined,
-                    });
-                  }
+    <>
+      {tools && (
+        <div className="nkzw-grid-tools nkzw-row">
+          {toolbar && ordered.map(filterControl)}
+          {manual && (
+            <button
+              className="nkzw-button"
+              onClick={() => setSort({ descending: false, key: undefined })}
+              type="button"
+            >
+              {m.manualOrder}
+            </button>
+          )}
+          {customizeColumns && ordered.length > 0 && (
+            <GridColumns
+              columns={ordered}
+              hidden={hidden}
+              onChange={orderBy}
+              onReset={() => {
+                orderBy([]);
+                hide([]);
+                resize(208);
+              }}
+              onToggle={(key, show) => {
+                hide(show ? hidden.filter((k) => k !== key) : [...hidden, key]);
+                if (!show) {
+                  setFilters(filters.filter((f) => f.field !== key));
                 }
-              : undefined
-          }
-          onKeyDown={grid ? navigate : undefined}
-          role={grid ? 'grid' : undefined}
-        >
-          <thead>
-            <tr>
-              {onSelect && (
-                <th>
-                  <Checkbox
-                    aria-label="Select all rows"
-                    checked={!!items.length && selection.length === items.length}
-                    label={null}
-                    onChange={(all) => onSelect(all ? items.map(getId) : [])}
-                    ref={(node) => {
-                      if (node) {
-                        node.indeterminate =
-                          selection.length > 0 && selection.length < items.length;
-                      }
-                    }}
-                    tabIndex={tab(0)}
-                  />
-                </th>
-              )}
-              {columns.map((col, i) => (
-                <th
-                  aria-sort={
-                    sort.key === col.key
-                      ? sort.descending
-                        ? 'descending'
-                        : 'ascending'
-                      : undefined
-                  }
-                  data-align={col.align}
-                  key={col.key}
-                  scope="col"
-                >
-                  <button
-                    onClick={() =>
-                      setSort({
-                        descending: sort.key === col.key && !sort.descending,
-                        key: col.key,
-                      })
-                    }
-                    tabIndex={tab(i + offset)}
-                    type="button"
-                  >
-                    {col.label}
-                    {sort.key === col.key && <Arrow aria-hidden size={14} />}
-                  </button>
-                </th>
-              ))}
-            </tr>
-          </thead>
-          <tbody>
-            {rows.map((item) => {
-              const id = getId(item);
-              return (
-                <tr aria-selected={onSelect ? ids.has(id) : undefined} key={id}>
-                  {onSelect && (
-                    <td>
-                      <Checkbox
-                        aria-label={'Select ' + columns[0].value(item)}
-                        checked={ids.has(id)}
-                        label={null}
-                        onChange={(checked) =>
-                          onSelect(checked ? [...selected, id] : selected.filter((v) => v !== id))
-                        }
-                        tabIndex={tab(0, id)}
-                      />
-                    </td>
-                  )}
-                  {columns.map((col, i) => (
-                    <td data-align={col.align} key={col.key}>
-                      {onRename && i === 0 ? (
-                        editable(id, item, String(col.value(item)))
-                      ) : (
-                        <span tabIndex={tab(i + offset, id)}>
-                          {col.render?.(item) ?? col.value(item)}
-                        </span>
-                      )}
-                    </td>
-                  ))}
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
-      </div>
-      {summary && (
-        <div className="nkzw-grid-summary" role="status">
-          {summary(selection)}
+              }}
+              setWidth={setWidth}
+              width={width}
+            />
+          )}
         </div>
       )}
-    </div>
+      {movable && moves.live}
+      <div className="nkzw-table">
+        <div>
+          <table
+            aria-busy={pending || undefined}
+            aria-label={label}
+            aria-multiselectable={onSelect ? true : undefined}
+            onFocus={
+              grid
+                ? (e) => {
+                    const cell = e.target.closest<HTMLTableCellElement>('th,td');
+                    if (cell && cell.closest('table') === e.currentTarget) {
+                      if (cell.parentElement?.hasAttribute('data-detail')) {
+                        return;
+                      }
+                      const row = cell.parentElement?.dataset.row;
+                      setFocus({
+                        column: cell.cellIndex,
+                        row,
+                      });
+                    }
+                  }
+                : undefined
+            }
+            onKeyDown={grid ? navigate : undefined}
+            role={grid ? 'grid' : undefined}
+          >
+            <thead>
+              <tr>
+                {movable && (
+                  <th aria-label={m.rowOrder}>
+                    <span tabIndex={tab(0)} />
+                  </th>
+                )}
+                {onSelect && (
+                  <th>
+                    <Checkbox
+                      aria-label={m.selectAllRows}
+                      checked={!!rows.length && selectedCount === rows.length}
+                      label={null}
+                      onChange={(all) =>
+                        onSelect(
+                          all
+                            ? [...new Set([...selected, ...visibleIds])]
+                            : selected.filter((id) => !visibleIds.includes(id)),
+                        )
+                      }
+                      ref={(node) => {
+                        if (node) {
+                          node.indeterminate = selectedCount > 0 && selectedCount < rows.length;
+                        }
+                      }}
+                      tabIndex={tab(Number(movable))}
+                    />
+                  </th>
+                )}
+                {columns.map((col, i) => (
+                  <th
+                    aria-sort={
+                      sort.key === col.key
+                        ? sort.descending
+                          ? 'descending'
+                          : 'ascending'
+                        : undefined
+                    }
+                    data-align={col.align}
+                    key={col.key}
+                    scope="col"
+                    style={
+                      customizeColumns && i === 0
+                        ? { maxWidth: width, minWidth: width, width }
+                        : undefined
+                    }
+                  >
+                    <div className="nkzw-grid-heading">
+                      <button
+                        className="nkzw-table-action"
+                        onClick={() =>
+                          setSort({
+                            descending: sort.key === col.key && !sort.descending,
+                            key:
+                              (onReorder || reorderAction) &&
+                              sort.key === col.key &&
+                              sort.descending
+                                ? undefined
+                                : col.key,
+                          })
+                        }
+                        tabIndex={tab(i + offset)}
+                        type="button"
+                      >
+                        {col.label}
+                        {sort.key === col.key && <Arrow aria-hidden size={14} />}
+                      </button>
+                      {filterPlacement === 'header' && filterControl(col)}
+                    </div>
+                    {customizeColumns && i === 0 && columns.length > 1 && (
+                      <ColumnWidth
+                        label={m.columnWidth(col.label)}
+                        setWidth={setWidth}
+                        width={width}
+                      />
+                    )}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody data-nkzw-reorder="">
+              {rows.map((item, index) => {
+                const id = getId(item);
+                return (
+                  <Fragment key={id}>
+                    <tr
+                      aria-selected={onSelect ? ids.has(id) : undefined}
+                      data-move={movable ? moves.marker(index) : undefined}
+                      data-nkzw-movable=""
+                      data-row={id}
+                    >
+                      {movable && (
+                        <td>
+                          {moves.handle(
+                            index,
+                            String(columns[0]?.value(item) ?? id),
+                            tab(0, id),
+                            pending,
+                          )}
+                        </td>
+                      )}
+                      {onSelect && (
+                        <td>
+                          <Checkbox
+                            aria-label={m.selectRow(String(columns[0].value(item)))}
+                            checked={ids.has(id)}
+                            label={null}
+                            onChange={(checked) =>
+                              onSelect(
+                                checked ? [...selected, id] : selected.filter((v) => v !== id),
+                              )
+                            }
+                            tabIndex={tab(Number(movable), id)}
+                          />
+                        </td>
+                      )}
+                      {columns.map((col, i) => (
+                        <td
+                          data-align={col.align}
+                          key={col.key}
+                          style={customizeColumns && i === 0 ? { maxWidth: width } : undefined}
+                        >
+                          <div className="nkzw-grid-cell">
+                            {renderDetail && i === 0 && (
+                              <button
+                                aria-expanded={expanded === id}
+                                aria-label={m.rowDetails(String(col.value(item)))}
+                                className="nkzw-table-action nkzw-grid-expand"
+                                onClick={() => expand(id === expanded ? undefined : id)}
+                                type="button"
+                              >
+                                <CaretRightIcon aria-hidden size={16} weight="bold" />
+                              </button>
+                            )}
+                            {onRename && i === 0 ? (
+                              editable(id, item, String(col.value(item)))
+                            ) : (
+                              <span tabIndex={tab(i + offset, id)}>
+                                {col.render?.(item) ?? col.value(item)}
+                              </span>
+                            )}
+                          </div>
+                        </td>
+                      ))}
+                    </tr>
+                    {renderDetail && expanded === id && (
+                      <tr data-detail="">
+                        <td colSpan={columns.length + offset}>{renderDetail(item)}</td>
+                      </tr>
+                    )}
+                  </Fragment>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
+        {!rows.length && empty}
+        {summary && (
+          <div className="nkzw-grid-summary" role="status">
+            {summary(selection, rows)}
+          </div>
+        )}
+      </div>
+    </>
   );
 }
 
@@ -425,6 +651,8 @@ export type DataTableProps = {
 };
 
 export function DataTable({ columns, download, label, rows }: DataTableProps) {
+  const m = useMessages();
+
   return (
     <div className="nkzw-table nkzw-data-table">
       <div>
@@ -451,13 +679,13 @@ export function DataTable({ columns, download, label, rows }: DataTableProps) {
       </div>
       {download && rows.length > 0 && (
         <a
-          aria-label={'Download CSV for ' + label}
+          aria-label={m.downloadTable(label)}
           className="nkzw-link"
           download={download}
           href={'data:text/csv;charset=utf-8,' + encodeURIComponent(csv([columns, ...rows]))}
         >
           <DownloadSimpleIcon aria-hidden size={16} />
-          Download CSV
+          {m.downloadCSV}
         </a>
       )}
     </div>

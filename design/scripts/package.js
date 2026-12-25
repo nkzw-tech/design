@@ -1,4 +1,5 @@
 import { cpSync, readdirSync, writeFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import react from '@vitejs/plugin-react';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
@@ -35,6 +36,7 @@ const result = await build({
   configFile: false,
   define: { 'process.env.NODE_ENV': '"production"' },
   logLevel: 'error',
+  // Give the prebuilt editor and the report controls the same React context.
   plugins: [
     {
       enforce: 'pre',
@@ -53,6 +55,12 @@ const result = await build({
     },
     react({ compiler: { panicThreshold: 'all_errors' } }),
   ],
+  resolve: {
+    alias: {
+      '@nkzw/design/emoji': resolve('src/emoji.tsx'),
+      '@nkzw/design/locale': resolve('src/locale.tsx'),
+    },
+  },
 });
 const { output } = Array.isArray(result) ? result[0] : result;
 // Keep the notices with the controls when a report is shared as one HTML file.

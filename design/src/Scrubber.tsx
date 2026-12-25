@@ -1,7 +1,8 @@
 import { ArrowsHorizontalIcon } from '@phosphor-icons/react/ArrowsHorizontal';
 import { useRef, useState } from 'react';
+import { useMessages } from './locale.js';
 import { NumberInput } from './NumberInput.js';
-import { useSelection, type Action } from './useAction.js';
+import { useSelection, type ChangeHandler } from './useAction.js';
 import '#styles/tokens';
 import '#styles/scrubber';
 
@@ -16,10 +17,7 @@ export type ScrubberProps = {
   unit?: string;
   value: number;
   variant?: 'chip' | 'underline' | 'stepper';
-} & (
-  | { action: Action<number>; onChange?: never }
-  | { action?: never; onChange: (value: number) => void }
-);
+} & ChangeHandler<number>;
 
 export function Scrubber({
   action,
@@ -35,6 +33,8 @@ export function Scrubber({
   value,
   variant = 'chip',
 }: ScrubberProps) {
+  const m = useMessages();
+
   const { pending, select, value: current } = useSelection(value, action, onChange);
   const drag = useRef<{
     id: number;
@@ -77,7 +77,7 @@ export function Scrubber({
   const text = (n: number) => prefix + n + unit;
   const adjust = (by: number) => (
     <button
-      aria-label={(by < 0 ? 'Decrease ' : 'Increase ') + label}
+      aria-label={by < 0 ? m.decrease(label) : m.increase(label)}
       className="nkzw-adjust"
       disabled={locked || (by < 0 ? shown <= min : shown >= max)}
       onClick={() => commit(shown + by * step)}

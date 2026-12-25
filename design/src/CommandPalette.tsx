@@ -2,6 +2,7 @@ import { Autocomplete } from '@base-ui/react/autocomplete';
 import { MagnifyingGlassIcon } from '@phosphor-icons/react/MagnifyingGlass';
 import { useEffect, useRef } from 'react';
 import { Modal, type ModalProps } from './Dialog.js';
+import { useMessages } from './locale.js';
 import { matches } from './matches.js';
 import { useAction, type Action } from './useAction.js';
 
@@ -29,14 +30,18 @@ function match(command: Command<string>, query: string) {
 export function CommandPalette<T extends string>({
   action,
   commands,
-  empty = 'No matching commands',
+  empty: emptyProp,
   onOpenChange,
   open,
-  placeholder = 'Find a command…',
+  placeholder: placeholderProp,
   shortcut = false,
-  title = 'Commands',
+  title: titleProp,
   ...props
 }: CommandPaletteProps<T>) {
+  const m = useMessages();
+  const empty = emptyProp === undefined ? m.noCommands : emptyProp;
+  const placeholder = placeholderProp === undefined ? m.findCommand : placeholderProp;
+  const title = titleProp === undefined ? m.commands : titleProp;
   const input = useRef<HTMLInputElement>(null);
   const { pending, run } = useAction(action);
   useEffect(() => {

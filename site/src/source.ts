@@ -207,7 +207,7 @@ export function source(
         );
       }
       case 'Button': {
-        const props = attrs('appearance', 'disabled', 'motion', 'tone', 'variant');
+        const props = attrs('appearance', 'disabled', 'motion', 'size', 'tone', 'variant');
         if (asyncAction) {
           setup = 'async function save() {\n  ' + wait + '\n}\n';
           props.unshift('action={save}');
@@ -228,7 +228,7 @@ export function source(
         return element(props, text(children));
       }
       case 'CopyButton':
-        return element(attrs('text', 'variant'), text(children));
+        return element(attrs('text', 'variant', 'size', 'iconOnly'), text(children));
       case 'StableLabel':
         components.push('Button');
         state('alternate', 'false');
@@ -303,13 +303,13 @@ export function source(
             'SegmentedControl',
           );
           const document = element([
-            'ariaLabel="Release notes"',
+            'aria-label="Release notes"',
             ...shared,
             ...options,
             ...(values.toolbar ? [] : ['toolbar={false}']),
           ]);
           const source = element(
-            ['ariaLabel="Markdown source"', ...shared, ...attrs('headingMarkers')],
+            ['aria-label="Markdown source"', ...shared, ...attrs('headingMarkers')],
             undefined,
             'MarkdownSource',
           );
@@ -374,9 +374,7 @@ export function source(
       case 'TagInput':
       case 'Typeahead': {
         const tags = name === 'TagInput';
-        imports.push(
-          "import { TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/typeahead';",
-        );
+        components.push('TypeaheadDataSource', 'TypeaheadDataSourceEntry');
         outside =
           'const dataSource = new TypeaheadDataSource<string>(null, 5);\nconst entries = ' +
           (tags
@@ -389,8 +387,11 @@ export function source(
         }
         return element([
           ...(tags
-            ? ['label="Topics"', 'tags={tags}', 'setTags={setTags}']
-            : ["inputProps={{ 'aria-label': 'Find a person' }}"]),
+            ? ['label="Topics"', 'value={tags}', 'onChange={setTags}']
+            : [
+                "inputProps={{ 'aria-label': 'Find a person' }}",
+                ...(icon === false ? ['icon={false}'] : []),
+              ]),
           'dataSource={dataSource}',
           'emptySuggestions={entries}',
           tags ? 'emptyResult="No matching tags"' : 'emptyResult="No matching people"',

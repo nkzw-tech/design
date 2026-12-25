@@ -1,11 +1,11 @@
-import { createRoot } from 'react-dom/client';
 import { ImageAtmosphere } from '../../ImageAtmosphere.js';
 import { images } from '../images.js';
+import { createReportRoot } from '../root.js';
 
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-image-atmosphere]')) {
   const [image] = images(element);
   if (image) {
-    createRoot(element).render(
+    createReportRoot(element).render(
       <ImageAtmosphere
         src={image.src}
         variant={element.dataset.variant === 'light' ? 'light' : 'wash'}

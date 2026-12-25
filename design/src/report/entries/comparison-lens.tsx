@@ -1,13 +1,13 @@
-import { createRoot } from 'react-dom/client';
 import { ComparisonLens } from '../../ComparisonLens.js';
 import { images } from '../images.js';
 import { numberOption } from '../numberOption.js';
+import { createReportRoot } from '../root.js';
 
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-comparison-lens]')) {
   const [before, after] = images(element);
   const { aspectRatio, size, variant } = element.dataset;
   if (before && after) {
-    createRoot(element).render(
+    createReportRoot(element).render(
       <ComparisonLens
         after={<img alt={after.label} src={after.src} />}
         aspectRatio={numberOption(aspectRatio, 1.5)}

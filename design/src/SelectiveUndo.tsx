@@ -2,6 +2,7 @@ import { ArrowClockwiseIcon } from '@phosphor-icons/react/ArrowClockwise';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/ArrowCounterClockwise';
 import { EyeIcon } from '@phosphor-icons/react/Eye';
 import { useState, type ReactNode } from 'react';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import { useSelection } from './useAction.js';
 import type { Point, Selection } from './useDragSelection.js';
@@ -31,6 +32,8 @@ export function SelectiveUndo({
   value,
   variant = 'map',
 }: SelectiveUndoProps) {
+  const m = useMessages();
+
   const { pending, select, value: undone } = useSelection(value, action, onChange);
   const [preview, setPreview] = useState<string>();
   const [compare, setCompare] = useState(false);
@@ -102,7 +105,7 @@ export function SelectiveUndo({
             setPreview(undefined);
           }}
         >
-          Show original
+          {m.showOriginal}
         </Button>
       </div>
       <div className="nkzw-undo-work" data-variant={map ? 'map' : 'stack'}>
@@ -115,10 +118,10 @@ export function SelectiveUndo({
       <div className="nkzw-undo-line">
         <span role="status">
           {compare
-            ? 'Original'
+            ? m.original
             : preview && !locked
-              ? 'Previewing change'
-              : count + ' of ' + edits.length + ' edits applied'}
+              ? m.previewChange
+              : m.editsApplied(String(count), String(edits.length))}
         </span>
         <Button
           disabled={locked || (!undone.length && !compare)}
@@ -131,7 +134,7 @@ export function SelectiveUndo({
           }}
           variant="quiet"
         >
-          Restore all edits
+          {m.restoreEdits}
         </Button>
       </div>
     </div>

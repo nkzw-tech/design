@@ -1,5 +1,6 @@
 import type { ComponentProps, ReactNode } from 'react';
-import { type Action, useAction } from './useAction.js';
+import { useMessages } from './locale.js';
+import { type ChangeHandler, useAction } from './useAction.js';
 
 export type SettingsProps<T extends string> = Pick<ComponentProps<'div'>, 'inert' | 'onBlur'> & {
   actions?: ReactNode;
@@ -9,7 +10,7 @@ export type SettingsProps<T extends string> = Pick<ComponentProps<'div'>, 'inert
   label?: string;
   sections: ReadonlyArray<{ icon?: ReactNode; label: string; value: T }>;
   value: T;
-} & ({ action: Action<T>; onChange?: never } | { action?: never; onChange: (value: T) => void });
+} & ChangeHandler<T>;
 
 export function Settings<T extends string>({
   action,
@@ -17,12 +18,14 @@ export function Settings<T extends string>({
   children,
   heading,
   inert,
-  label = 'Settings',
+  label: labelProp,
   onBlur,
   onChange,
   sections,
   value,
 }: SettingsProps<T>) {
+  const m = useMessages();
+  const label = labelProp === undefined ? m.settings : labelProp;
   const { pending, run } = useAction(action);
   return (
     <div aria-busy={pending || undefined} className="nkzw-settings" inert={inert} onBlur={onBlur}>

@@ -1,65 +1,26 @@
 import { Button, matchesQuery as matches, SearchField } from '@nkzw/design';
-import { ArrowsInLineVerticalIcon } from '@phosphor-icons/react/ArrowsInLineVertical';
-import { ArrowsOutLineVerticalIcon } from '@phosphor-icons/react/ArrowsOutLineVertical';
-import { CardsIcon } from '@phosphor-icons/react/Cards';
-import { CaretRightIcon } from '@phosphor-icons/react/CaretRight';
-import { ChartLineIcon } from '@phosphor-icons/react/ChartLine';
-import { ChatCircleIcon } from '@phosphor-icons/react/ChatCircle';
-import { CompassIcon } from '@phosphor-icons/react/Compass';
-import { CursorClickIcon } from '@phosphor-icons/react/CursorClick';
-import { ImagesIcon } from '@phosphor-icons/react/Images';
-import { LayoutIcon } from '@phosphor-icons/react/Layout';
-import { NotePencilIcon } from '@phosphor-icons/react/NotePencil';
-import { ShapesIcon } from '@phosphor-icons/react/Shapes';
-import { SlidersHorizontalIcon } from '@phosphor-icons/react/SlidersHorizontal';
-import { TableIcon } from '@phosphor-icons/react/Table';
+import { ListIcon } from '@phosphor-icons/react/List';
 import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { groups } from './catalog.js';
 
-const icons = {
-  'App controls': SlidersHorizontalIcon,
-  Buttons: CursorClickIcon,
-  Cards: CardsIcon,
-  Charts: ChartLineIcon,
-  Data: TableIcon,
-  Details: ShapesIcon,
-  Feedback: ChatCircleIcon,
-  Forms: NotePencilIcon,
-  Images: ImagesIcon,
-  Layout: LayoutIcon,
-  Navigation: CompassIcon,
-};
-const textStyles = { name: 'Typography font code', slug: 'text', title: 'Text styles' };
-const motion = { name: 'Animation easing duration transitions', slug: 'motion', title: 'Motion' };
-const sections = groups.map(({ items, title }) => {
-  const links = items.map(({ name, slug, title }) => ({ name, slug, title }));
-  return {
-    Icon: icons[title as keyof typeof icons] ?? LayoutIcon,
-    items: title === 'Layout' ? [...links, textStyles, motion] : links,
-    title,
-  };
+const sections = groups.map(({ Icon, items, title }) => {
+  const links: Array<{ name: string; slug: string; title: string }> = items.map(
+    ({ name, slug, title }) => ({ name, slug, title }),
+  );
+  if (title === 'Text & code') {
+    links.unshift({ name: 'Typography font code', slug: 'text', title: 'Text styles' });
+  }
+  if (title === 'Effects') {
+    links.unshift({
+      name: 'Animation easing duration transitions',
+      slug: 'motion',
+      title: 'Motion',
+    });
+  }
+  return { Icon, items: links, title };
 });
 
-export function Sidebar({ route }: { route: string }) {
-  const [expanded, setExpanded] = useState(false);
-  const [query, setQuery] = useState('');
-  const input = useRef<HTMLInputElement>(null);
-  const nav = useRef<HTMLElement>(null);
-  const active =
-    sections.find((group) => group.items.some((item) => item.slug === route))?.title ??
-    sections[0].title;
-  const [open, setOpen] = useState([active]);
-  const [lastRoute, setLastRoute] = useState(route);
-  if (route !== lastRoute) {
-    setLastRoute(route);
-    if (!open.includes(active)) {
-      setOpen([active]);
-    }
-  }
-  const allOpen = open.length === sections.length;
-  const action = allOpen ? 'Collapse all sections' : 'Expand all sections';
-  const filter = query.trim().toLowerCase();
-  // Enter opens the first result. Prefer exact names, then substrings, then fuzzy matches.
+function searchSections(filter: string) {
   function rank(item: (typeof sections)[number]['items'][number]) {
     const names = [item.name.toLowerCase(), item.title.toLowerCase(), item.slug];
     if (names.includes(filter)) {
@@ -73,42 +34,103 @@ export function Sidebar({ route }: { route: string }) {
     }
     return names.some((name) => matches(name, filter)) ? 1 : 0;
   }
-  const results = filter
-    ? sections
-        .flatMap(({ Icon, items, title }) => {
-          const groupMatch = title.toLowerCase().includes(filter);
-          const filtered = items
-            .map((item) => ({ ...item, score: rank(item) }))
-            .filter(({ score }) => groupMatch || score > 0)
-            .sort((a, b) => b.score - a.score);
-          if (!filtered.length) {
-            return [];
-          }
-          const score = Math.max(groupMatch ? 2 : 0, filtered[0].score);
-          return [{ Icon, items: filtered, score, title }];
-        })
-        .sort((a, b) => b.score - a.score)
-    : sections;
+
+  // Use fuzzy matches only when no component or family matches directly.
+  const ranked = sections.map(({ Icon, items, title }) => ({
+    familyMatch: title.toLowerCase().includes(filter),
+    Icon,
+    items: items.map((item) => ({ ...item, score: rank(item) })),
+    title,
+  }));
+  const minimum = ranked.some(
+    ({ familyMatch, items }) => familyMatch || items.some((item) => item.score >= 2),
+  )
+    ? 2
+    : 1;
+  return ranked
+    .flatMap(({ familyMatch, Icon, items, title }) => {
+      const links = items.filter((item) => item.score >= minimum).sort((a, b) => b.score - a.score);
+      if (!links.length && !familyMatch) {
+        return [];
+      }
+      return [{ Icon, items: links.length ? links : items, score: links[0]?.score ?? 2, title }];
+    })
+    .sort((a, b) => b.score - a.score);
+}
+
+export function Sidebar({ route }: { route: string }) {
+  const [expanded, setExpanded] = useState(false);
+  const [{ match, query }, setSearch] = useState({ match: 0, query: '' });
+  const input = useRef<HTMLInputElement>(null);
+  const nav = useRef<HTMLElement>(null);
+  const active =
+    sections.find((group) => group.items.some((item) => item.slug === route))?.title ??
+    sections[0].title;
+  const [selected, setSelected] = useState(active);
+  const [lastRoute, setLastRoute] = useState(route);
+  if (route !== lastRoute) {
+    setLastRoute(route);
+    setSelected(active);
+  }
+  const filter = query.trim().toLowerCase();
+  const results = filter ? searchSections(filter) : sections;
+  const current = filter ? results[match] : sections.find((section) => section.title === selected);
+
+  function setQuery(value: string) {
+    setSearch({ match: 0, query: value });
+  }
+
+  function selectFamily(index: number) {
+    if (filter) {
+      setSearch({ match: index, query });
+    } else {
+      setSelected(sections[index].title);
+    }
+  }
 
   useEffect(() => {
-    const parent = nav.current!;
-    if (filter || route === 'components') {
-      parent.scrollTop = 0;
+    const list = nav.current!;
+    if (filter) {
+      for (const column of list.children) {
+        column.scrollTop = 0;
+      }
       return;
     }
-    const current = parent.querySelector<HTMLElement>('[aria-current]');
-    if (
-      current &&
-      !current.hidden &&
-      (current.offsetTop < parent.scrollTop ||
-        current.offsetTop + current.clientHeight > parent.scrollTop + parent.clientHeight)
-    ) {
-      parent.scrollTop = Math.max(
-        current.parentElement!.offsetTop,
-        current.offsetTop + current.offsetHeight - parent.clientHeight + 12,
-      );
+    // Reveal deep links in each column without moving the document.
+    for (const item of list.querySelectorAll<HTMLElement>('[aria-pressed=true], [aria-current]')) {
+      const column = item.parentElement!;
+      if (
+        item.offsetTop < column.scrollTop ||
+        item.offsetTop + item.offsetHeight > column.scrollTop + column.clientHeight
+      ) {
+        column.scrollTop = item.offsetTop - (column.clientHeight - item.offsetHeight) / 2;
+      }
     }
-  }, [route, filter]);
+  }, [route, filter, expanded]);
+
+  useEffect(() => {
+    // Give focused editors and opt-in demo shortcuts the first chance to handle the key.
+    function find(event: globalThis.KeyboardEvent) {
+      if (
+        event.defaultPrevented ||
+        event.isComposing ||
+        event.altKey ||
+        event.shiftKey ||
+        !(event.metaKey || event.ctrlKey) ||
+        event.key.toLowerCase() !== 'k' ||
+        document.querySelector('dialog[open], [role="dialog"][aria-modal="true"], .nkzw-dialog')
+      ) {
+        return;
+      }
+      event.preventDefault();
+      const field = input.current;
+      field?.focus({ preventScroll: true });
+      field?.select();
+      field?.scrollIntoView({ block: 'nearest' });
+    }
+    window.addEventListener('keydown', find);
+    return () => window.removeEventListener('keydown', find);
+  }, []);
 
   function clear() {
     setQuery('');
@@ -128,29 +150,42 @@ export function Sidebar({ route }: { route: string }) {
       }
       return;
     }
-    if ((event.target as HTMLElement).tagName === 'BUTTON') {
+    const target = event.target as HTMLElement;
+    const list = nav.current!;
+    const group = target.closest('.catalog-groups button');
+    if (event.key === 'Enter' && target === input.current) {
+      event.preventDefault();
+      list.querySelector('a')?.click();
       return;
     }
-    if (event.key === 'Enter' && event.target === input.current) {
+    if (event.key === 'ArrowRight' && group) {
       event.preventDefault();
-      nav.current?.querySelector<HTMLAnchorElement>('a:not([hidden])')?.click();
+      list.querySelector('a')?.focus();
+      return;
+    }
+    if (event.key === 'ArrowLeft' && target.matches('a')) {
+      event.preventDefault();
+      list.querySelector<HTMLElement>('[aria-pressed=true]')?.focus();
       return;
     }
     if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
       event.preventDefault();
-      const links = Array.from(nav.current!.querySelectorAll<HTMLAnchorElement>('a:not([hidden])'));
-      const index = links.findIndex((link) => link.matches(':focus'));
+      const items = Array.from(list.querySelectorAll<HTMLElement>(group ? 'button' : 'a'));
+      const index = items.indexOf(target);
       const next =
-        event.key === 'ArrowDown' ? index + 1 : index === -1 ? links.length - 1 : index - 1;
-      const firstSection = nav.current?.querySelector('button');
-      (links[next] ?? (!links.length ? firstSection : input.current))?.focus();
+        event.key === 'ArrowDown' ? index + 1 : index === -1 ? items.length - 1 : index - 1;
+      const item = items[next];
+      if (group && item) {
+        selectFamily(next);
+      }
+      (item ?? input.current)?.focus();
     }
   }
 
   return (
     <aside
       aria-label="Component guide"
-      data-expanded={expanded || !!query || undefined}
+      data-expanded={expanded || !!filter || undefined}
       onBlur={(event) => {
         if (!event.currentTarget.contains(event.relatedTarget)) {
           setExpanded(false);
@@ -168,15 +203,16 @@ export function Sidebar({ route }: { route: string }) {
           />
         </div>
         <Button
-          aria-label={action}
-          disabled={!!filter}
-          icon={allOpen ? <ArrowsInLineVerticalIcon /> : <ArrowsOutLineVerticalIcon />}
+          aria-controls="component-links"
+          aria-expanded={expanded || !!filter}
+          aria-label="Browse components"
+          icon={<ListIcon />}
           iconOnly
           onClick={() => {
-            setOpen(allOpen ? [] : sections.map(({ title }) => title));
-            setExpanded(true);
+            setExpanded(!expanded);
+            setQuery('');
           }}
-          title={action}
+          onMouseDown={(event) => event.currentTarget.focus({ preventScroll: true })}
           variant="quiet"
         />
       </div>
@@ -187,67 +223,65 @@ export function Sidebar({ route }: { route: string }) {
         onKeyDown={handleKey}
         ref={nav}
       >
-        {results.map(({ Icon, items, title }) => {
-          const visible = !!filter || open.includes(title);
-          return (
-            <div key={title}>
-              <h2>
-                {filter ? (
-                  title
-                ) : (
-                  <button
-                    aria-expanded={visible}
-                    onClick={() =>
-                      setOpen(visible ? open.filter((item) => item !== title) : [...open, title])
-                    }
-                    onMouseDown={(event) => {
-                      if (document.activeElement === input.current) {
-                        event.preventDefault();
-                      }
-                    }}
-                    type="button"
-                  >
-                    <Icon aria-hidden size={17} />
-                    {title}
-                    <CaretRightIcon aria-hidden size={13} weight="bold" />
-                  </button>
-                )}
-              </h2>
-              {items.map((item) => (
-                <a
-                  aria-current={route === item.slug ? 'page' : undefined}
-                  hidden={!visible}
-                  href={'#' + item.slug}
-                  key={item.slug}
-                  onClick={(event) => {
-                    if (event.metaKey || event.ctrlKey || event.shiftKey) {
-                      return;
-                    }
-                    setQuery('');
-                    setExpanded(false);
-                    input.current?.blur();
-                    if (event.detail === 0) {
-                      requestAnimationFrame(() =>
-                        document.getElementById('content')?.focus({ preventScroll: true }),
-                      );
-                    } else {
-                      event.currentTarget.blur();
-                    }
-                  }}
-                  onMouseDown={(event) => {
-                    // Keep the list open until the click, even on browsers that don't focus links.
-                    if (document.activeElement === input.current) {
-                      event.preventDefault();
-                    }
-                  }}
-                >
-                  {item.title}
-                </a>
-              ))}
-            </div>
-          );
-        })}
-        {!results.length && <p role="status">No matching components</p>}
+        <div aria-label="Component families" className="catalog-groups" role="group">
+          {results.map(({ Icon, title }, index) => (
+            <button
+              aria-controls="family-links"
+              aria-pressed={title === current?.title}
+              key={title}
+              onClick={() => selectFamily(index)}
+              onMouseDown={(event) => event.currentTarget.focus({ preventScroll: true })}
+              tabIndex={title === current?.title ? 0 : -1}
+              type="button"
+            >
+              <Icon aria-hidden size={17} />
+              {title}
+            </button>
+          ))}
+        </div>
+        <div
+          aria-label={current?.title ?? 'Components'}
+          className="catalog-links"
+          id="family-links"
+          key={current?.title}
+          role="group"
+        >
+          {current ? (
+            current.items.map((item) => (
+              <a
+                aria-current={route === item.slug ? 'page' : undefined}
+                href={'#' + item.slug}
+                key={item.slug}
+                onClick={(event) => {
+                  if (event.metaKey || event.ctrlKey || event.shiftKey) {
+                    return;
+                  }
+                  setSelected(current.title);
+                  setQuery('');
+                  setExpanded(false);
+                  input.current?.blur();
+                  if (event.detail === 0) {
+                    requestAnimationFrame(() =>
+                      document.getElementById('content')?.focus({ preventScroll: true }),
+                    );
+                  } else {
+                    event.currentTarget.blur();
+                  }
+                }}
+                onMouseDown={(event) => {
+                  // Safari blurs the family button before activating a link, closing the mobile list.
+                  if (event.button === 0) {
+                    event.preventDefault();
+                  }
+                }}
+              >
+                {item.title}
+              </a>
+            ))
+          ) : (
+            <p role="status">No matching components</p>
+          )}
+        </div>
       </nav>
     </aside>
   );

@@ -3,7 +3,7 @@ import { expect, test } from 'vite-plus/test';
 
 test('design system names use the full nkzw prefix in source, examples and skills', () => {
   const files = globSync('**/*.{css,html,js,jsx,md,mdx,mjs,ts,tsx}', {
-    exclude: ['**/node_modules/**', 'coverage/**', '**/dist/**'],
+    exclude: ['**/node_modules/**', 'coverage/**', 'design/docs/**', '**/dist/**'],
   });
   const violations: Array<string> = [];
   for (const file of files) {

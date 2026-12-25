@@ -1,4 +1,5 @@
 import { EmojiPicker, githubEmoji, type EmojiSet } from '@nkzw/design/emoji';
+import { useMessages } from '@nkzw/design/locale';
 import { CodeIcon } from '@phosphor-icons/react/Code';
 import { LinkSimpleIcon } from '@phosphor-icons/react/LinkSimple';
 import { ListBulletsIcon } from '@phosphor-icons/react/ListBullets';
@@ -39,6 +40,8 @@ export type MarkdownEditorProps = Pick<
   'className' | 'onBlur' | 'onFocus' | 'onKeyDown'
 > & {
   action?: (markdown: string) => void | Promise<void>;
+  'aria-label'?: string;
+  /** @deprecated Use aria-label. */
   ariaLabel?: string;
   autoFocus?: boolean;
   emoji?: EmojiSet | false;
@@ -58,23 +61,23 @@ export type MarkdownEditorProps = Pick<
 const tools = [
   [
     'heading',
-    'Heading',
+    'heading',
     TextHTwoIcon,
     (e: Editor) => e.chain().focus().toggleHeading({ level: 2 }).run(),
   ],
-  ['bold', 'Bold', TextBIcon, (e: Editor) => e.chain().focus().toggleBold().run()],
-  ['italic', 'Italic', TextItalicIcon, (e: Editor) => e.chain().focus().toggleItalic().run()],
-  ['code', 'Inline code', CodeIcon, (e: Editor) => e.chain().focus().toggleCode().run()],
-  ['blockquote', 'Quote', QuotesIcon, (e: Editor) => e.chain().focus().toggleBlockquote().run()],
+  ['bold', 'bold', TextBIcon, (e: Editor) => e.chain().focus().toggleBold().run()],
+  ['italic', 'italic', TextItalicIcon, (e: Editor) => e.chain().focus().toggleItalic().run()],
+  ['code', 'inlineCode', CodeIcon, (e: Editor) => e.chain().focus().toggleCode().run()],
+  ['blockquote', 'quote', QuotesIcon, (e: Editor) => e.chain().focus().toggleBlockquote().run()],
   [
     'bulletList',
-    'Bulleted list',
+    'bulletList',
     ListBulletsIcon,
     (e: Editor) => e.chain().focus().toggleBulletList().run(),
   ],
   [
     'taskList',
-    'Checklist',
+    'checklist',
     ListChecksIcon,
     (e: Editor) => e.chain().focus().toggleTaskList().run(),
   ],
@@ -88,6 +91,8 @@ function Toolbar({
   emoji: EmojiSet | false;
   openLink: () => void;
 }) {
+  const m = useMessages();
+
   const active = useEditorState({
     editor,
     selector: ({ editor }) => [
@@ -96,15 +101,15 @@ function Toolbar({
     ],
   });
   return (
-    <div aria-label="Formatting" className="nkzw-markdown-tools" role="group">
+    <div aria-label={m.formatting} className="nkzw-markdown-tools" role="group">
       {tools.map(([name, label, Icon, toggle], i) => (
         <button
-          aria-label={label}
+          aria-label={m[label]}
           aria-pressed={active[i]}
           key={name}
           onClick={() => toggle(editor)}
           onMouseDown={(event) => event.preventDefault()}
-          title={label}
+          title={m[label]}
           type="button"
         >
           <Icon size={17} weight="bold" />
@@ -112,11 +117,11 @@ function Toolbar({
       ))}
       <button
         aria-keyshortcuts="Meta+K Control+K"
-        aria-label="Link"
+        aria-label={m.link}
         aria-pressed={active.at(-1)}
         onClick={openLink}
         onMouseDown={(event) => event.preventDefault()}
-        title="Link (⌘K)"
+        title={m.link + ' (⌘K)'}
         type="button"
       >
         <LinkSimpleIcon size={17} weight="bold" />
@@ -138,7 +143,8 @@ function Toolbar({
 
 export function MarkdownEditor({
   action,
-  ariaLabel = 'Markdown',
+  'aria-label': explicitLabel,
+  ariaLabel: legacyLabel,
   autoFocus,
   className,
   emoji = githubEmoji,
@@ -157,6 +163,9 @@ export function MarkdownEditor({
   value,
   variant = 'embedded',
 }: MarkdownEditorProps) {
+  const m = useMessages();
+  const ariaLabel = explicitLabel ?? legacyLabel ?? m.markdown;
+
   const [pending, start] = useTransition();
   const [link, setLink] = useState<ReturnType<typeof linkTarget> | null>(null);
   const upload = useRef(onUploadAsset);
@@ -384,7 +393,7 @@ export function MarkdownEditor({
       )}
       {uploadError && (
         <div className="nkzw-error" role="alert">
-          Could not upload image.
+          {m.uploadError}
         </div>
       )}
     </div>

@@ -27,6 +27,7 @@
     );
     --nkzw-checkbox-size: 18px;
     --nkzw-input-padding: 10px;
+    --nkzw-field-inset-shadow: inset 0 2px 3px #0001;
     --nkzw-button-icon: 16px;
     --nkzw-button-gap: var(--nkzw-space-icon);
     --nkzw-height: 32px;
@@ -182,6 +183,7 @@
   }
   .nkzw-button,
   .nkzw-input,
+  .nkzw-select select,
   .nkzw-segments {
     background: var(--nkzw-surface);
     color: var(--nkzw-text);
@@ -290,9 +292,6 @@
   }
   .nkzw-input::placeholder {
     color: var(--nkzw-muted);
-  }
-  .nkzw-input[aria-invalid='true'] {
-    border-color: var(--nkzw-danger);
   }
   .nkzw-segments {
     display: inline-flex;
@@ -566,14 +565,6 @@
   }
   .nkzw-avatar {
     border-radius: var(--nkzw-avatar-radius);
-  }
-  .nkzw-input.nkzw-field-filled {
-    background: var(--nkzw-subtle);
-    border-color: transparent;
-  }
-  .nkzw-input.nkzw-field-inset {
-    border-color: var(--nkzw-border);
-    box-shadow: inset 0 2px 3px #0001;
   }
   input.nkzw-input {
     min-height: var(--nkzw-field-height, var(--nkzw-height));
@@ -868,9 +859,24 @@
   top: 100%;
 }
 
+/* Scope the standalone typeahead's surface tokens to the input so the menu stays opaque. */
 [data-nkzw] .nkzw-search-filled .nkzw-typeahead__input {
-  background: var(--nkzw-subtle);
-  border-color: transparent;
+  --typeahead-background: var(--nkzw-subtle);
+  --typeahead-border: transparent;
+}
+[data-nkzw] .nkzw-search-inset .nkzw-typeahead__input {
+  --typeahead-border: var(--nkzw-border);
+  box-shadow: var(--nkzw-field-inset-shadow);
+}
+[data-nkzw] .nkzw-search-quiet .nkzw-typeahead__input {
+  --typeahead-background: transparent;
+  --typeahead-border: transparent;
+}
+[data-nkzw] .nkzw-search-quiet .nkzw-typeahead__input:hover:enabled {
+  --typeahead-background: var(--nkzw-hover);
+}
+[data-nkzw] .nkzw-search .nkzw-typeahead__input[aria-invalid='true'] {
+  border-color: var(--nkzw-danger);
 }
 [data-nkzw] .nkzw-search :is(.nkzw-typeahead__results, .nkzw-typeahead__empty) {
   box-shadow:
@@ -928,28 +934,36 @@
     appearance: none;
     field-sizing: content;
     min-width: 0;
-    min-height: var(--nkzw-height);
     max-width: 100%;
     padding-block: 3px;
     padding-inline: 11px 28px;
-    border: 1px solid var(--nkzw-button-edge);
-    background: var(--nkzw-surface);
-    border-radius: var(--nkzw-radius);
     text-overflow: ellipsis;
     cursor: pointer;
     color: inherit;
-    font: 550 var(--nkzw-size)/1.35 var(--nkzw-font);
+    font-weight: 550;
   }
-  .nkzw-select[data-variant='filled'] select {
+  .nkzw-select[data-variant='filled'] select,
+  .nkzw-input.nkzw-field-filled {
     background: var(--nkzw-subtle);
     border-color: transparent;
   }
+  .nkzw-select[data-variant='inset'] select,
+  .nkzw-input.nkzw-field-inset {
+    border-color: var(--nkzw-border);
+    box-shadow: var(--nkzw-field-inset-shadow);
+  }
+  .nkzw-input.nkzw-field-quiet,
   .nkzw-select[data-variant='quiet'] select {
     background: transparent;
     border-color: transparent;
   }
+  .nkzw-input.nkzw-field-quiet:hover:enabled,
   .nkzw-select[data-variant='quiet'] select:hover:enabled {
     background: var(--nkzw-hover);
+  }
+  .nkzw-input[aria-invalid='true'],
+  .nkzw-select select[aria-invalid='true'] {
+    border-color: var(--nkzw-danger);
   }
   .nkzw-select select:focus-visible {
     outline: 2px solid var(--nkzw-focus);

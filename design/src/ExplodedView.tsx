@@ -4,6 +4,7 @@ import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
 import { Slider } from './Inputs.js';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import '#styles/tokens';
 import '#styles/slider';
@@ -27,6 +28,8 @@ export function ExplodedView({
   layers,
   variant = 'depth',
 }: ExplodedViewProps) {
+  const m = useMessages();
+
   const [hidden, setHidden] = useState<Array<number>>([]);
   const columns = Math.max(1, Math.ceil(Math.sqrt(layers.length)));
   const rows = Math.ceil(layers.length / columns);
@@ -142,7 +145,7 @@ export function ExplodedView({
       {controls && (
         <div className="nkzw-separate">
           <Slider
-            label="Separation"
+            label={m.separation}
             max={100}
             min={0}
             onChange={(v) => {
@@ -154,7 +157,7 @@ export function ExplodedView({
             value={amount}
           />
           <Button icon={playing ? <PauseIcon /> : <PlayIcon />} onClick={play}>
-            {playing ? 'Pause' : amount === 100 ? 'Assemble' : amount === 0 ? 'Separate' : 'Play'}
+            {playing ? m.pause : amount === 100 ? m.assemble : amount === 0 ? m.separate : m.play}
           </Button>
         </div>
       )}

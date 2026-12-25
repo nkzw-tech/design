@@ -1,5 +1,7 @@
 import { ImageBrokenIcon } from '@phosphor-icons/react/ImageBroken';
 import { useState, type ComponentProps, type ReactNode } from 'react';
+import { useMessages } from './locale.js';
+import type { FeedbackTone } from './props.js';
 import { Button, StableLabel } from './react.js';
 import type { Action } from './useAction.js';
 
@@ -9,7 +11,7 @@ export type NoticeProps = {
   children?: ReactNode;
   reserve?: { messages?: ReadonlyArray<string>; titles?: ReadonlyArray<string> };
   title: string;
-  tone?: 'neutral' | 'success' | 'danger';
+  tone?: FeedbackTone;
 };
 
 export function Notice({
@@ -20,6 +22,8 @@ export function Notice({
   title,
   tone = 'neutral',
 }: NoticeProps) {
+  const m = useMessages();
+
   return (
     <div className="nkzw-notice" data-tone={tone}>
       <div aria-atomic="true" role={tone === 'danger' ? 'alert' : 'status'}>
@@ -38,7 +42,7 @@ export function Notice({
           disabled={!action}
           style={{ visibility: action ? 'visible' : 'hidden' }}
         >
-          {actionLabel ?? 'Retry'}
+          {actionLabel ?? m.retry}
         </Button>
       )}
     </div>
@@ -84,11 +88,9 @@ export type ValidationSummaryProps = {
   ref?: ComponentProps<'div'>['ref'];
   title?: string;
 };
-export function ValidationSummary({
-  errors,
-  ref,
-  title = 'Check these fields',
-}: ValidationSummaryProps) {
+export function ValidationSummary({ errors, ref, title: titleProp }: ValidationSummaryProps) {
+  const m = useMessages();
+  const title = titleProp === undefined ? m.checkFields : titleProp;
   if (!errors.length) {
     return null;
   }
@@ -121,28 +123,33 @@ export function ValidationSummary({
 
 export type ImageProps = Omit<ComponentProps<'img'>, 'src' | 'alt'> & {
   alt: string;
+  aspectRatio?: number | string;
   caption?: ReactNode;
   fallback?: ReactNode;
   fit?: 'contain' | 'cover';
+  /** @deprecated Use aspectRatio. */
   ratio?: string;
   src: string;
 };
 export function Image({
   alt,
+  aspectRatio,
   caption,
   fallback,
   fit = 'cover',
   onError,
-  ratio = '16 / 9',
+  ratio,
   src,
   ...props
 }: ImageProps) {
+  const m = useMessages();
+
   const [failed, setFailed] = useState<string>();
   return (
     <figure className="nkzw-image">
-      <div style={{ aspectRatio: ratio }}>
+      <div style={{ aspectRatio: aspectRatio ?? ratio ?? '16 / 9' }}>
         {!src || failed === src ? (
-          <span aria-label={alt || 'Image unavailable'} role="img">
+          <span aria-label={alt || m.imageUnavailable} role="img">
             {fallback ?? <ImageBrokenIcon size={32} weight="duotone" />}
           </span>
         ) : (

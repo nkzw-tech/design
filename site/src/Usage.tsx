@@ -7,7 +7,7 @@ import lakeSource from './lake.tsx?raw';
 import { reference } from './reference.js';
 import { source, type ExampleName } from './source.js';
 
-export function Code({
+export function exampleFiles({
   accent,
   density,
   name,
@@ -21,28 +21,40 @@ export function Code({
   values: Record<string, string | number | boolean>;
 }) {
   const code = source(name, values, accent, shape, density);
+  return [
+    {
+      code: code
+        .replaceAll("from '../lake.js'", "from './lake.js'")
+        .replaceAll("from '../jpeg.js'", "from './jpeg.js'"),
+      name: name + 'Example.tsx',
+    },
+    ...(name === 'Button' || name === 'Dialog'
+      ? [{ code: fateExamples[name], name: 'fate.tsx' }]
+      : []),
+    ...(name === 'ElasticBudget' ? [{ code: jpegSource, name: 'jpeg.ts' }] : []),
+    ...(['DirectManipulation', 'SelectiveUndo', 'SharedFraming', 'ElasticBudget'].includes(name)
+      ? [{ code: lakeSource, name: 'lake.tsx' }]
+      : []),
+  ] as const;
+}
+
+export function Code({
+  accent,
+  density,
+  name,
+  shape,
+  values,
+}: {
+  accent: Accent;
+  density: string;
+  name: ExampleName;
+  shape: Shape;
+  values: Record<string, string | number | boolean>;
+}) {
   return (
     <section aria-labelledby="code-heading" className="usage">
       <h2 id="code-heading">Code</h2>
-      <CodeBlock
-        files={[
-          {
-            code: code
-              .replaceAll("from '../lake.js'", "from './lake.js'")
-              .replaceAll("from '../jpeg.js'", "from './jpeg.js'"),
-            name: name + 'Example.tsx',
-          },
-          ...(name === 'Button' || name === 'Dialog'
-            ? [{ code: fateExamples[name], name: 'fate.tsx' }]
-            : []),
-          ...(name === 'ElasticBudget' ? [{ code: jpegSource, name: 'jpeg.ts' }] : []),
-          ...(['DirectManipulation', 'SelectiveUndo', 'SharedFraming', 'ElasticBudget'].includes(
-            name,
-          )
-            ? [{ code: lakeSource, name: 'lake.tsx' }]
-            : []),
-        ]}
-      />
+      <CodeBlock files={exampleFiles({ accent, density, name, shape, values })} />
       {values.asyncAction && <p className="nkzw-hint">The delay simulates a save.</p>}
     </section>
   );

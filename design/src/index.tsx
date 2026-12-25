@@ -1,5 +1,7 @@
 import type { ComponentProps } from 'react';
 import { accents } from './accents.js';
+import { useMessages } from './locale.js';
+import type { FieldVariant } from './props.js';
 import { shapes } from './shapes.js';
 import '#styles/typeahead';
 import '#styles/style';
@@ -22,6 +24,10 @@ import {
 } from './unstyled.js';
 
 export { accents, shapes };
+export { FilterInput, type FilterInputProps } from './FilterInput.js';
+export { Search, type SearchProps } from './Search.js';
+export type { FilterOptions, FilterField, FilterToken, SearchQuery } from './filters.js';
+export type { ActionTone, ControlSize, FeedbackTone, FieldVariant } from './props.js';
 export type Shape = (typeof shapes)[number];
 export type Accent = (typeof accents)[number];
 export { Shimmer, shimmerVariants, type ShimmerProps, type ShimmerVariant } from './Shimmer.js';
@@ -72,11 +78,12 @@ export function TagInput<T>({ className, variant = 'soft', ...props }: TagInputP
   return (
     <BaseTags
       className={classes('nkzw-input nkzw-tags nkzw-tags-' + variant, className)}
+      removeLabel={useMessages().remove}
       {...props}
     />
   );
 }
-export type TextFieldProps = BaseFieldProps & { variant?: 'outline' | 'filled' | 'inset' };
+export type TextFieldProps = BaseFieldProps & { variant?: FieldVariant };
 export function TextField({ className, variant = 'outline', ...props }: TextFieldProps) {
   return (
     <BaseField

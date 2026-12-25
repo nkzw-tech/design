@@ -1,4 +1,6 @@
-import { Card, CardGrid } from '@nkzw/design';
+import { Card, CardGrid, Search } from '@nkzw/design';
+import { ChangeChart } from '@nkzw/design/charts';
+import { ElasticBudget } from '@nkzw/design/elastic-budget';
 import { ExplodedView } from '@nkzw/design/exploded-view';
 import { ImageAccent } from '@nkzw/design/image-accent';
 import { InteractiveEquation } from '@nkzw/design/interactive-equation';
@@ -7,6 +9,7 @@ import { ArrowUpRightIcon } from '@phosphor-icons/react/ArrowUpRight';
 import { lazy, Suspense, type ComponentType, type ReactNode } from 'react';
 import { componentInfo } from './componentInfo.js';
 import { Demo as CardStack } from './demos/CardStack.js';
+import { Demo as ComparisonLens } from './demos/ComparisonLens.js';
 import { Demo as DirectManipulation } from './demos/DirectManipulation.js';
 import { Demo as GenerativeMark } from './demos/GenerativeMark.js';
 import { Demo as Scrubber } from './demos/Scrubber.js';
@@ -17,16 +20,13 @@ import { prints } from './prints.js';
 import './overview.css';
 import type { ExampleName } from './source.js';
 
-export function preview(name: ExampleName, content: ReactNode) {
+function preview(name: ExampleName, content: ReactNode) {
   return { ...componentInfo(name), content };
 }
 
-export const tags = preview(
-  'TagInput',
-  <Tags label="Topics" placeholder="Add a tag…" variant="color" />,
-);
+const tags = preview('TagInput', <Tags label="Topics" placeholder="Add a tag…" variant="color" />);
 
-export const cardStack = preview('CardStack', <CardStack arrangement="fan" controls={false} />);
+const cardStack = preview('CardStack', <CardStack arrangement="fan" controls={false} />);
 
 const MarkdownEditor = lazy(async () => ({
   default: (await import('@nkzw/design-editor')).MarkdownEditor,
@@ -34,17 +34,17 @@ const MarkdownEditor = lazy(async () => ({
 const CodeBlock = lazy(async () => ({
   default: (await import('@nkzw/design/code-block')).CodeBlock,
 }));
-export const labels = Array.from({ length: 16 }, (_, index) => index + ' s');
+const labels = Array.from({ length: 16 }, (_, index) => index + ' s');
 
-export const textEditing = preview(
+const textEditing = preview(
   'MarkdownEditor',
   <MarkdownEditor
-    ariaLabel="Release notes"
+    aria-label="Release notes"
     value={'## Release notes\n\n- [x] Update the **icons**\n- [ ] Review the *colors*'}
   />,
 );
 
-export const interactiveEquation = preview(
+const interactiveEquation = preview(
   'InteractiveEquation',
   <InteractiveEquation
     axis="Workers"
@@ -58,22 +58,22 @@ export const interactiveEquation = preview(
   />,
 );
 
-export const directManipulation = preview(
+const directManipulation = preview(
   'DirectManipulation',
   <DirectManipulation disabled={false} step={1} variant="handle" />,
 );
 
-export const explodedView = preview(
+const explodedView = preview(
   'ExplodedView',
   <ExplodedView aspectRatio={5 / 6} controls={false} label="Blue hour" layers={layers} />,
 );
 
-export const scrubber = preview(
+const scrubber = preview(
   'Scrubber',
   <Scrubber disabled={false} step={1} unit="px" variant="chip" />,
 );
 
-export const codeBlock = preview(
+const codeBlock = preview(
   'CodeBlock',
   <CodeBlock
     code={
@@ -83,7 +83,7 @@ export const codeBlock = preview(
   />,
 );
 
-export const imageAccent = preview(
+const imageAccent = preview(
   'ImageAccent',
   <div className="overview-prints">
     {[prints[1], prints[2], prints[6]].map(({ src, title }) => (
@@ -98,7 +98,7 @@ export const imageAccent = preview(
   </div>,
 );
 
-export const linkedExploration = preview(
+const linkedExploration = preview(
   'LinkedExploration',
   <LinkedExploration
     defaultIndex={9}
@@ -117,19 +117,74 @@ export const linkedExploration = preview(
   />,
 );
 
-export const tree = preview('Tree', <Tree counts expanded rootLabel="Studio" />);
+const tree = preview('Tree', <Tree counts expanded rootLabel="Studio" />);
 
-export const generativeMark = preview(
+const generativeMark = preview(
   'GenerativeMark',
   <GenerativeMark seed="Salt wind" size={136} variant="engraved" />,
 );
+
+const search = preview(
+  'Search',
+  <Search
+    fields={[{ key: 'status', label: 'Status', options: ['Open', 'Draft'] }]}
+    label="Search changes"
+    onChange={() => {}}
+    placeholder=""
+    value={{ filters: [{ field: 'status', operator: 'is', value: 'Open' }], query: '' }}
+  />,
+);
+
+const comparisonLens = preview('ComparisonLens', <ComparisonLens size={48} variant="circle" />);
+
+const changeChart = preview(
+  'ChangeChart',
+  <ChangeChart
+    items={[
+      { after: 24, before: 32, label: 'Parse' },
+      { after: 44, before: 40, label: 'Render' },
+      { after: 17, before: 20, label: 'Write' },
+    ]}
+    title="Build time"
+    unit="ms"
+  />,
+);
+
+const elasticBudget = preview(
+  'ElasticBudget',
+  <ElasticBudget
+    items={[{ label: 'CPU' }, { label: 'RAM' }, { label: 'Disk' }]}
+    label="Capacity"
+    onChange={() => {}}
+    value={[20, 32, 48]}
+    variant="mix"
+  />,
+);
+
+const featured = [
+  cardStack,
+  textEditing,
+  tags,
+  explodedView,
+  comparisonLens,
+  interactiveEquation,
+  codeBlock,
+  scrubber,
+  linkedExploration,
+  imageAccent,
+  search,
+  tree,
+  elasticBudget,
+  changeChart,
+  directManipulation,
+  generativeMark,
+];
 
 export function PreviewCards({
   appearance,
   base = '',
   density,
   Link = 'a',
-  previews,
 }: {
   appearance: string;
   base?: string;
@@ -137,11 +192,10 @@ export function PreviewCards({
   Link?:
     | 'a'
     | ComponentType<{ children: ReactNode; className: string; draggable: boolean; href: string }>;
-  previews: ReadonlyArray<ReturnType<typeof preview>>;
 }) {
   return (
     <CardGrid className="overview-grid" data-density={density} data-nkzw={appearance}>
-      {previews.map(({ content, slug, title }) => (
+      {featured.map(({ content, slug, title }) => (
         <Card className="overview-card" key={slug} motion="lift">
           <div aria-hidden="true" className="overview-preview" data-preview={slug} inert>
             <div>

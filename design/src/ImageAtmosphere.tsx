@@ -1,4 +1,5 @@
-import { useState, useEffect, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
+import { useImageSample } from './useImageSample.js';
 import '#styles/tokens';
 import '#styles/image-atmosphere';
 
@@ -52,26 +53,7 @@ function inks(image: HTMLImageElement) {
 }
 
 export function ImageAtmosphere({ children, src, variant = 'wash' }: ImageAtmosphereProps) {
-  const [result, setResult] = useState<{ colors: ReadonlyArray<string>; src: string }>();
-  useEffect(() => {
-    if (!src) {
-      return;
-    }
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      try {
-        setResult({ colors: inks(image), src });
-      } catch {
-        // Canvas access may be restricted. Keep the neutral background.
-      }
-    };
-    image.src = src;
-    return () => {
-      image.onload = null;
-    };
-  }, [src]);
-  const colors = result?.src === src ? result.colors : [];
+  const colors = useImageSample(src, inks, undefined) ?? [];
   return (
     <div
       className="nkzw-image-atmosphere"

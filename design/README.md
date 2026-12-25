@@ -2,6 +2,8 @@
 
 [Try Apollo](https://design.nakazawa.tech/) · [Explore all components](https://design.nakazawa.tech/components) · [Read the guide](https://github.com/nkzw-tech/design/blob/main/docs/guide.md)
 
+For the installed version, start with `node_modules/@nkzw/design/docs/index.md`. Each component has a Markdown reference with example code. Open `docs/library.html` in the package to try the entire library offline.
+
 Import Apollo components from `@nkzw/design`. For a custom design, use the primitives from `@nkzw/design/unstyled` or the CSS variables from `@nkzw/design/tokens.css`.
 
 Install with `pnpm add @nkzw/design` in a React 19 app with React DOM. Import Apollo in the client entry or a shared component to include its styles. Node can render the same components on the server without a CSS loader. Place `data-nkzw="auto"` on a common ancestor to follow the system appearance.

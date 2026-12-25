@@ -9,6 +9,7 @@ import {
   fitSubjects,
   containsSubject,
 } from './framing.js';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import { clamp, useDragSelection, type Selection, type Point } from './useDragSelection.js';
 import '#styles/tokens';
@@ -32,6 +33,8 @@ export type SharedFramingProps = Selection<Frame> & {
 };
 const percent = (v: number) => 100 * v + '%';
 export function SharedFraming(props: SharedFramingProps) {
+  const m = useMessages();
+
   const { aspectRatio, children, formats, label, subjects = [], variant = 'focus' } = props;
   const { drag, locked, pending, select, value } = useDragSelection(props);
   if (
@@ -79,7 +82,7 @@ export function SharedFraming(props: SharedFramingProps) {
       <div className="nkzw-frame-heading">
         <strong>{label}</strong>
         <Button disabled={locked} onClick={() => select({ x: 0.5, y: 0.5 })} variant="quiet">
-          Recenter
+          {m.recenter}
         </Button>
       </div>
       <div className="nkzw-frame-work">
@@ -90,13 +93,15 @@ export function SharedFraming(props: SharedFramingProps) {
             ? {}
             : {
                 'aria-disabled': locked,
-                'aria-label': label + ' focus',
+                'aria-label': m.focus(label),
                 'aria-orientation': vertical ? ('vertical' as const) : ('horizontal' as const),
                 'aria-valuemax': 100,
                 'aria-valuemin': 0,
                 'aria-valuenow': Math.round((vertical ? y : x) * 100),
-                'aria-valuetext':
-                  Math.round(100 * x) + '% from left, ' + Math.round(100 * y) + '% from top',
+                'aria-valuetext': m.focusPosition(
+                  String(Math.round(100 * x)),
+                  String(Math.round(100 * y)),
+                ),
                 onKeyDown: key,
                 role: 'slider',
                 tabIndex: locked ? -1 : 0,
@@ -172,10 +177,10 @@ export function SharedFraming(props: SharedFramingProps) {
       {subjects.length > 0 && (
         <div className="nkzw-frame-result" data-conflict={conflict} role="status">
           {conflict
-            ? 'The selected subjects cannot fit in every crop.'
+            ? m.subjectsDoNotFit
             : visible.length
-              ? 'In every crop · ' + visible.map((p) => p.label).join(', ')
-              : 'No complete subject fits every crop.'}
+              ? m.inEveryCrop(visible.map((p) => p.label).join(', '))
+              : m.noSubject}
         </div>
       )}
     </div>

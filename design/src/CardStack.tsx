@@ -1,7 +1,8 @@
 import { CaretLeftIcon } from '@phosphor-icons/react/CaretLeft';
 import { CaretRightIcon } from '@phosphor-icons/react/CaretRight';
 import { useRef, useState, type CSSProperties, type ReactNode } from 'react';
-import { useSelection, type Action } from './useAction.js';
+import { useMessages } from './locale.js';
+import { useSelection, type ChangeHandler } from './useAction.js';
 import '#styles/tokens';
 import '#styles/card-stack';
 
@@ -15,10 +16,7 @@ export type CardStackProps<T> = {
   renderItem: (item: T, index: number) => ReactNode;
   rowPreview?: boolean;
   value: number;
-} & (
-  | { action: Action<number>; onChange?: never }
-  | { action?: never; onChange: (index: number) => void }
-);
+} & ChangeHandler<number>;
 
 export function CardStack<T>({
   action,
@@ -33,6 +31,8 @@ export function CardStack<T>({
   rowPreview = true,
   value,
 }: CardStackProps<T>) {
+  const m = useMessages();
+
   const { pending, select, value: active } = useSelection(value, action, onChange);
   const [preview, setPreview] = useState<number>();
   const drag = useRef<{
@@ -204,7 +204,7 @@ export function CardStack<T>({
       {controls && (
         <div className="nkzw-stack-nav">
           <button
-            aria-label="Previous item"
+            aria-label={m.previousItem}
             disabled={pending || count === 1}
             onClick={() => choose((current + count - 1) % count)}
             type="button"
@@ -213,7 +213,7 @@ export function CardStack<T>({
           </button>
           <span aria-live="polite">{getLabel(items[current], current)}</span>
           <button
-            aria-label="Next item"
+            aria-label={m.nextItem}
             disabled={pending || count === 1}
             onClick={() => choose((current + 1) % count)}
             type="button"

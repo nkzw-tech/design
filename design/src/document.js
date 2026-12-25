@@ -29,8 +29,21 @@ export const inlineStyles =
 // Scripts can insert code after load. Keep the fonts in any document with dynamic content.
 const usesMono = /<(?:pre|code|kbd|samp|script)\b|\bnkzw-mono\b|Fira Code/i;
 
-/** @param {{accent?:(typeof accents)[number],body:string,shape?:(typeof shapes)[number]|'regular',styles?:string,theme?:'auto'|'light'|'dark',title:string}} options */
-export function renderDocument({ accent, body, shape, styles = '', theme = 'auto', title }) {
+/** @param {{accent?:(typeof accents)[number],body:string,dir?:'ltr'|'rtl'|'auto',locale?:string,shape?:(typeof shapes)[number]|'regular',styles?:string,theme?:'auto'|'light'|'dark',title:string}} options */
+export function renderDocument({
+  accent,
+  body,
+  dir,
+  locale,
+  shape,
+  styles = '',
+  theme = 'auto',
+  title,
+}) {
+  const lang = locale === undefined ? 'en' : new Intl.Locale(locale).toString();
+  if (dir !== undefined && !['auto', 'ltr', 'rtl'].includes(dir)) {
+    throw new Error('Expected auto, ltr or rtl');
+  }
   if (shape === 'regular') {
     shape = 'rounded';
   }
@@ -79,7 +92,7 @@ export function renderDocument({ accent, body, shape, styles = '', theme = 'auto
   }
   const safeTitle = title.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
   return `<!doctype html>
-<html lang="en">
+<html lang="${lang}"${dir ? ' dir="' + dir + '"' : ''}>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">

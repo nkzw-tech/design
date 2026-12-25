@@ -81,13 +81,21 @@
     align-items: end;
     justify-content: start;
   }
-  .nkzw-surface-detail[data-layout='panorama'] > img {
+  .nkzw-surface-print {
+    display: block;
+    position: relative;
+    aspect-ratio: 5/6;
+  }
+  .nkzw-surface-panorama {
     position: absolute;
     inset: 0;
-    width: 100%;
+  }
+  .nkzw-surface-detail > .nkzw-surface-panorama {
+    z-index: -1;
+  }
+  .nkzw-surface-panorama > img {
     height: 100%;
     object-position: 50% 42%;
-    z-index: -1;
   }
   .nkzw-surface-detail[data-layout='panorama'] .nkzw-surface-info {
     padding: clamp(12px, 4cqw, 24px);
@@ -108,6 +116,28 @@
     }
   }
   @media (prefers-reduced-motion: no-preference) {
+    @keyframes nkzw-surface-return {
+      from {
+        inset: var(--nkzw-surface-from);
+      }
+    }
+    .nkzw-surface-panorama[data-nkzw-returning] {
+      z-index: 1;
+      pointer-events: none;
+      animation: nkzw-surface-return var(--nkzw-duration-lift) var(--nkzw-ease-enter);
+    }
+    .nkzw-surface-detail > .nkzw-surface-panorama {
+      transition: inset var(--nkzw-duration-enter) var(--nkzw-ease-enter);
+      @starting-style {
+        inset: var(--nkzw-surface-from, 0);
+      }
+    }
+    .nkzw-surface-detail[data-layout='panorama'] > :is(button, .nkzw-surface-info) {
+      transition: opacity var(--nkzw-duration-fast) var(--nkzw-ease-out) var(--nkzw-duration-fast);
+      @starting-style {
+        opacity: 0;
+      }
+    }
     ::view-transition-group(*.nkzw-surface-open) {
       animation-duration: var(--nkzw-duration-enter);
       animation-timing-function: var(--nkzw-ease-enter);

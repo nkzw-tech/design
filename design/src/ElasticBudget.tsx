@@ -2,6 +2,7 @@ import { LockSimpleIcon } from '@phosphor-icons/react/LockSimple';
 import { LockSimpleOpenIcon } from '@phosphor-icons/react/LockSimpleOpen';
 import { useState, type CSSProperties, type ReactNode } from 'react';
 import { allocateBudget, redistribute } from './budget.js';
+import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import { sliderStyle } from './slider.js';
 import { clamp, useDragSelection, type Selection, type Point } from './useDragSelection.js';
@@ -27,6 +28,8 @@ export type ElasticBudgetProps = Selection<ReadonlyArray<number>> & {
 const colors = ['var(--nkzw-accent-fill)', '#a56ce9', '#ef8553', '#34a884'];
 const sum = (values: ReadonlyArray<number>) => values.reduce((a, b) => a + b, 0);
 export function ElasticBudget(props: ElasticBudgetProps) {
+  const m = useMessages();
+
   const { format = String, items, label, summary, variant = 'sliders' } = props;
   const { drag, locked, pending, range, select, value } = useDragSelection(props);
   const [pins, setPins] = useState<ReadonlyArray<string>>([]);
@@ -86,7 +89,7 @@ export function ElasticBudget(props: ElasticBudgetProps) {
           }}
           variant="quiet"
         >
-          Balance
+          {m.balance}
         </Button>
       </div>
       <div aria-hidden className="nkzw-allocation-bar">
@@ -145,7 +148,7 @@ export function ElasticBudget(props: ElasticBudgetProps) {
             </div>
             {items.map((item, i) => (
               <button
-                aria-label={'Favor ' + item.label + ' ' + Math.round(shares[i] * 100) + '%'}
+                aria-label={m.favor(item.label, Math.round(shares[i] * 100) + '%')}
                 disabled={locked || !remaining}
                 key={item.label}
                 onClick={() => adjust(i, remaining)}
@@ -187,7 +190,7 @@ export function ElasticBudget(props: ElasticBudgetProps) {
                     />
                     {!mix && (
                       <Button
-                        aria-label={'Lock ' + label}
+                        aria-label={m.lock(label)}
                         aria-pressed={fixed}
                         disabled={locked || (!fixed && pinned.length >= items.length - 1)}
                         icon={fixed ? <LockSimpleIcon weight="fill" /> : <LockSimpleOpenIcon />}

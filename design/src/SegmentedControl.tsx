@@ -1,5 +1,5 @@
 import { useId, type ReactNode } from 'react';
-import { type Action, useSelection } from './useAction.js';
+import { type ChangeHandler, useSelection } from './useAction.js';
 export type SegmentedControlProps<T extends string> = {
   className?: string;
   disabled?: boolean;
@@ -8,7 +8,7 @@ export type SegmentedControlProps<T extends string> = {
   name?: string;
   options: ReadonlyArray<{ ariaLabel?: string; disabled?: boolean; label: ReactNode; value: T }>;
   value: T;
-} & ({ action: Action<T>; onChange?: never } | { action?: never; onChange: (value: T) => void });
+} & ChangeHandler<T>;
 
 export function SegmentedControl<T extends string>({
   action,

@@ -20,7 +20,6 @@ import {
 } from '@nkzw/design';
 import { DirectManipulation } from '@nkzw/design/direct-manipulation';
 import { ElasticBudget } from '@nkzw/design/elastic-budget';
-import { InteractiveEquation } from '@nkzw/design/interactive-equation';
 import { SelectiveUndo } from '@nkzw/design/selective-undo';
 import { SharedFraming } from '@nkzw/design/shared-framing';
 import { Button as Plain } from '@nkzw/design/unstyled';
@@ -130,14 +129,6 @@ function Controls() {
         Pin article
       </Card>
       <Button motion="playful">Try scale</Button>
-      <InteractiveEquation
-        action={(next) => record('Equation ' + next)}
-        axis="Workers"
-        index={0}
-        labels={['1', '2', '3']}
-        name="Time"
-        values={[20, 12, 10]}
-      />
       <DirectManipulation action={(n) => record('Position ' + n)} label="Position" value={0}>
         {(n) => <div style={{ height: 80 }}>{n}</div>}
       </DirectManipulation>

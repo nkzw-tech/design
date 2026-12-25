@@ -1,5 +1,7 @@
 import { XIcon } from '@phosphor-icons/react/X';
 import type { ReactNode } from 'react';
+import { useMessages } from './locale.js';
+import type { FeedbackTone } from './props.js';
 import { Button } from './react.js';
 import type { Action } from './useAction.js';
 
@@ -9,7 +11,7 @@ export type NotificationProps = {
   dismissLabel?: string;
   onDismiss?: () => void;
   role?: 'status' | 'alert';
-  tone?: 'neutral' | 'success';
+  tone?: FeedbackTone;
 } & ({ action: Action; actionLabel: string } | { action?: never; actionLabel?: never });
 
 export function Notification({
@@ -17,17 +19,19 @@ export function Notification({
   actionLabel,
   children,
   className,
-  dismissLabel = 'Dismiss notification',
+  dismissLabel: dismissLabelProp,
   onDismiss,
-  role = 'status',
+  role,
   tone = 'neutral',
 }: NotificationProps) {
+  const m = useMessages();
+  const dismissLabel = dismissLabelProp === undefined ? m.dismissNotification : dismissLabelProp;
   return (
     <div
       className={className ? 'nkzw-notification ' + className : 'nkzw-notification'}
       data-tone={tone}
     >
-      <span role={role}>{children}</span>
+      <span role={role ?? (tone === 'danger' ? 'alert' : 'status')}>{children}</span>
       {action && (
         <Button action={action} className="nkzw-notification-action" variant="quiet">
           {actionLabel}

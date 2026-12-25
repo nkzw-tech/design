@@ -1,4 +1,6 @@
 import { useEffect, useId, useRef, useState, type ComponentProps, type ReactNode } from 'react';
+import { useMessages } from './locale.js';
+import type { Alignment } from './props.js';
 import '#styles/site';
 
 type SiteProps = {
@@ -14,7 +16,7 @@ function GitHub({ href }: { href: string }) {
 export type HeaderProps = ComponentProps<'header'> &
   SiteProps & {
     actions?: ReactNode;
-    align?: 'start' | 'center' | 'end';
+    align?: Alignment;
     menuLabel?: string;
   };
 
@@ -25,10 +27,13 @@ export function Header({
   children,
   className,
   github,
-  menuLabel = 'Menu',
-  navigationLabel = 'Main',
+  menuLabel: menuLabelProp,
+  navigationLabel: navigationLabelProp,
   ...props
 }: HeaderProps) {
+  const m = useMessages();
+  const menuLabel = menuLabelProp === undefined ? m.menu : menuLabelProp;
+  const navigationLabel = navigationLabelProp === undefined ? m.main : navigationLabelProp;
   const id = useId();
   const menu = useRef<HTMLButtonElement>(null);
   const row = useRef<HTMLDivElement>(null);
@@ -122,10 +127,12 @@ export function Footer({
   credit,
   github,
   layout = 'inline',
-  navigationLabel = 'Footer',
+  navigationLabel: navigationLabelProp,
   secondary,
   ...props
 }: FooterProps) {
+  const m = useMessages();
+  const navigationLabel = navigationLabelProp === undefined ? m.footer : navigationLabelProp;
   return (
     <footer
       {...props}

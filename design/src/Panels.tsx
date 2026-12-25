@@ -3,13 +3,15 @@ import { XIcon } from '@phosphor-icons/react/X';
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import { Dialog, Modal, type ModalProps } from './Dialog.js';
 import { SearchField } from './Inputs.js';
+import { useMessages } from './locale.js';
 import { DropdownMenu, type DropdownMenuProps } from './Overlay.js';
+import type { Alignment, OverlaySide } from './props.js';
 import { Button } from './react.js';
 import type { Action } from './useAction.js';
 import { usePortal } from './usePortal.js';
 
 export type PopoverProps = {
-  align?: 'start' | 'center' | 'end';
+  align?: Alignment;
   anchor?: DOMRectReadOnly;
   children: ReactNode;
   className?: string;
@@ -18,7 +20,7 @@ export type PopoverProps = {
   label: string;
   onOpenChange?: (open: boolean) => void;
   open?: boolean;
-  side?: 'top' | 'bottom' | 'left' | 'right';
+  side?: OverlaySide;
   title?: string;
   trigger?: ReactElement;
 };
@@ -94,6 +96,8 @@ export function SideSheet({
   side = 'right',
   ...props
 }: SideSheetProps) {
+  const m = useMessages();
+
   const titleId = useId();
   if (mode === 'overlay') {
     return (
@@ -115,7 +119,7 @@ export function SideSheet({
         <div className="nkzw-row">
           {props.headerActions}
           <Button
-            aria-label={props.closeLabel ?? 'Close'}
+            aria-label={props.closeLabel ?? m.close}
             disabled={props.busy}
             icon={<XIcon />}
             iconOnly
@@ -137,10 +141,13 @@ export type KeyboardShortcutsProps = {
 };
 export function KeyboardShortcuts({
   items,
-  label = 'Shortcuts',
+  label: labelProp,
   searchable = true,
-  title = 'Keyboard shortcuts',
+  title: titleProp,
 }: KeyboardShortcutsProps) {
+  const m = useMessages();
+  const label = labelProp === undefined ? m.shortcuts : labelProp;
+  const title = titleProp === undefined ? m.keyboardShortcuts : titleProp;
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState('');
   const visible = items.filter(
@@ -163,7 +170,7 @@ export function KeyboardShortcuts({
         title={title}
       >
         <div className="nkzw-shortcuts nkzw-stack">
-          {searchable && <SearchField label="Find a shortcut" onChange={setQuery} value={query} />}
+          {searchable && <SearchField label={m.findShortcut} onChange={setQuery} value={query} />}
           <div>
             {visible.map((item) => (
               <div className="nkzw-row nkzw-between" key={item.label}>
@@ -171,7 +178,7 @@ export function KeyboardShortcuts({
                 <kbd>{item.keys}</kbd>
               </div>
             ))}
-            {!visible.length && <span role="status">No matching shortcuts</span>}
+            {!visible.length && <span role="status">{m.noShortcuts}</span>}
           </div>
         </div>
       </Dialog>
@@ -180,7 +187,7 @@ export function KeyboardShortcuts({
 }
 
 export type ToolbarProps = {
-  align?: 'start' | 'end' | 'between';
+  align?: Alignment | 'between';
   children: ReactNode;
   label: string;
 };

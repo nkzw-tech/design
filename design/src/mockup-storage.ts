@@ -5,7 +5,7 @@ type Snapshot = {
   loading?: boolean;
   problem?: 'conflict' | 'offline';
   records: Records;
-  warning?: string;
+  warning?: 'readDraft' | 'saveDraft';
 };
 
 // A shared review keeps the last unsent edit until the server acknowledges that exact snapshot.
@@ -32,7 +32,7 @@ class ReviewStore {
         this.dirty = !!dirty;
       }
     } catch {
-      this.snapshot.warning = 'Couldn’t read the draft. Export decisions before leaving.';
+      this.snapshot.warning = 'readDraft';
     }
   }
   private update(patch: Partial<Snapshot>) {
@@ -50,7 +50,7 @@ class ReviewStore {
         }),
       );
     } catch {
-      this.update({ warning: 'Couldn’t save the draft. Export decisions before leaving.' });
+      this.update({ warning: 'saveDraft' });
     }
   }
   connect(notify: (snapshot: Snapshot) => void) {

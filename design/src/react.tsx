@@ -5,13 +5,14 @@ import {
   NumberInput as BaseNumberInput,
   type NumberInputProps as BaseNumberInputProps,
 } from './NumberInput.js';
+import type { ActionTone, ControlSize, FieldVariant } from './props.js';
 import type { ShimmerVariant } from './Shimmer.js';
 export type ButtonProps = BaseButtonProps & {
   appearance?: 'flat' | 'raised' | 'tinted';
   motion?: CardMotion;
   shimmer?: boolean | ShimmerVariant;
-  size?: 'small' | 'large';
-  tone?: 'success' | 'danger';
+  size?: ControlSize;
+  tone?: ActionTone;
   variant?: 'primary' | 'quiet';
 };
 
@@ -32,7 +33,7 @@ export function Button({
       data-nkzw-motion={motion}
       data-nkzw-shimmer={shimmer === true ? 'silver' : shimmer || undefined}
       data-size={size}
-      data-tone={tone}
+      data-tone={tone === 'neutral' ? undefined : tone}
       data-variant={variant}
       {...props}
     />
@@ -58,7 +59,7 @@ export function StableLabel({
   );
 }
 
-export type NumberInputProps = BaseNumberInputProps & { variant?: 'outline' | 'filled' | 'inset' };
+export type NumberInputProps = BaseNumberInputProps & { variant?: FieldVariant };
 
 export function NumberInput({
   className,

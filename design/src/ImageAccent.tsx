@@ -1,5 +1,6 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { Accent } from './index.js';
+import { useImageSample } from './useImageSample.js';
 
 export type ImageAccentOptions = {
   fallback?: Accent;
@@ -66,28 +67,7 @@ export function useImageAccent(
   src: string,
   { fallback = 'blue', strategy = 'dominant' }: ImageAccentOptions = {},
 ): Accent {
-  const [result, setResult] = useState<{ accent?: Accent; src: string; strategy: string }>();
-  useEffect(() => {
-    if (!src) {
-      return;
-    }
-    const image = new Image();
-    image.crossOrigin = 'anonymous';
-    image.onload = () => {
-      try {
-        setResult({ accent: sample(image, strategy), src, strategy });
-      } catch {
-        /* A restricted canvas keeps the fallback. */
-      }
-    };
-    image.src = src;
-    return () => {
-      image.onload = null;
-    };
-  }, [src, strategy]);
-  return result?.src === src && result.strategy === strategy
-    ? (result.accent ?? fallback)
-    : fallback;
+  return useImageSample(src, sample, strategy) ?? fallback;
 }
 export function ImageAccent({ children, src, ...options }: ImageAccentProps) {
   return children(useImageAccent(src, options));

@@ -1,5 +1,6 @@
 import { useId, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
-import { type Action, useSelection, useAction } from './useAction.js';
+import type { FieldVariant } from './props.js';
+import { type Action, type ChangeHandler, useSelection, useAction } from './useAction.js';
 
 export type FieldProps = {
   children: (control: {
@@ -73,11 +74,7 @@ type CheckProps = Omit<
 > & {
   checked: boolean;
   label: ReactNode;
-} & (
-    | { action?: never; disabled: true; onChange?: never }
-    | { action: Action<boolean>; onChange?: never }
-    | { action?: never; onChange: (checked: boolean) => void }
-  );
+} & ({ action?: never; disabled: true; onChange?: never } | ChangeHandler<boolean>);
 
 function CheckControl({
   action,
@@ -116,6 +113,7 @@ export function Checkbox(props: CheckboxProps) {
 export type TextareaProps = ComponentProps<'textarea'> & {
   action?: Action<string>;
   autoGrow?: boolean;
+  variant?: FieldVariant;
 };
 export function Textarea({
   action,
@@ -126,6 +124,7 @@ export function Textarea({
   readOnly,
   rows = 4,
   style,
+  variant = 'outline',
   ...props
 }: TextareaProps) {
   const { pending, run } = useAction(action);
@@ -134,7 +133,9 @@ export function Textarea({
     <textarea
       {...props}
       aria-busy={pending || undefined}
-      className={className ? 'nkzw-input nkzw-textarea ' + className : 'nkzw-input nkzw-textarea'}
+      className={['nkzw-input nkzw-textarea', 'nkzw-field-' + variant, className]
+        .filter(Boolean)
+        .join(' ')}
       data-auto-grow={autoGrow || undefined}
       onBlur={(event) => {
         onBlur?.(event);

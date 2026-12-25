@@ -1,6 +1,6 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { SegmentedControl } from '../../SegmentedControl.js';
+import { createReportRoot, messages } from '../root.js';
 
 function ReportBars({ element, table }: { element: Element; table: HTMLTableElement }) {
   const [metric, setMetric] = useState('0');
@@ -29,7 +29,7 @@ function ReportBars({ element, table }: { element: Element; table: HTMLTableElem
           <SegmentedControl
             className="nkzw-segments"
             itemClassName="nkzw-button"
-            label="Metric"
+            label={messages.metric}
             onChange={setMetric}
             options={headers.map((header, i) => ({ label: header.textContent, value: String(i) }))}
             value={metric}
@@ -56,6 +56,8 @@ function ReportBars({ element, table }: { element: Element; table: HTMLTableElem
 for (const element of document.querySelectorAll('[data-nkzw-bars]')) {
   const table = document.getElementById(element.getAttribute('data-nkzw-bars') ?? '');
   if (table?.localName === 'table') {
-    createRoot(element).render(<ReportBars element={element} table={table as HTMLTableElement} />);
+    createReportRoot(element).render(
+      <ReportBars element={element} table={table as HTMLTableElement} />,
+    );
   }
 }

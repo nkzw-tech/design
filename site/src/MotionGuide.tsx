@@ -11,7 +11,8 @@ import {
   Switch,
 } from '@nkzw/design';
 import { ArrowsLeftRightIcon } from '@phosphor-icons/react/ArrowsLeftRight';
-import { useEffect, useState, type CSSProperties } from 'react';
+import { useState, type CSSProperties } from 'react';
+import { useMotion } from './useMotion.js';
 import './motion-guide.css';
 
 const durations = ['instant', 'fast', 'normal', 'press', 'lift', 'spring', 'enter'].map(
@@ -81,18 +82,12 @@ export function MotionGuide({ appearance }: { appearance: string }) {
   const [values] = useState(readValues);
   const [speed, setSpeed] = useState('1');
   const [reduce, setReduce] = useState(false);
-  const [preference] = useState(() => matchMedia('(prefers-reduced-motion: reduce)'));
-  const [systemReduced, setSystemReduced] = useState(preference.matches);
+  const systemReduced = !useMotion();
   const [open, setOpen] = useState(false);
   const [notification, setNotification] = useState(0);
   const [selected, setSelected] = useState('');
   const toggle = (motion: string) => setSelected(selected === motion ? '' : motion);
   const reduced = reduce || systemReduced;
-  useEffect(() => {
-    const update = () => setSystemReduced(preference.matches);
-    preference.addEventListener('change', update);
-    return () => preference.removeEventListener('change', update);
-  }, [preference]);
   const timing = Object.fromEntries(
     durations.map((token) => [
       token,

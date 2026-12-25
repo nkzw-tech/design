@@ -1,7 +1,7 @@
 import type { TypeaheadProps } from '@nkzw/typeahead';
-import { useRef } from 'react';
+import { startTransition, useActionState, useOptimistic, useRef } from 'react';
 import { TypeaheadInput } from './TypeaheadInput.js';
-import { type Action, useSelection } from './useAction.js';
+import type { ChangeHandler } from './useAction.js';
 
 export type TagInputProps<T> = Pick<
   TypeaheadProps<T>,
@@ -20,11 +20,23 @@ export type TagInputProps<T> = Pick<
   label: string;
   removeLabel?: (label: string) => string;
   stringify?: (tag: T) => string;
-  tags: ReadonlyArray<T>;
   toValue?: (tag: T) => string;
 } & (
-    | { action: Action<ReadonlyArray<T>>; setTags?: never }
-    | { action?: never; setTags: (tags: ReadonlyArray<T>) => void }
+    | { tags?: never; value: ReadonlyArray<T> }
+    | {
+        /** @deprecated Use value. */
+        tags: ReadonlyArray<T>;
+        value?: never;
+      }
+  ) &
+  (
+    | (ChangeHandler<ReadonlyArray<T>> & { setTags?: never })
+    | {
+        action?: never;
+        onChange?: never;
+        /** @deprecated Use onChange. */
+        setTags: (tags: ReadonlyArray<T>) => void;
+      }
   );
 
 function defaultRemoveLabel(tag: string) {
@@ -37,16 +49,33 @@ export function TagInput<T>({
   disabled,
   inputProps,
   label,
+  onChange,
   readOnly,
   removeLabel = defaultRemoveLabel,
   setTags,
   stringify = String,
-  tags: committed,
+  tags: legacyTags,
   toValue = stringify,
+  value,
   ...props
 }: TagInputProps<T>) {
   const input = useRef<HTMLInputElement>(null);
-  const { pending, select, value: tags } = useSelection(committed, action, setTags);
+  const [tags, preview] = useOptimistic(value ?? legacyTags);
+  // Keep editing the optimistic list while React saves each full selection in order.
+  const [, save, pending] = useActionState<void, ReadonlyArray<T>>(
+    (_, next) => action?.(next),
+    undefined,
+  );
+  function select(next: ReadonlyArray<T>) {
+    if (action) {
+      startTransition(() => {
+        preview(next);
+        save(next);
+      });
+    } else {
+      (onChange ?? setTags)(next);
+    }
+  }
   const keys = tags.map((tag) => toValue(tag));
   const selected = new Set(keys);
   function remove(index: number) {
@@ -75,7 +104,7 @@ export function TagInput<T>({
             {!readOnly && (
               <button
                 aria-label={removeLabel(text)}
-                disabled={disabled || pending}
+                disabled={disabled}
                 onClick={() => remove(index)}
                 type="button"
               >
@@ -98,7 +127,7 @@ export function TagInput<T>({
             select([...tags, data]);
           }
         }}
-        readOnly={readOnly || pending}
+        readOnly={readOnly}
       />
     </div>
   );

@@ -1,7 +1,7 @@
 import { useState } from 'react';
-import { createRoot } from 'react-dom/client';
 import { DirectManipulation } from '../../DirectManipulation.js';
 import { numberOption } from '../numberOption.js';
+import { createReportRoot, messages } from '../root.js';
 
 function Frames({ element, frames }: { element: HTMLElement; frames: Array<HTMLImageElement> }) {
   const last = frames.length - 1;
@@ -13,7 +13,7 @@ function Frames({ element, frames }: { element: HTMLElement; frames: Array<HTMLI
   return (
     <DirectManipulation
       format={(i) => labels[i]}
-      label={element.getAttribute('aria-label') || 'Frame'}
+      label={element.getAttribute('aria-label') || messages.frame}
       max={last}
       onChange={setIndex}
       position={(i) => ({
@@ -30,6 +30,6 @@ function Frames({ element, frames }: { element: HTMLElement; frames: Array<HTMLI
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-direct-manipulation]')) {
   const frames = Array.from(element.querySelectorAll<HTMLImageElement>('img[src]'));
   if (frames.length > 1) {
-    createRoot(element).render(<Frames element={element} frames={frames} />);
+    createReportRoot(element).render(<Frames element={element} frames={frames} />);
   }
 }

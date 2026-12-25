@@ -1,3 +1,12 @@
+.library-brand {
+  display: flex;
+  align-items: center;
+  justify-self: start;
+  font-size: 20px;
+  letter-spacing: -0.045em;
+  font-weight: 680;
+}
+
 .apollo-logo {
   position: relative;
   display: inline-flex;
@@ -36,21 +45,44 @@
   mask: var(--nkzw-mark-mask) left center / var(--nkzw-logo-size) var(--nkzw-logo-size) no-repeat;
 }
 
-/* Void owns the document transition. Both routes share the same wordmark. */
+/* The heading moves inside the sticky row. Its space in the intro never changes. */
+.home .apolloHeader {
+  --expanded: 1;
+  --title-offset: calc((var(--apollo-header-height) + var(--hero-size) / 2) * var(--expanded));
+}
+.homeTitle {
+  position: absolute;
+  top: 50%;
+  inset-inline-start: 0;
+  transform: translateY(calc(var(--title-offset) - 50%));
+}
+.homeTitle .library-brand {
+  font-size: calc(20px + (var(--hero-size) - 20px) * var(--expanded));
+  letter-spacing: calc(-0.045em - 0.017em * var(--expanded));
+}
+.homeTitle .apollo-logo {
+  --nkzw-logo-size: calc(26px + (var(--hero-size) - 26px) * var(--expanded));
+  align-items: center;
+}
+.home .apolloHeader .nkzw-nakazawa {
+  transform: translateY(min(0px, var(--title-offset) - var(--apollo-header-height)));
+  opacity: clamp(0, (var(--expanded) - 0.2) * 3, 1);
+}
 @media (prefers-reduced-motion: no-preference) {
-  :is(.intro, .library-brand) .apollo-logo {
-    view-transition-name: apollo;
-  }
-  ::view-transition-group(apollo) {
-    animation-duration: 260ms;
-    animation-timing-function: cubic-bezier(0.2, 0, 0, 1);
-  }
   ::view-transition-old(root),
   ::view-transition-new(root) {
     animation-duration: 160ms;
   }
 }
 @media (prefers-reduced-motion: reduce) {
+  /* Let the full-size title scroll behind the header without zooming. */
+  .homeTitle {
+    transform: translateY(calc(var(--title-offset) - 50% - var(--title-scroll, 0px)));
+    clip-path: inset(calc(var(--title-scroll, 0px) - var(--apollo-header-height) / 2) -10% -25%);
+  }
+  .home .apolloHeader[data-scrolled] {
+    --header-opacity: 1;
+  }
   ::view-transition-group(*),
   ::view-transition-old(*),
   ::view-transition-new(*) {

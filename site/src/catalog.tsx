@@ -1,3 +1,4 @@
+import type { FeedbackTone } from '@nkzw/design';
 import {
   Avatar,
   Badge,
@@ -45,12 +46,27 @@ import { Markdown } from '@nkzw/design/markdown';
 import Stack, { VStack } from '@nkzw/stack';
 import { ArrowsOutSimpleIcon } from '@phosphor-icons/react/ArrowsOutSimple';
 import { BellIcon } from '@phosphor-icons/react/Bell';
+import { CardsIcon } from '@phosphor-icons/react/Cards';
+import { ChartLineIcon } from '@phosphor-icons/react/ChartLine';
+import { ChatCircleIcon } from '@phosphor-icons/react/ChatCircle';
+import { CompassIcon } from '@phosphor-icons/react/Compass';
 import { CopyIcon } from '@phosphor-icons/react/Copy';
+import { CursorClickIcon } from '@phosphor-icons/react/CursorClick';
 import { FloppyDiskIcon } from '@phosphor-icons/react/FloppyDisk';
 import { FolderIcon } from '@phosphor-icons/react/Folder';
 import { GearIcon } from '@phosphor-icons/react/Gear';
+import { ImagesIcon } from '@phosphor-icons/react/Images';
+import { LayoutIcon } from '@phosphor-icons/react/Layout';
+import { ListChecksIcon } from '@phosphor-icons/react/ListChecks';
+import { MagicWandIcon } from '@phosphor-icons/react/MagicWand';
+import { MagnifyingGlassIcon } from '@phosphor-icons/react/MagnifyingGlass';
+import { NotePencilIcon } from '@phosphor-icons/react/NotePencil';
 import { PlusIcon } from '@phosphor-icons/react/Plus';
+import { SlidersHorizontalIcon } from '@phosphor-icons/react/SlidersHorizontal';
+import { SquaresFourIcon } from '@phosphor-icons/react/SquaresFour';
 import { SwatchesIcon } from '@phosphor-icons/react/Swatches';
+import { TableIcon } from '@phosphor-icons/react/Table';
+import { TextTIcon } from '@phosphor-icons/react/TextT';
 import { Suspense, useState, type ReactNode } from 'react';
 import { profile } from '../examples/avatar.js';
 import { Loading } from '../examples/Loading.js';
@@ -148,7 +164,7 @@ function EditorDemo({
       ) : (
         <MarkdownEditor
           {...props}
-          ariaLabel="Release notes"
+          aria-label="Release notes"
           emoji={catalog === 'Off' ? false : catalog === 'Custom' ? reactions : undefined}
           onChange={set}
           toolbar={toolbar}
@@ -163,7 +179,7 @@ const pause = () => new Promise<void>((resolve) => setTimeout(resolve, 950));
 const motion = pick('none', 'subtle', 'playful', 'lift');
 const surface = pick('solid', 'glass');
 const tone = pick('default', 'success', 'danger');
-const variant = pick('outline', 'filled', 'inset');
+const variant = pick('outline', 'filled', 'inset', 'quiet');
 const layout = pick('stacked', 'inline');
 const labelAlign = pick('border', 'text');
 const disabled = false;
@@ -219,7 +235,7 @@ function NotificationDemo({
   actionLabel: string;
   children: string;
   dismissible: boolean;
-  tone: 'neutral' | 'success';
+  tone: FeedbackTone;
 }) {
   const [visible, setVisible] = useState(true);
   const props = { onDismiss: dismissible ? () => setVisible(false) : undefined, tone };
@@ -428,8 +444,11 @@ const gridVariants = [
   ['Four columns', { columns: 4, gap: 24 }],
 ] as const;
 
+// The sidebar, All index and packaged docs follow this order. Start with the page
+// structure, keep related controls together and lead with the strongest examples among peers.
 const examples = [
   {
+    Icon: LayoutIcon,
     items: [
       example(
         'Page',
@@ -439,6 +458,16 @@ const examples = [
           ['Wide', {}],
           ['Standard', { width: 'standard' }],
           ['Reading', { width: 'reading' }],
+        ],
+      ),
+      example(
+        'Box',
+        { as: pick('div', 'aside', 'article', 'section'), children: 'Reading list' },
+        (props) => <Box {...props} />,
+        [
+          ['Section', { as: 'section' }],
+          ['Article', { as: 'article', children: 'Release notes' }],
+          ['Aside', { as: 'aside', children: 'Related links' }],
         ],
       ),
       example('Grid', grid, (props) => <Tiles {...props} />, gridVariants),
@@ -478,36 +507,20 @@ const examples = [
           ['Reversed', { gap: 4, reverse: true }],
         ],
       ),
-      example(
-        'Box',
-        { as: pick('div', 'aside', 'article', 'section'), children: 'Reading list' },
-        (props) => <Box {...props} />,
-        [
-          ['Section', { as: 'section' }],
-          ['Article', { as: 'article', children: 'Release notes' }],
-          ['Aside', { as: 'aside', children: 'Related links' }],
-        ],
-      ),
       additions.Header,
-      additions.Footer,
       additions.PageHeader,
-      additions.SideSheet,
+      additions.Footer,
     ],
     title: 'Layout',
   },
   {
+    Icon: CompassIcon,
     items: [
-      additions.Breadcrumbs,
       additions.Tabs,
       additions.TabList,
+      additions.Breadcrumbs,
       additions.Disclosure,
       additions.Pagination,
-    ],
-    title: 'Navigation',
-  },
-
-  {
-    items: [
       example(
         'Settings',
         {
@@ -536,6 +549,392 @@ const examples = [
           ],
         ],
       ),
+    ],
+    title: 'Navigation',
+  },
+  {
+    Icon: CardsIcon,
+    items: [
+      example(
+        'Card',
+        { children: 'Reading list', motion, surface },
+        (props) => <Card {...props} />,
+        [
+          ['Subtle', { motion: 'subtle' }],
+          ['Playful', { children: 'Bookmarks', motion: 'playful', surface: 'glass' }],
+          ['Lift', { children: 'Saved articles', motion: 'lift' }],
+        ],
+      ),
+      example('CardGrid', grid, (props) => <Tiles {...props} cards />, gridVariants),
+      example(
+        'ProjectCard',
+        {
+          children: 'Compare colors across light and dark surfaces.',
+          icon: true,
+          motion: pick('lift', 'none', 'subtle', 'playful'),
+          surface,
+          title: 'Palette',
+          titleAs: pick('h2', 'h3', 'h4', 'h5', 'h6'),
+        },
+        ({ icon, ...props }) => (
+          <ProjectCard
+            {...props}
+            href="#card"
+            icon={icon ? <SwatchesIcon color="var(--nkzw-accent)" size={24} /> : null}
+          />
+        ),
+        [
+          ['Solid', {}],
+          [
+            'Glass',
+            {
+              children: 'Browse colors by hue and contrast.',
+              motion: 'playful',
+              surface: 'glass',
+              title: 'Swatches',
+            },
+          ],
+        ],
+      ),
+      additions.CardStack,
+      additions.ExpandableSurface,
+    ],
+    title: 'Cards',
+  },
+  {
+    Icon: CursorClickIcon,
+    items: [
+      example(
+        'Button',
+        {
+          appearance: pick('flat', 'raised', 'tinted'),
+          asyncAction: true,
+          children: 'Save changes',
+          disabled,
+          icon: pick('none', 'start', 'end', 'icon-only'),
+          motion,
+          shimmer: pick('none', ...shimmerVariants),
+          size: pick('medium', 'small', 'large'),
+          tone,
+          variant: pick('default', 'primary', 'quiet'),
+        },
+        ({ asyncAction, children, icon, shimmer, tone, variant, ...props }) => (
+          <Button
+            {...props}
+            action={asyncAction ? pause : undefined}
+            {...(icon === 'none'
+              ? { iconOnly: false as const }
+              : { icon: <FloppyDiskIcon />, iconOnly: icon === 'icon-only' })}
+            iconPosition={icon === 'end' ? 'end' : 'start'}
+            shimmer={shimmer === 'none' ? undefined : shimmer}
+            tone={tone === 'default' ? undefined : tone}
+            variant={variant === 'default' ? undefined : variant}
+          >
+            {children}
+          </Button>
+        ),
+        [
+          ['Flat', { children: 'Cancel' }],
+          ['Raised', { appearance: 'raised', children: 'Save', icon: 'start' }],
+          ['Tinted', { appearance: 'tinted', children: 'Continue', variant: 'primary' }],
+          ['Success', { children: 'Approve', tone: 'success' }],
+          ['Danger', { children: 'Delete', tone: 'danger' }],
+          ['Quiet', { children: 'Skip', variant: 'quiet' }],
+          ['Disabled', { children: 'Submit', disabled: true }],
+        ],
+      ),
+      additions.SplitButton,
+      example(
+        'CopyButton',
+        {
+          children: 'Copy',
+          iconOnly: false,
+          size: pick('medium', 'small', 'large'),
+          text: 'vp add @nkzw/design',
+          variant: pick('primary', 'quiet'),
+        },
+        (props) => <CopyButton {...props} />,
+        [
+          ['With label', {}],
+          ['Icon only', { iconOnly: true }],
+          ['Quiet', { variant: 'quiet' }],
+        ],
+      ),
+      additions.Toolbar,
+      example(
+        'CommandPalette',
+        {
+          descriptions: true,
+          empty: 'No matching commands',
+          placeholder: 'Find a command…',
+          shortcut: false,
+          shortcuts: true,
+        },
+        (props) => <CommandsDemo {...props} />,
+        [
+          ['With shortcuts', { shortcut: false }],
+          ['Labels only', { descriptions: false, shortcut: false, shortcuts: false }],
+        ],
+      ),
+      additions.KeyboardShortcuts,
+      additions.SelectiveUndo,
+      example(
+        'StableLabel',
+        { children: 'Copy', reserve: 'Copied' },
+        (props) => <StableDemo {...props} />,
+        [
+          ['Copy', {}],
+          ['Save', { children: 'Save', reserve: 'Saved' }],
+          ['Publish', { children: 'Publish', reserve: 'Published' }],
+        ],
+      ),
+    ],
+    title: 'Buttons & actions',
+  },
+  {
+    Icon: NotePencilIcon,
+    items: [
+      example(
+        'Field',
+        {
+          description: 'Shown to other members.',
+          error: '',
+          label: 'Display name',
+          labelAlign,
+          layout,
+          required: false,
+        },
+        ({ required, ...props }) => (
+          <Field {...props}>
+            {(input) => <TextField {...input} defaultValue="Hana Ito" required={required} />}
+          </Field>
+        ),
+        [
+          ['Description', {}],
+          ['Error', { description: '', error: 'This name is taken.' }],
+        ],
+      ),
+      example(
+        'Fieldset',
+        { disabled, labelAlign, layout, legend: 'Contact details' },
+        ({ layout, ...props }) => (
+          <Fieldset {...props}>
+            <Field label="Name" layout={layout}>
+              {(input) => <TextField {...input} defaultValue="Hana Ito" />}
+            </Field>
+            <Field label="Email" layout={layout}>
+              {(input) => <TextField {...input} placeholder="name@example.com" type="email" />}
+            </Field>
+          </Fieldset>
+        ),
+        [
+          ['Stacked', {}],
+          ['Inline', { layout: 'inline' }],
+        ],
+      ),
+      example(
+        'TextField',
+        {
+          disabled,
+          placeholder: 'Project name',
+          readOnly: false,
+          type: pick('text', 'email', 'password', 'search'),
+          variant,
+        },
+        (props) => <TextField {...props} aria-label="Project name" />,
+        [
+          ['Outline', {}],
+          ['Filled', { variant: 'filled' }],
+          ['Inset', { variant: 'inset' }],
+        ],
+      ),
+      example(
+        'Textarea',
+        {
+          autoGrow: true,
+          disabled,
+          placeholder: 'Leave a comment…',
+          readOnly: false,
+          rows: pick(4, 2, 6, 8),
+          variant,
+        },
+        (props) => <Textarea {...props} aria-label="Comment" />,
+        [
+          ['Auto-grow', {}],
+          ['Fixed height', { autoGrow: false }],
+        ],
+      ),
+      example(
+        'NumberInput',
+        {
+          decimal: false,
+          disabled,
+          placeholder: '100',
+          readOnly: false,
+          signed: false,
+          size: pick(3, 5, 8),
+          variant,
+        },
+        (props) => <NumberInput {...props} aria-label="Quantity" />,
+        [
+          ['Whole number', {}],
+          ['Decimal', { decimal: true, placeholder: '12.50', size: 5 }],
+          ['Signed', { placeholder: '-10', signed: true }],
+        ],
+      ),
+      additions.DatePicker,
+      additions.FileUpload,
+      additions.ValidationSummary,
+    ],
+    title: 'Fields & forms',
+  },
+  {
+    Icon: ListChecksIcon,
+    items: [
+      example(
+        'Checkbox',
+        { checked: true, disabled, label: 'Include comments', required: false },
+        (props, set) => <Checkbox {...props} onChange={(v) => set('checked', v)} />,
+        [
+          ['Checked', {}],
+          ['Unchecked', { checked: false, label: 'Include replies' }],
+          ['Disabled', { disabled: true, label: 'Include drafts' }],
+        ],
+      ),
+      example(
+        'Switch',
+        { asyncAction: false, checked: true, disabled, label: 'Wrap long lines' },
+        ({ asyncAction, ...props }, set) =>
+          asyncAction ? (
+            <Switch
+              {...props}
+              action={async (checked) => {
+                await pause();
+                set('checked', checked);
+              }}
+            />
+          ) : (
+            <Switch {...props} onChange={(v) => set('checked', v)} />
+          ),
+        [
+          ['On', {}],
+          ['Off', { checked: false, label: 'Show line numbers' }],
+          ['Disabled', { disabled: true, label: 'Auto save' }],
+        ],
+      ),
+      additions.RadioGroup,
+      example(
+        'SegmentedControl',
+        {
+          disabled,
+          value: pick('Week', 'Day', 'Month'),
+          variant: pick('inset', 'bordered', 'accent'),
+          wide: false,
+        },
+        (props, set) => (
+          <SegmentedControl
+            {...props}
+            label="Range"
+            onChange={(value) => set('value', value as typeof props.value)}
+            options={options}
+          />
+        ),
+        [
+          ['Inset', {}],
+          ['Bordered', { value: 'Day', variant: 'bordered' }],
+          ['Accent', { value: 'Month', variant: 'accent' }],
+          ['Wide', { wide: true }],
+        ],
+      ),
+      example(
+        'Select',
+        {
+          disabled,
+          value: pick('Day', 'Week', 'Month'),
+          variant,
+        },
+        (props, set) => (
+          <Select
+            {...props}
+            aria-label="Range"
+            onChange={(v) => set('value', v as typeof props.value)}
+          >
+            {options.map(({ label }) => (
+              <option key={label}>{label}</option>
+            ))}
+          </Select>
+        ),
+        [
+          ['Outline', {}],
+          ['Filled', { value: 'Week', variant: 'filled' }],
+          ['Quiet', { value: 'Month', variant: 'quiet' }],
+        ],
+      ),
+      additions.MultiSelect,
+      example(
+        'TagInput',
+        {
+          disabled,
+          placeholder: 'Add a tag…',
+          readOnly: false,
+          variant: pick('soft', 'outline', 'color'),
+        },
+        (props) => <Tags {...props} label="Topics" />,
+        [
+          ['Soft', {}],
+          ['Outline', { variant: 'outline' }],
+          ['Color', { variant: 'color' }],
+        ],
+      ),
+    ],
+    title: 'Choices',
+  },
+  {
+    Icon: MagnifyingGlassIcon,
+    items: [
+      additions.Search,
+      additions.SearchField,
+      example(
+        'Typeahead',
+        {
+          clearable: true,
+          disabled,
+          icon: true,
+          placeholder: 'Find a person…',
+          readOnly: false,
+          variant,
+        },
+        (props) => (
+          <Typeahead
+            {...people}
+            {...props}
+            emptyResult="No matching people"
+            inputProps={{ 'aria-label': 'Find a person' }}
+          />
+        ),
+        [
+          ['Outline', {}],
+          ['Filled', { variant: 'filled' }],
+          ['Inset', { icon: false, variant: 'inset' }],
+          ['Quiet', { icon: false, variant: 'quiet' }],
+        ],
+      ),
+    ],
+    title: 'Search',
+  },
+  {
+    Icon: SlidersHorizontalIcon,
+    items: [
+      additions.Slider,
+      additions.Scrubber,
+      additions.DirectManipulation,
+      additions.ElasticBudget,
+    ],
+    title: 'Adjustments',
+  },
+  {
+    Icon: SquaresFourIcon,
+    items: [
       example(
         'Dialog',
         {
@@ -571,21 +970,7 @@ const examples = [
           ],
         ],
       ),
-      example(
-        'CommandPalette',
-        {
-          descriptions: true,
-          empty: 'No matching commands',
-          placeholder: 'Find a command…',
-          shortcut: true,
-          shortcuts: true,
-        },
-        (props) => <CommandsDemo {...props} />,
-        [
-          ['With shortcuts', { shortcut: false }],
-          ['Labels only', { descriptions: false, shortcut: false, shortcuts: false }],
-        ],
-      ),
+      additions.SideSheet,
       example(
         'DropdownMenu',
         {
@@ -603,6 +988,7 @@ const examples = [
           ['End aligned', { align: 'end', label: 'More' }],
         ],
       ),
+      additions.Popover,
       example(
         'Tooltip',
         {
@@ -626,16 +1012,28 @@ const examples = [
           ],
         ],
       ),
-      additions.KeyboardShortcuts,
-      additions.Popover,
-      additions.SelectiveUndo,
-      additions.Toolbar,
-      additions.SplitButton,
     ],
-    title: 'App controls',
+    title: 'Overlays',
   },
   {
+    Icon: ChatCircleIcon,
     items: [
+      example(
+        'Notification',
+        {
+          actionLabel: '',
+          children: 'Changes merged',
+          dismissible: true,
+          tone: pick('neutral', 'success', 'danger', 'note', 'warning'),
+        },
+        (props) => <NotificationDemo key={JSON.stringify(props)} {...props} />,
+        [
+          ['Neutral', {}],
+          ['With action', { actionLabel: 'Undo', children: 'Project archived' }],
+          ['Success', { actionLabel: 'Refresh', children: 'New changes', tone: 'success' }],
+        ],
+      ),
+      additions.Notice,
       example(
         'Note',
         {
@@ -671,340 +1069,25 @@ const examples = [
           ['Compact', { children: 'Check the target branch before merging.', tone: 'warning' }],
         ],
       ),
+      additions.Progress,
+      additions.EmptyState,
       example(
-        'Notification',
-        {
-          actionLabel: '',
-          children: 'Changes merged',
-          dismissible: true,
-          tone: pick('neutral', 'success'),
-        },
-        (props) => <NotificationDemo key={JSON.stringify(props)} {...props} />,
+        'Badge',
+        { children: 'Published', tone, variant: pick('soft', 'outline') },
+        ({ tone, ...props }) => <Badge {...props} tone={tone === 'default' ? undefined : tone} />,
         [
-          ['Neutral', {}],
-          ['With action', { actionLabel: 'Undo', children: 'Project archived' }],
-          ['Success', { actionLabel: 'Refresh', children: 'New changes', tone: 'success' }],
+          ['Soft', { children: 'Draft' }],
+          ['Outline', { children: 'Private', variant: 'outline' }],
+          ['Success', { tone: 'success' }],
+          ['Danger', { children: 'Failed', tone: 'danger' }],
         ],
       ),
-      additions.Notice,
-      additions.EmptyState,
-      additions.Progress,
     ],
     title: 'Feedback',
   },
-
   {
+    Icon: TextTIcon,
     items: [
-      additions.CardStack,
-      additions.ExpandableSurface,
-      example('CardGrid', grid, (props) => <Tiles {...props} cards />, gridVariants),
-      example(
-        'Card',
-        { children: 'Reading list', motion, surface },
-        (props) => <Card {...props} />,
-        [
-          ['Subtle', { motion: 'subtle' }],
-          ['Playful', { children: 'Bookmarks', motion: 'playful', surface: 'glass' }],
-          ['Lift', { children: 'Saved articles', motion: 'lift' }],
-        ],
-      ),
-      example(
-        'ProjectCard',
-        {
-          children: 'Compare colors across light and dark surfaces.',
-          icon: true,
-          motion: pick('lift', 'none', 'subtle', 'playful'),
-          surface,
-          title: 'Palette',
-          titleAs: pick('h2', 'h3', 'h4', 'h5', 'h6'),
-        },
-        ({ icon, ...props }) => (
-          <ProjectCard
-            {...props}
-            href="#card"
-            icon={icon ? <SwatchesIcon color="var(--nkzw-accent)" size={24} /> : null}
-          />
-        ),
-        [
-          ['Solid', {}],
-          [
-            'Glass',
-            {
-              children: 'Browse colors by hue and contrast.',
-              motion: 'playful',
-              surface: 'glass',
-              title: 'Swatches',
-            },
-          ],
-        ],
-      ),
-    ],
-    title: 'Cards',
-  },
-  {
-    items: [
-      additions.Image,
-      additions.ImageAccent,
-      additions.ImageAtmosphere,
-      additions.ComparisonLens,
-      additions.SharedFraming,
-      additions.ExplodedView,
-    ],
-    title: 'Images',
-  },
-  {
-    items: [
-      example(
-        'Fieldset',
-        { disabled, labelAlign, layout, legend: 'Contact details' },
-        ({ layout, ...props }) => (
-          <Fieldset {...props}>
-            <Field label="Name" layout={layout}>
-              {(input) => <TextField {...input} defaultValue="Hana Ito" />}
-            </Field>
-            <Field label="Email" layout={layout}>
-              {(input) => <TextField {...input} placeholder="name@example.com" type="email" />}
-            </Field>
-          </Fieldset>
-        ),
-        [
-          ['Stacked', {}],
-          ['Inline', { layout: 'inline' }],
-        ],
-      ),
-      example(
-        'Field',
-        {
-          description: 'Shown to other members.',
-          error: '',
-          label: 'Display name',
-          labelAlign,
-          layout,
-          required: false,
-        },
-        ({ required, ...props }) => (
-          <Field {...props}>
-            {(input) => <TextField {...input} defaultValue="Hana Ito" required={required} />}
-          </Field>
-        ),
-        [
-          ['Description', {}],
-          ['Error', { description: '', error: 'This name is taken.' }],
-        ],
-      ),
-      example(
-        'TextField',
-        {
-          disabled,
-          placeholder: 'Project name',
-          readOnly: false,
-          type: pick('text', 'email', 'password', 'search'),
-          variant,
-        },
-        (props) => <TextField {...props} aria-label="Project name" />,
-        [
-          ['Outline', {}],
-          ['Filled', { variant: 'filled' }],
-          ['Inset', { variant: 'inset' }],
-        ],
-      ),
-      example(
-        'NumberInput',
-        {
-          decimal: false,
-          disabled,
-          placeholder: '100',
-          readOnly: false,
-          signed: false,
-          size: pick(3, 5, 8),
-          variant,
-        },
-        (props) => <NumberInput {...props} aria-label="Quantity" />,
-        [
-          ['Whole number', {}],
-          ['Decimal', { decimal: true, placeholder: '12.50', size: 5 }],
-          ['Signed', { placeholder: '-10', signed: true }],
-        ],
-      ),
-      example(
-        'Textarea',
-        {
-          autoGrow: true,
-          disabled,
-          placeholder: 'Leave a comment…',
-          readOnly: false,
-          rows: pick(4, 2, 6, 8),
-        },
-        (props) => <Textarea {...props} aria-label="Comment" />,
-        [
-          ['Auto-grow', {}],
-          ['Fixed height', { autoGrow: false }],
-        ],
-      ),
-      example(
-        'MarkdownEditor',
-        {
-          catalog: pick('GitHub', 'Custom', 'Off'),
-          headingMarkers: pick('auto', 'inline', 'hanging'),
-          ligatures: true,
-          placeholder: 'Write a note…',
-          readOnly: false,
-          spellCheck: true,
-          toolbar: true,
-          variant: pick('embedded', 'plain'),
-          view: pick('Document', 'Markdown'),
-        },
-        (props, set, live) => (
-          <EditorDemo {...props} onViewChange={live ? (view) => set('view', view) : undefined} />
-        ),
-        [
-          ['Document', {}],
-          ['Markdown', { view: 'Markdown' }],
-        ],
-      ),
-      example(
-        'EmojiPicker',
-        { custom: false, disabled, iconOnly: false },
-        (props) => <EmojiDemo {...props} />,
-        [
-          ['GitHub', {}],
-          ['Custom', { custom: true }],
-          ['Icon only', { iconOnly: true }],
-        ],
-      ),
-      example(
-        'Typeahead',
-        {
-          clearable: true,
-          disabled,
-          placeholder: 'Find a person…',
-          readOnly: false,
-          variant: pick('with-icon', 'plain', 'filled'),
-        },
-        (props) => (
-          <Typeahead
-            {...people}
-            {...props}
-            emptyResult="No matching people"
-            inputProps={{ 'aria-label': 'Find a person' }}
-          />
-        ),
-        [
-          ['With icon', {}],
-          ['Plain', { clearable: false, variant: 'plain' }],
-          ['Filled', { variant: 'filled' }],
-        ],
-      ),
-      example(
-        'TagInput',
-        {
-          disabled,
-          placeholder: 'Add a tag…',
-          readOnly: false,
-          variant: pick('soft', 'outline', 'color'),
-        },
-        (props) => <Tags {...props} label="Topics" />,
-        [
-          ['Soft', {}],
-          ['Outline', { variant: 'outline' }],
-          ['Color', { variant: 'color' }],
-        ],
-      ),
-      example(
-        'Select',
-        {
-          disabled,
-          value: pick('Day', 'Week', 'Month'),
-          variant: pick('outline', 'filled', 'quiet'),
-        },
-        (props, set) => (
-          <Select
-            {...props}
-            aria-label="Range"
-            onChange={(v) => set('value', v as typeof props.value)}
-          >
-            {options.map(({ label }) => (
-              <option key={label}>{label}</option>
-            ))}
-          </Select>
-        ),
-        [
-          ['Outline', {}],
-          ['Filled', { value: 'Week', variant: 'filled' }],
-          ['Quiet', { value: 'Month', variant: 'quiet' }],
-        ],
-      ),
-      example(
-        'SegmentedControl',
-        {
-          disabled,
-          value: pick('Week', 'Day', 'Month'),
-          variant: pick('inset', 'bordered', 'accent'),
-          wide: false,
-        },
-        (props, set) => (
-          <SegmentedControl
-            {...props}
-            label="Range"
-            onChange={(value) => set('value', value as typeof props.value)}
-            options={options}
-          />
-        ),
-        [
-          ['Inset', {}],
-          ['Bordered', { value: 'Day', variant: 'bordered' }],
-          ['Accent', { value: 'Month', variant: 'accent' }],
-          ['Wide', { wide: true }],
-        ],
-      ),
-      example(
-        'Checkbox',
-        { checked: true, disabled, label: 'Include comments', required: false },
-        (props, set) => <Checkbox {...props} onChange={(v) => set('checked', v)} />,
-        [
-          ['Checked', {}],
-          ['Unchecked', { checked: false, label: 'Include replies' }],
-          ['Disabled', { disabled: true, label: 'Include drafts' }],
-        ],
-      ),
-      example(
-        'Switch',
-        { asyncAction: false, checked: true, disabled, label: 'Wrap long lines' },
-        ({ asyncAction, ...props }, set) =>
-          asyncAction ? (
-            <Switch
-              {...props}
-              action={async (checked) => {
-                await pause();
-                set('checked', checked);
-              }}
-            />
-          ) : (
-            <Switch {...props} onChange={(v) => set('checked', v)} />
-          ),
-        [
-          ['On', {}],
-          ['Off', { checked: false, label: 'Show line numbers' }],
-          ['Disabled', { disabled: true, label: 'Auto save' }],
-        ],
-      ),
-      additions.SearchField,
-      additions.RadioGroup,
-      additions.MultiSelect,
-      additions.DirectManipulation,
-      additions.ElasticBudget,
-      additions.Scrubber,
-      additions.Slider,
-      additions.FileUpload,
-      additions.DatePicker,
-      additions.ValidationSummary,
-    ],
-    title: 'Forms',
-  },
-  {
-    items: [
-      additions.AnimatedNumber,
-      additions.InteractiveEquation,
       example(
         'Markdown',
         {
@@ -1039,95 +1122,44 @@ const examples = [
         ],
       ),
       additions.CodeBlock,
-      additions.Tree,
-      additions.DataTable,
-      additions.SortableTable,
-      additions.DataGrid,
-    ],
-    title: 'Data',
-  },
-  {
-    items: [
-      additions.LineChart,
-      additions.LinkedExploration,
-      additions.StackedArea,
-      additions.RankedBars,
-      additions.Histogram,
-      additions.ChangeChart,
-      additions.ScatterPlot,
-    ],
-    title: 'Charts',
-  },
-
-  {
-    items: [
       example(
-        'Button',
+        'MarkdownEditor',
         {
-          appearance: pick('flat', 'raised', 'tinted'),
-          asyncAction: true,
-          children: 'Save changes',
-          disabled,
-          icon: pick('none', 'start', 'end', 'icon-only'),
-          motion,
-          shimmer: pick('none', ...shimmerVariants),
-          tone,
-          variant: pick('default', 'primary', 'quiet'),
+          catalog: pick('GitHub', 'Custom', 'Off'),
+          headingMarkers: pick('auto', 'inline', 'hanging'),
+          ligatures: true,
+          placeholder: 'Write a note…',
+          readOnly: false,
+          spellCheck: true,
+          toolbar: true,
+          variant: pick('embedded', 'plain'),
+          view: pick('Document', 'Markdown'),
         },
-        ({ asyncAction, children, icon, shimmer, tone, variant, ...props }) => (
-          <Button
-            {...props}
-            action={asyncAction ? pause : undefined}
-            {...(icon === 'none'
-              ? { iconOnly: false as const }
-              : { icon: <FloppyDiskIcon />, iconOnly: icon === 'icon-only' })}
-            iconPosition={icon === 'end' ? 'end' : 'start'}
-            shimmer={shimmer === 'none' ? undefined : shimmer}
-            tone={tone === 'default' ? undefined : tone}
-            variant={variant === 'default' ? undefined : variant}
-          >
-            {children}
-          </Button>
+        (props, set, live) => (
+          <EditorDemo {...props} onViewChange={live ? (view) => set('view', view) : undefined} />
         ),
         [
-          ['Flat', { children: 'Cancel' }],
-          ['Raised', { appearance: 'raised', children: 'Save', icon: 'start' }],
-          ['Tinted', { appearance: 'tinted', children: 'Continue', variant: 'primary' }],
-          ['Success', { children: 'Approve', tone: 'success' }],
-          ['Danger', { children: 'Delete', tone: 'danger' }],
-          ['Quiet', { children: 'Skip', variant: 'quiet' }],
-          ['Disabled', { children: 'Submit', disabled: true }],
+          ['Document', {}],
+          ['Markdown', { view: 'Markdown' }],
         ],
       ),
       example(
-        'CopyButton',
-        {
-          children: 'Copy',
-          text: 'vp add @nkzw/design',
-          variant: pick('with-label', 'icon-only', 'quiet'),
-        },
-        (props) => <CopyButton {...props} />,
+        'EmojiPicker',
+        { custom: false, disabled, iconOnly: false },
+        (props) => <EmojiDemo {...props} />,
         [
-          ['With label', {}],
-          ['Icon only', { variant: 'icon-only' }],
-          ['Quiet', { variant: 'quiet' }],
-        ],
-      ),
-      example(
-        'StableLabel',
-        { children: 'Copy', reserve: 'Copied' },
-        (props) => <StableDemo {...props} />,
-        [
-          ['Copy', {}],
-          ['Save', { children: 'Save', reserve: 'Saved' }],
-          ['Publish', { children: 'Publish', reserve: 'Published' }],
+          ['GitHub', {}],
+          ['Custom', { custom: true }],
+          ['Icon only', { iconOnly: true }],
         ],
       ),
     ],
-    title: 'Buttons',
+    title: 'Text & code',
   },
   {
+    Icon: ImagesIcon,
     items: [
+      additions.Image,
       example(
         'Avatar',
         {
@@ -1147,17 +1179,43 @@ const examples = [
           ['Color', { variant: 'color' }],
         ],
       ),
-      example(
-        'Badge',
-        { children: 'Published', tone, variant: pick('soft', 'outline') },
-        ({ tone, ...props }) => <Badge {...props} tone={tone === 'default' ? undefined : tone} />,
-        [
-          ['Soft', { children: 'Draft' }],
-          ['Outline', { children: 'Private', variant: 'outline' }],
-          ['Success', { tone: 'success' }],
-          ['Danger', { children: 'Failed', tone: 'danger' }],
-        ],
-      ),
+      additions.ComparisonLens,
+      additions.SharedFraming,
+      additions.ExplodedView,
+      additions.ImageAccent,
+      additions.ImageAtmosphere,
+    ],
+    title: 'Images',
+  },
+  {
+    Icon: TableIcon,
+    items: [
+      additions.DataGrid,
+      additions.DataTable,
+      additions.SortableTable,
+      additions.FilterInput,
+      additions.Tree,
+    ],
+    title: 'Tables & trees',
+  },
+  {
+    Icon: ChartLineIcon,
+    items: [
+      additions.LineChart,
+      additions.StackedArea,
+      additions.ChangeChart,
+      additions.RankedBars,
+      additions.LinkedExploration,
+      additions.ScatterPlot,
+      additions.Histogram,
+      additions.InteractiveEquation,
+      additions.AnimatedNumber,
+    ],
+    title: 'Charts',
+  },
+  {
+    Icon: MagicWandIcon,
+    items: [
       example(
         'Holo',
         {
@@ -1200,7 +1258,7 @@ const examples = [
       ),
       additions.GenerativeMark,
     ],
-    title: 'Details',
+    title: 'Effects',
   },
 ];
 

@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 export function Demo({
   label,
-  narrow,
   variant,
+  wide,
 }: {
   label: string;
-  narrow: boolean;
   variant: 'segmented' | 'underline';
+  wide: boolean;
 }) {
   const [view, setView] = useState('week');
   return (
@@ -19,10 +19,10 @@ export function Demo({
         { label: 'Month', value: 'month' },
       ]}
       label={label}
-      narrow={narrow}
       onChange={setView}
       value={view}
       variant={variant}
+      wide={wide}
     />
   );
 }

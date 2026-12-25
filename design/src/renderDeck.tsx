@@ -2,6 +2,7 @@ import { slidesToComponent } from '@nkzw/remdx';
 import { useState } from 'react';
 import { createRoot, type Root } from 'react-dom/client';
 import { Themes, slideTransition } from './deckTheme.js';
+import { useMessages } from './locale.js';
 import { Select } from './Select.js';
 
 export type Appearance = 'auto' | 'light' | 'dark';
@@ -11,11 +12,13 @@ export type DeckOptions = {
 };
 
 function AppearancePicker({ initial }: { initial: Appearance }) {
+  const m = useMessages();
+
   const [appearance, setAppearance] = useState(initial);
   return (
     <aside className="nkzw-deck-appearance" data-nkzw={appearance}>
       <Select
-        aria-label="Appearance"
+        aria-label={m.appearance}
         onChange={(value) => {
           if (value === 'auto' || value === 'light' || value === 'dark') {
             document.documentElement.dataset.nkzwRemdx = value;
@@ -29,9 +32,9 @@ function AppearancePicker({ initial }: { initial: Appearance }) {
         }}
         value={appearance}
       >
-        <option value="auto">System</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
+        <option value="auto">{m.system}</option>
+        <option value="light">{m.light}</option>
+        <option value="dark">{m.dark}</option>
       </Select>
     </aside>
   );

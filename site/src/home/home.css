@@ -7,11 +7,27 @@
 .home {
   position: relative;
   isolation: isolate;
+  --hero-size: clamp(62px, 8.6cqw, 114px);
   min-height: 100%;
-  background: light-dark(#fdfdfd, #101013);
+  --home-background: light-dark(#fdfdfd, #101013);
+  background: var(--home-background);
   letter-spacing: -0.02em;
   overflow: clip;
   container-type: inline-size;
+}
+/* Soften the moving artwork behind the controls until the sticky backdrop takes over. */
+.home .apolloHeader::after {
+  content: '';
+  position: absolute;
+  inset: 0 0 -85%;
+  z-index: -1;
+  pointer-events: none;
+  opacity: calc(1 - var(--header-opacity));
+  background: linear-gradient(
+    var(--home-background) 5%,
+    color-mix(in srgb, var(--home-background) 82%, transparent) 36%,
+    transparent
+  );
 }
 /* Reserve the server layout until preferences and fonts settle. Fail open if hydration stalls. */
 @media (scripting: enabled) {
@@ -27,8 +43,8 @@
     visibility: visible;
   }
 }
-.home :is(#start, #agent-skills, #examples) {
-  scroll-margin-block-start: var(--nkzw-space-24);
+.home :is(#start, #agent-skills, #components, #examples, #examples > h2, main :focus-visible) {
+  scroll-margin-block-start: calc(var(--apollo-header-height) + var(--nkzw-space-24));
 }
 .home :is(h1, h2, p) {
   margin: 0;
@@ -41,9 +57,8 @@
 }
 .homeWrap {
   margin: auto;
-  max-width: 1136px;
-  padding: 0 6cqw 64px;
-  box-sizing: content-box;
+  width: var(--apollo-content-width);
+  padding-block-end: 64px;
 }
 .sky {
   position: absolute;
@@ -73,17 +88,7 @@
   align-items: center;
 }
 .intro {
-  padding: clamp(26px, 3cqw, 56px) 0 clamp(32px, 3.5cqw, 54px);
-}
-.intro h1 {
-  font-size: clamp(62px, 8.6cqw, 114px);
-  line-height: 1;
-  letter-spacing: -0.062em;
-  font-weight: 685;
-}
-.intro .apollo-logo {
-  --nkzw-logo-size: 1em;
-  align-items: center;
+  padding-block: calc(var(--apollo-header-height) / 2 + var(--hero-size)) clamp(32px, 3.5cqw, 54px);
 }
 .intro p {
   margin: 18px 0 24px;
@@ -169,9 +174,6 @@
   outline-offset: 2px;
 }
 @container (max-width:780px) {
-  .homeWrap {
-    padding-inline: 4cqw;
-  }
   .intro p {
     font-size: 18px;
     max-width: 21em;
@@ -185,12 +187,6 @@
   }
 }
 @container (max-width:530px) {
-  .intro {
-    padding-block: 34px;
-  }
-  .intro h1 {
-    font-size: clamp(48px, 14cqw, 68px);
-  }
   .intro p {
     font-size: 17px;
     margin: 12px 0 20px;
@@ -209,14 +205,13 @@
     height: 23px;
   }
 }
-.home .intro .nkzw-holo {
-  overflow-wrap: normal;
+@media (width <= 530px) {
+  .home {
+    --hero-size: clamp(48px, 14cqw, 68px);
+  }
 }
 .home .sky .silk {
   filter: saturate(1.24);
-}
-.home .intro .nkzw-holo > span::before {
-  background-clip: border-box;
 }
 .home .switcher label:nth-child(3) img {
   image-rendering: pixelated;
@@ -447,10 +442,6 @@ body {
 }
 .home .switcher label > .reviewIcon {
   color: light-dark(#8151d4, #d8adff);
-}
-#examples,
-#examples > h2 {
-  scroll-margin-top: 24px;
 }
 /* Keep one keyboard group, with breaks between apps, agent workflows and tools. */
 @container (width >= 720px) {

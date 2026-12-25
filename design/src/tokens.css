@@ -80,6 +80,8 @@
       --nkzw-orange-surface: light-dark(#fff0d7, #523b1f);
       --nkzw-orange-text: light-dark(#955411, #ffc986);
       --nkzw-on-primary: light-dark(#111, #19191d);
+      --nkzw-warning: light-dark(#875000, #ffda71);
+      --nkzw-info: light-dark(#005ecd, #93beff);
       --nkzw-success: light-dark(#1f7a44, #6fd094);
       --nkzw-danger: light-dark(#a33a3a, #ee8080);
     }

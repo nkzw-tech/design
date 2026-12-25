@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { useMessages, useLocale } from './locale.js';
 import '#styles/tokens';
 import '#styles/charts';
 
@@ -24,8 +25,10 @@ export type ScatterPlotProps = ChartProps & {
   xUnit: string;
 };
 
-const fmt = (n: number) =>
-  Number(n.toPrecision(5)).toLocaleString('en-US', { maximumSignificantDigits: 5 });
+function useFormat() {
+  const { locale } = useLocale();
+  return new Intl.NumberFormat(locale, { maximumSignificantDigits: 5 }).format;
+}
 const colors = [
   'var(--nkzw-accent)',
   'light-dark(#a45719,#ffb56e)',
@@ -39,17 +42,20 @@ function Frame({
   title,
   unit,
 }: ChartProps & { children: ReactNode; empty: boolean }) {
+  const m = useMessages();
+
   return (
     <figure className="nkzw-chart">
       <figcaption>
         <strong>{title}</strong>
         {unit && <span>{unit}</span>}
       </figcaption>
-      {empty ? <span>No data</span> : children}
+      {empty ? <span>{m.noData}</span> : children}
     </figure>
   );
 }
 export function RankedBars({ descending = false, items, ...props }: RankedBarsProps) {
+  const fmt = useFormat();
   const sorted = items.toSorted((a, b) => (descending ? -1 : 1) * (a.value - b.value));
   const min = Math.min(0, ...sorted.map((item) => item.value)),
     max = Math.max(0, ...sorted.map((item) => item.value));
@@ -81,6 +87,13 @@ export function RankedBars({ descending = false, items, ...props }: RankedBarsPr
   );
 }
 export function ChangeChart({ items, lowerIsBetter = true, ...props }: ChangeChartProps) {
+  const fmt = useFormat();
+  const { locale } = useLocale();
+  const percent = new Intl.NumberFormat(locale, {
+    maximumSignificantDigits: 5,
+    signDisplay: 'exceptZero',
+    style: 'percent',
+  });
   const rows = items.map(({ after, before, label }) => ({
     after,
     before,
@@ -101,7 +114,7 @@ export function ChangeChart({ items, lowerIsBetter = true, ...props }: ChangeCha
                 <span>
                   {fmt(before)} → {fmt(after)}
                 </span>
-                <b>{delta === null ? '—' : (delta > 0 ? '+' : '') + fmt(delta) + '%'}</b>
+                <b>{delta === null ? '—' : percent.format(delta / 100)}</b>
               </div>
               <div className="nkzw-rank-track nkzw-change">
                 <span
@@ -159,6 +172,9 @@ function Plot({
   min?: number;
   start: string;
 }) {
+  const fmt = useFormat();
+  const m = useMessages();
+
   const ref = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(320);
   const [index, setIndex] = useState<number>();
@@ -238,7 +254,7 @@ function Plot({
                 strokeDasharray="4 3"
               />
               <text className="nkzw-budget" textAnchor="end" x={w} y={y(limit) - 5}>
-                Limit {fmt(limit)}
+                {m.limit(fmt(limit))}
               </text>
             </g>
           )}
@@ -263,6 +279,7 @@ function Plot({
   );
 }
 function Trend({ labels, limit, series, stacked, ...props }: SeriesProps & { stacked: boolean }) {
+  const fmt = useFormat();
   const count = series.length ? Math.min(labels.length, ...series.map((s) => s.values.length)) : 0;
   const names = labels.slice(0, count);
   const totals = names.map(() => 0);
@@ -351,6 +368,9 @@ export function StackedArea(props: SeriesProps) {
 }
 
 export function Histogram({ bins = 8, values, ...props }: HistogramProps) {
+  const fmt = useFormat();
+  const m = useMessages();
+
   const samples = values.filter(Number.isFinite);
   const min = samples.reduce((a, b) => Math.min(a, b), Infinity);
   const max = samples.reduce((a, b) => Math.max(a, b), -Infinity);
@@ -381,7 +401,7 @@ export function Histogram({ bins = 8, values, ...props }: HistogramProps) {
               />
             )),
             points: buckets.map((n, i) => ({
-              text: range(i) + ' ' + (props.unit ?? '') + ' · ' + n + ' samples',
+              text: range(i) + ' ' + (props.unit ?? '') + ' · ' + m.samples(fmt(n)),
               x: (i + 0.5) * size,
               y: y(n),
             })),
@@ -396,6 +416,7 @@ export function Histogram({ bins = 8, values, ...props }: HistogramProps) {
   );
 }
 export function ScatterPlot({ limit, points, xUnit, ...props }: ScatterPlotProps) {
+  const fmt = useFormat();
   let minX = 0,
     maxX = 0,
     minY = 0,

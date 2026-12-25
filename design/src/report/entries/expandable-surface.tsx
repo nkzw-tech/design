@@ -1,11 +1,11 @@
-import { createRoot } from 'react-dom/client';
 import { ExpandableSurface } from '../../ExpandableSurface.js';
 import { images } from '../images.js';
+import { createReportRoot } from '../root.js';
 
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-expandable-surface]')) {
   const items = images(element);
   if (items.length) {
-    createRoot(element).render(
+    createReportRoot(element).render(
       <ExpandableSurface
         backLabel={element.dataset.backLabel}
         items={items}

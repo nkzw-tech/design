@@ -17,7 +17,10 @@ const motion: Row = [
   'Hover and press behavior with a reduced motion fallback.',
 ];
 const surface: Row = ['surface', 'solid | glass', 'Use glass over a visible background.'];
-const tone: Row = ['tone', 'success | danger', 'Omit for a neutral action.'];
+const tone: Row = ['tone', 'neutral | success | danger', 'Defaults to neutral.'];
+const feedbackTones = 'neutral | success | danger | note | warning';
+const fieldVariant: Row = ['variant', 'outline | filled | inset | quiet', 'Defaults to outline.'];
+const buttonSize: Row = ['size', 'small | medium | large', 'Medium follows the inherited density.'];
 const disabled: Row = ['disabled', 'boolean', 'Prevents interaction.'];
 const input: Array<Row> = [
   ['placeholder', 'string', 'Keep a visible label when the value replaces the hint.'],
@@ -176,7 +179,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['label', 'string', 'Accessible name for the navigation landmark.'],
   ],
   Button: [
-    ['size', 'small | large', 'Override the inherited density for a single action.'],
+    buttonSize,
     [
       'type',
       'button | submit | reset',
@@ -292,8 +295,9 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['copiedLabel', 'string', 'Confirmation after copying.'],
     ['text', 'string · required', 'Content to copy.'],
     ['children', 'string', 'Defaults to Copy.'],
-    ['variant', 'with-label | icon-only | quiet', 'Defaults to with-label.'],
-    ['iconOnly', 'boolean', 'Keep the name available to screen readers.'],
+    ['variant', 'primary | quiet', 'Defaults to primary.'],
+    ['iconOnly', 'boolean', 'Hide the label while preserving its accessible name.'],
+    buttonSize,
     [
       'action',
       'Action<string>',
@@ -309,7 +313,39 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       '(item: T, name: string) => void',
       'Enable the first column editor. Press Enter to commit or Escape to cancel.',
     ],
-    ['summary', '(selected: T[]) => ReactNode', 'Render totals below the grid.'],
+    [
+      'summary',
+      '(selected: T[], visible: readonly T[]) => ReactNode',
+      'Render totals below the grid.',
+    ],
+    ['search', 'SearchQuery', 'Match filter tokens to column keys and free text to cell values.'],
+    [
+      'columns[].filter',
+      'FilterOptions',
+      'Enable a quick filter with options or numeric thresholds.',
+    ],
+    [
+      'filterPlacement',
+      'toolbar | header',
+      'Show filters in a toolbar by default or beside each column name.',
+    ],
+    [
+      'customizeColumns',
+      'boolean',
+      'Show a menu to hide and move columns and resize the first column.',
+    ],
+    [
+      'onReorder',
+      '(items: T[]) => void',
+      'Enable handles in manual order and receive the full reordered list. Use Alt and the arrow keys or open the handle menu.',
+    ],
+    [
+      'reorderAction',
+      'Action<T[]>',
+      'Commit an optimistic move asynchronously instead of onReorder.',
+    ],
+    ['renderDetail', '(item: T) => ReactNode', 'Expand a row without selecting it.'],
+    ['empty', 'ReactNode', 'Content for an empty grid.'],
   ],
   DataTable: [
     ['label', 'string', 'Accessible name for the table.'],
@@ -488,6 +524,15 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['accept', 'string', 'Native picker hint. Validate dropped files in the host.'],
     ['disabled', 'boolean', 'Prevent choosing, dropping or removing a file.'],
   ],
+  FilterInput: [
+    ['field', 'FilterField', 'A key and label with either string options or numeric thresholds.'],
+    ['value', 'FilterToken | null', 'The selected filter, or null for any value.'],
+    ['onChange', '(filter: FilterToken | null) => void', 'Set the filter immediately.'],
+    ['action', 'Action<FilterToken | null>', 'Commit a filter asynchronously instead of onChange.'],
+    ['iconOnly', 'boolean', 'Show the filter icon in a column heading.'],
+    ['labels', 'object', 'Override the filter label and reset option.'],
+    disabled,
+  ],
   Footer: [
     ['brand', 'ReactNode · required', 'Site or organization identity.'],
     ['children', 'ReactNode', 'Primary navigation links.'],
@@ -535,7 +580,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   Image: [
     ['src, alt', 'string', 'Image URL and accessible description.'],
     ['fit', 'cover | contain', 'Crop or fit inside the reserved space.'],
-    ['ratio', 'string', 'CSS aspect ratio, including during failure.'],
+    ['aspectRatio', 'number | string', 'Reserve the image dimensions even on failure.'],
     ['caption, fallback', 'ReactNode', 'Optional caption and replacement for a missing image.'],
   ],
   ImageAccent: [
@@ -639,7 +684,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'boolean',
       'Hide the controls with false and keep keyboard shortcuts, including Command or Control + K for links.',
     ],
-    ['ariaLabel', 'string', 'Accessible name of the editing area.'],
+    ['aria-label', 'string', 'Accessible name of the editing area.'],
     ['placeholder', 'string', 'Appears when the editable document is empty.'],
     ['readOnly', 'boolean', 'Display the formatted document without editing controls.'],
     ['autoFocus', 'boolean', 'Focus the editor when it mounts.'],
@@ -671,7 +716,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['action', 'Action<string>', 'Submit the current text with Command or Control and Enter.'],
     ['variant', 'embedded | plain', 'Use a bordered field or a borderless writing surface.'],
-    ['ariaLabel', 'string', 'Accessible name of the editor.'],
+    ['aria-label', 'string', 'Accessible name of the editor.'],
     ['placeholder', 'string', 'Shown when the editable document is empty.'],
     ['readOnly', 'boolean', 'Allow selection and copying without editing.'],
     ['spellCheck', 'boolean', 'Enable browser spell checking by default.'],
@@ -689,7 +734,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['children', 'ReactNode', 'The message, including any links or inline code.'],
     [
       'tone',
-      'note | warning | danger | success | neutral',
+      feedbackTones,
       'Use blue for notes and tips, yellow for warnings, red for danger, green for success and gray for context.',
     ],
     ['title', 'ReactNode', 'Omit the title for a compact message.'],
@@ -704,11 +749,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   Notice: [
     ['title', 'string', 'Short description of the current state.'],
     ['children', 'ReactNode', 'Message or recovery steps.'],
-    [
-      'tone',
-      'neutral | success | danger',
-      'Danger uses an alert. Other messages use a status region.',
-    ],
+    ['tone', feedbackTones, 'Danger uses an alert. Other messages use a status region.'],
     [
       'reserve',
       '{ titles?: string[], messages?: string[] }',
@@ -723,18 +764,17 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Notification: [
     ['children', 'ReactNode · required', 'Short message at the top of the viewport.'],
-    ['tone', 'neutral | success', 'Neutral uses the default surface. Success adds a green tint.'],
+    ['tone', feedbackTones, 'Defaults to neutral.'],
     [
       'onDismiss',
       '() => void',
       'Shows a close button when provided. The host controls visibility.',
     ],
     ['dismissLabel', 'string', 'Accessible name for the close button.'],
-    ['role', 'status | alert', 'Defaults to a polite status message.'],
+    ['role', 'status | alert', 'Danger defaults to alert, other tones to status.'],
     action,
     ['actionLabel', 'string', 'Required with action, for example Refresh.'],
   ],
-
   NumberInput: [
     [
       'value, defaultValue',
@@ -750,9 +790,10 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['size', 'number', 'Reserve this many characters. Use maxLength for a separate length limit.'],
     ['decimal', 'boolean', 'Allow a point or comma as the decimal separator.'],
     ['signed', 'boolean', 'Allow a minus sign and keep it available on mobile keyboards.'],
-    ['variant', 'outline | filled | inset', 'Defaults to outline.'],
+    fieldVariant,
     ...input,
   ],
+
   Page: [['width', 'wide | standard | reading', 'Caps content at 1120, 896 or 672 px.']],
   PageHeader: [
     ['title', 'string', 'Page or section name.'],
@@ -837,6 +878,24 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['prefix, unit', 'string', 'Text before and after the number.'],
     disabled,
   ],
+  Search: [
+    [
+      'applyOn',
+      "'change' | 'done'",
+      'Apply valid token edits immediately (default) or wait for Done. Escape discards unconfirmed edits. Typing, adding and removing filters always update immediately.',
+    ],
+    ['label', 'string', 'Accessible name and default placeholder.'],
+    [
+      'fields',
+      'readonly FilterField[]',
+      'Searchable keys with labels and either options or thresholds.',
+    ],
+    ['value', 'SearchQuery', 'Free text in query and a list of structured filters.'],
+    ['onChange', '(value: SearchQuery) => void', 'Update text and tokens synchronously.'],
+    ['placeholder', 'string', 'Hint shown in the text input.'],
+    ['labels', 'object', 'Customize the editor, operator and action labels.'],
+    disabled,
+  ],
   SearchField: [
     ['id', 'string', 'Connect an external label to the search input.'],
     ['aria-controls', 'string', 'ID of the list filtered by this input.'],
@@ -866,7 +925,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   Select: [
     ...selection,
     ['children', 'option or optgroup', 'Uses a native single select.'],
-    ['variant', 'outline | filled | quiet', 'Defaults to outline.'],
+    fieldVariant,
   ],
   SelectiveUndo: [
     ['label', 'string', 'Name the set of edits.'],
@@ -981,7 +1040,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Handle activation of the current view, such as reopening a panel.',
     ],
     ['variant', 'segmented | underline', 'Choose the strip style.'],
-    ['narrow', 'boolean', 'Size segments to their labels.'],
+    ['wide', 'boolean', 'Share the row by default. Set false for compact tabs.'],
     ['className', 'string', 'Position the strip in its host layout.'],
   ],
   Tabs: [
@@ -992,7 +1051,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Panels remain mounted so edits and height survive tab switches.',
     ],
     ['variant', 'segmented | underline', 'Use a segmented strip or an underline.'],
-    ['narrow', 'boolean', 'Cap each tab at 200 px instead of filling the strip.'],
+    ['wide', 'boolean', 'Share the row by default. Set false to cap each tab at 200 px.'],
     ['value', 'string', 'With a controlled tab, commit the new value in the parent.'],
     [
       'onChange',
@@ -1003,12 +1062,12 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   TagInput: [
     ['label', 'string · required', 'Accessible name for the input.'],
-    ['tags', 'readonly T[] · required', 'Selected items in display order.'],
-    ['setTags', '(tags: readonly T[]) => void', 'Use for immediate edits.'],
+    ['value', 'readonly T[] · required', 'Selected items in display order.'],
+    ['onChange', '(tags: readonly T[]) => void', 'Use for immediate edits.'],
     [
       'action',
       'Action<readonly T[]>',
-      'Use instead of setTags to preview the complete next list during a save.',
+      'Queues each complete list in edit order while you keep typing and selecting tags.',
     ],
     ['variant', 'soft | outline | color', 'Defaults to soft.'],
     ['stringify', '(tag: T) => string', 'Visible label for a tag.'],
@@ -1017,6 +1076,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ...suggestions,
   ],
   Textarea: [
+    fieldVariant,
     [
       'action',
       'Action<string>',
@@ -1037,14 +1097,14 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'ChangeEventHandler<HTMLInputElement>',
       'Update controlled text synchronously while typing.',
     ],
-    ['variant', 'outline | filled | inset', 'Defaults to outline.'],
+    fieldVariant,
     ['type', 'string', 'Native input type.'],
     ...input,
   ],
   Toolbar: [
     ['label', 'string', 'Accessible name for the group.'],
     ['children', 'ReactNode', 'Related controls, each with its native tab stop.'],
-    ['align', 'start | end | between', 'Distribute the controls along the row.'],
+    ['align', 'start | center | end | between', 'Distribute the controls along the row.'],
   ],
   Tooltip: [
     ['children', 'ReactElement · required', 'A trigger that accepts a ref.'],
@@ -1078,7 +1138,8 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'Action<TypeaheadDataSourceEntry<T>>',
       'Receives the selected entry and makes the field read-only while pending.',
     ],
-    ['variant', 'with-icon | plain | filled', 'Defaults to with-icon.'],
+    ['icon', 'boolean', 'Show the search icon by default on any surface.'],
+    fieldVariant,
   ],
   ValidationSummary: [
     ['title', 'string', 'Error summary heading.'],

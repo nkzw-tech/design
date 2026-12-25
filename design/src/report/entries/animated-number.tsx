@@ -1,6 +1,6 @@
-import { createRoot } from 'react-dom/client';
 import { AnimatedNumber } from '../../AnimatedNumber.js';
 import { numberOption } from '../numberOption.js';
+import { createReportRoot } from '../root.js';
 
 for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-animated-number]')) {
   const { digits, nkzwAnimatedNumber, offset, reserve, scale, variant } = element.dataset;
@@ -8,7 +8,7 @@ for (const element of document.querySelectorAll<HTMLElement>('[data-nkzw-animate
   if (!source) {
     continue;
   }
-  const root = createRoot(element);
+  const root = createReportRoot(element);
   const format = (n: number) => n.toFixed(Math.max(0, Math.min(12, numberOption(digits, 0))));
   const update = () => {
     const raw =

@@ -1,8 +1,11 @@
 import { TypeaheadDataSource, TypeaheadDataSourceEntry } from '@nkzw/typeahead';
+import { useMessages } from './locale.js';
 import '#styles/typeahead';
 import { Typeahead } from './Typeahead.js';
 
 export function ReportSearch({ element }: { element: Element }) {
+  const m = useMessages();
+
   const headings = [
     ...(element.closest('main') ?? document).querySelectorAll<HTMLElement>('h2[id], h3[id]'),
   ];
@@ -19,13 +22,13 @@ export function ReportSearch({ element }: { element: Element }) {
     ),
   );
 
-  const label = element.getAttribute('data-nkzw-search') || 'Find a section';
+  const label = element.getAttribute('data-nkzw-search') || m.findSection;
   return (
     <Typeahead
       blurOnSelect
       clearOnSelect
       dataSource={source}
-      emptyResult="No matching sections"
+      emptyResult={m.noSections}
       inputProps={{ 'aria-label': label }}
       onSelect={({ data }) => {
         for (let parent = data.parentElement; parent; parent = parent.parentElement) {
