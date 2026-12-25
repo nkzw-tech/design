@@ -37,12 +37,14 @@ const light = Array.from({ length: 84 }, (_, i) => {
     (80 - 360 * t)
   );
 });
+// Each family of curves spans the same horizontal range. Paint its gradient once
+// through a mask so WebKit doesn't composite a separate gradient for every stroke.
 export function Silk() {
   const id = useId();
   return (
     <svg aria-hidden className="silk" fill="none" preserveAspectRatio="none" viewBox="0 0 1240 510">
       <defs>
-        <linearGradient id={id} x1="0%" x2="100%" y1="0%" y2="0%">
+        <linearGradient gradientUnits="userSpaceOnUse" id={id} x1="-130" x2="1450">
           {[
             '#307df9',
             '#555cff',
@@ -58,28 +60,34 @@ export function Silk() {
             <stop key={color} offset={i / 9} stopColor={color} />
           ))}
         </linearGradient>
-        <linearGradient id={id + 'l'}>
+        <linearGradient gradientUnits="userSpaceOnUse" id={id + 'l'} x1="140" x2="1410">
           <stop stopColor="#97c5ff" />
           <stop offset=".5" stopColor="#c8eaff" />
           <stop offset=".7" stopColor="#fff7ec" />
           <stop offset="1" stopColor="#cdaeff" />
         </linearGradient>
+        <mask id={id + 'silk'} stroke="white" style={{ maskType: 'alpha' }}>
+          {silk.map((d, i) => (
+            <path
+              d={d}
+              key={i}
+              strokeOpacity={(0.37 + 0.54 * Math.pow(Math.cos(i / 28), 4)).toFixed(4)}
+              strokeWidth={i % 5 ? 1.25 : 0.75}
+            />
+          ))}
+        </mask>
+        <mask id={id + 'light'} stroke="white" style={{ maskType: 'alpha' }}>
+          {light.map((d, i) => (
+            <path
+              d={d}
+              key={i}
+              strokeOpacity={(0.12 + 0.22 * Math.pow(Math.sin(i / 18), 4)).toFixed(4)}
+            />
+          ))}
+        </mask>
       </defs>
-      <g stroke={'url(#' + id + ')'}>
-        {silk.map((d, i) => (
-          <path
-            d={d}
-            key={i}
-            opacity={(0.37 + 0.54 * Math.pow(Math.cos(i / 28), 4)).toFixed(4)}
-            strokeWidth={i % 5 ? 1.25 : 0.75}
-          />
-        ))}
-      </g>
-      <g stroke={'url(#' + id + 'l)'}>
-        {light.map((d, i) => (
-          <path d={d} key={i} opacity={(0.12 + 0.22 * Math.pow(Math.sin(i / 18), 4)).toFixed(4)} />
-        ))}
-      </g>
+      <rect fill={'url(#' + id + ')'} height="510" mask={'url(#' + id + 'silk)'} width="1240" />
+      <rect fill={'url(#' + id + 'l)'} height="510" mask={'url(#' + id + 'light)'} width="1240" />
     </svg>
   );
 }
