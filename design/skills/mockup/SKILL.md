@@ -5,6 +5,12 @@ description: Build an interactive design review with @nkzw/design, compare usabl
 
 Follow the [shared design defaults and installed reference](../design/SKILL.md). Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
 
+## Apply review feedback
+
+Before changing a design, open **Decisions** in the reviewer’s original browser and review URL, or read every decision in their JSON export. Read the notes on open items and change requests as well as chosen designs. **Review choices** only shows confirmed picks. For an updated decision, check previous notes in its preview.
+
+Preserve requested wording exactly and verify it in the rendered result. Leave approvals and notes intact. If the original review is inaccessible, ask for **Copy decisions** or **Export JSON** before inferring preferences from an empty review.
+
 ## Build a fair comparison
 
 - Give each decision one realistic task. Name options by the difference someone can see or feel. Explain the consequence briefly when it is unclear.
