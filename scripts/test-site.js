@@ -74,17 +74,15 @@ async function check(engine) {
       };
     });
     const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
-    await page.waitForFunction(() => window.pendingLayout, undefined, {
-      polling: 50,
-      timeout: process.env.CI ? 60_000 : 30_000,
-    });
+    const timeout = process.env.CI ? 60_000 : 30_000;
+    await page.waitForFunction(() => window.pendingLayout, undefined, { polling: 50, timeout });
     assert.deepEqual(await page.evaluate(() => window.pendingLayout), {
       animation: 'await-setup',
       intro: 'visible',
       setup: 'hidden',
     });
     await page.locator('#setup').waitFor();
-    await page.locator('.overview-preview .ProseMirror').waitFor();
+    await page.locator('.overview-preview .ProseMirror').waitFor({ timeout });
     // Void schedules prefetch after hydration and visibility. Resource timing
     // includes requests that finished while the setup block was still pending.
     await page.waitForFunction(() =>

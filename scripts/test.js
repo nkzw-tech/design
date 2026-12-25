@@ -114,7 +114,10 @@ async function runBrowser(engine) {
   try {
     // Share the available cores between engines. Starting every page at once can
     // starve the production site's hydration and prefetch on small CI runners.
-    const slots = Math.max(2, Math.ceil(availableParallelism() / 2));
+    const cores = availableParallelism();
+    const slots = process.env.CI
+      ? Math.max(1, Math.floor((cores - 2) / 2))
+      : Math.max(2, Math.ceil(cores / 2));
     const checks = [...selected];
     if (!target || target === 'library') {
       checks.push(['touch', checkTouch]);
