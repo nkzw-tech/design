@@ -43,7 +43,7 @@ jobs:
             done
             git diff --exit-code "refs/tags/v$version" HEAD -- . \
               ':(exclude)design/package.json' ':(exclude)editor/package.json' \
-              ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-site.js' ':(exclude)scripts/test.js'
+              ':(exclude).github/workflows/publish.yml' ':(exclude)scripts/test-controls.js' ':(exclude)scripts/test-site.js' ':(exclude)scripts/test.js'
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           for folder in design editor; do
