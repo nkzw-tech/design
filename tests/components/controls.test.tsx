@@ -5,6 +5,7 @@ import {
   Notice,
   Notification,
   NumberInput,
+  Search,
   Select,
   TagInput,
   Textarea,
@@ -34,6 +35,38 @@ function mount(children: React.ReactNode) {
     host.remove();
   };
 }
+
+test('reopening a search filter during its exit animation discards canceled edits', async ({
+  onTestFinished,
+}) => {
+  const onChange = vi.fn();
+  onTestFinished(
+    mount(
+      <Search
+        applyOn="done"
+        fields={[{ key: 'lines', label: 'Lines', thresholds: [80] }]}
+        label="Search"
+        onChange={onChange}
+        value={{ filters: [{ field: 'lines', operator: '>', value: 80 }], query: '' }}
+      />,
+    ),
+  );
+  const edit = page.getByRole('button', { name: 'Edit Lines > 80' });
+  const lines = page.getByRole('textbox', { name: 'Lines' });
+  await edit.click();
+  await lines.fill('100');
+  // Hold the popover open through dismissal without relying on the browser's frame rate.
+  const exit = page
+    .getByRole('dialog')
+    .element()
+    .animate({ opacity: [1, 0] }, 1000);
+  exit.pause();
+  await userEvent.keyboard('{Escape}');
+  await edit.click();
+  exit.cancel();
+  await expect.element(lines).toHaveValue('80');
+  expect(onChange).not.toHaveBeenCalled();
+});
 
 test('arrow keys move the lens from its current position, including after hover', async ({
   onTestFinished,

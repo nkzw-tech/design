@@ -157,7 +157,14 @@ export function Search({
   const anchor = useRef<HTMLDivElement>(null);
   const input = useRef<HTMLInputElement>(null);
   const { container, trigger } = usePortal();
-  const [editing, edit] = useState<number | null>(null);
+  const [editor, setEditor] = useState<{ field: string | null; session: number }>({
+    field: null,
+    session: 0,
+  });
+  // A closing popover can still be mounted when the next edit starts.
+  function edit(field: string | null) {
+    setEditor(({ session }) => ({ field, session: field === null ? session : session + 1 }));
+  }
   const [open, setOpen] = useState(false);
   const options = suggest(fields, value);
   function parts(token: FilterToken) {
@@ -230,8 +237,8 @@ export function Search({
                   <Popover
                     disabled={disabled}
                     label={text}
-                    onOpenChange={(open) => edit(open ? i : null)}
-                    open={editing === i}
+                    onOpenChange={(open) => edit(open ? token.field : null)}
+                    open={editor.field === token.field}
                     trigger={
                       <Button
                         aria-label={labels?.edit?.(text) ?? m.edit(text)}
@@ -247,6 +254,7 @@ export function Search({
                       applyOn={applyOn}
                       close={() => edit(null)}
                       field={field}
+                      key={editor.session}
                       labels={labels}
                       save={(next) => onChange({ filters: filters.with(i, next), query })}
                       token={token}
