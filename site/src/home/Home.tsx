@@ -112,8 +112,8 @@ const apps = [
     url: 'https://fbtee.dev',
   },
   {
-    Demo: lazy(() => import('./Tokyo.js')),
-    description: 'Use the arrow keys to explore a Tokyo slide deck built with React and MDX.',
+    Demo: lazy(() => import('./FateDeck.js')),
+    description: 'Step through a talk on fate and try an optimistic update right in the slides.',
     icon: <PresentationIcon weight="duotone" />,
     key: 'remdx',
     name: 'ReMDX',

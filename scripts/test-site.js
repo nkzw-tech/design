@@ -270,24 +270,28 @@ async function check(engine) {
     assert.equal(await translation.getAttribute('dir'), 'ltr');
     assert.equal(await translation.locator('output').innerText(), 'こんにちは、Kaiさん！');
     await showExample('ReMDX');
-    const deck = page.getByRole('group', { name: 'Tokyo slides' });
+    const deck = page.getByRole('group', { name: 'fate slides' });
     assert.deepEqual(
       await deck
-        .locator('.tokyoSlide')
+        .locator('.nkzw-fate-slide')
         .evaluateAll((slides) => slides.map((slide) => slide.dataset.theme)),
-      ['cover', 'sights', 'code', 'night'],
+      ['cover', 'define', 'read', 'request', 'optimistic'],
     );
     await button('Next slide').click();
-    await deck.getByRole('heading', { name: 'Tokyo sights' }).waitFor();
+    await deck.getByRole('heading', { name: 'Defining views' }).waitFor();
     await button('Present').click();
-    const presentation = page.getByRole('dialog', { name: 'Tokyo' });
-    await presentation.getByRole('group', { name: 'Tokyo slides' }).press('ArrowRight');
-    await presentation.getByRole('heading', { name: 'Tokyo time' }).waitFor();
+    const presentation = page.getByRole('dialog', { name: 'fate' });
+    await presentation.getByRole('group', { name: 'fate slides' }).press('ArrowRight');
+    await presentation.getByRole('heading', { name: 'Reading views' }).waitFor();
     await page.keyboard.press('Escape');
     await presentation.waitFor({ state: 'hidden' });
-    await deck.getByRole('heading', { name: 'Tokyo time' }).waitFor();
+    await deck.getByRole('heading', { name: 'Reading views' }).waitFor();
+    await deck.press('ArrowRight');
+    await deck.getByRole('heading', { name: 'One request per screen' }).waitFor();
     await deck.press('End');
-    await deck.getByRole('heading', { name: 'Tokyo at night' }).waitFor();
+    await deck.getByRole('heading', { name: 'Optimistic updates' }).waitFor();
+    await deck.getByRole('button', { name: 'Like' }).click();
+    await deck.getByText('13 likes').waitFor();
     assert.equal(new URL(page.url()).hash, '#examples/remdx');
     await showExample('fbtee');
     assert.equal(await translation.getByRole('textbox').inputValue(), 'Kai');
@@ -383,7 +387,12 @@ async function check(engine) {
     const header = home.locator('.nkzw-header');
     assert.equal(await header.getAttribute('data-nkzw-align'), 'center');
     assert.equal(await home.locator('.nkzw-footer').getAttribute('data-nkzw-layout'), 'inline');
-    await header.getByRole('button', { name: 'Menu' }).click();
+    const menu = header.getByRole('button', { name: 'Menu' });
+    await menu.click();
+    await page.keyboard.press('Escape');
+    assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+    assert.ok(await menu.evaluate((button) => button === document.activeElement));
+    await menu.click();
     await header.getByRole('link', { name: 'Get started' }).click();
     await page.waitForURL('**/#start');
     await page.waitForFunction(() => document.getElementById('start')?.matches(':target'));

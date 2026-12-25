@@ -1,0 +1,109 @@
+import kyoto from './assets/kyoto.jpg';
+import logo from './assets/fate.svg';
+import { FatePost } from './FatePost.js';
+
+--
+theme: cover
+--
+
+<img className="nkzw-fate-cover" loading="lazy" alt="" src={kyoto} />
+<h3>
+  <img src={logo} alt="fate" />
+</h3>
+
+A modern data client for the web.
+
+---
+
+--
+theme: define
+--
+
+### Defining views
+
+A post can reuse its author’s view.
+
+```ts {6}
+const UserView = view<User>()({
+  id: true,
+  name: true,
+});
+const PostView = view<Post>()({
+  author: UserView,
+  id: true,
+  title: true,
+  likes: true,
+});
+```
+
+---
+
+--
+theme: read
+--
+
+### Reading views
+
+<div className="nkzw-fate-pair">
+
+```tsx {1,3}
+const post = useView(PostView, ref);
+const { title, author } = post;
+const user = useView(UserView, author);
+
+return (
+  <article>
+    <h2>{title}</h2>
+    <p>By {user.name}</p>
+  </article>
+);
+```
+
+<FatePost />
+
+</div>
+
+---
+
+--
+theme: request
+--
+
+### One request per screen
+
+Fetch the posts and their authors together.
+
+```tsx {2}
+const { posts } = useRequest({
+  posts: { list: PostView },
+});
+
+return <Feed posts={posts} />;
+```
+
+---
+
+--
+theme: optimistic
+--
+
+### Optimistic updates
+
+<div className="nkzw-fate-pair">
+
+```tsx {6}
+const { id, likes } = post;
+
+function add() {
+  return like({
+    input: { id },
+    optimistic: { likes: likes + 1 },
+  });
+}
+
+return <Button action={add}>Like</Button>;
+```
+
+<FatePost interactive />
+
+</div>

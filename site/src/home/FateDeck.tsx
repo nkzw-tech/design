@@ -4,8 +4,9 @@ import { ArrowLeftIcon } from '@phosphor-icons/react/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/ArrowRight';
 import { CornersOutIcon } from '@phosphor-icons/react/CornersOut';
 import { useLayoutEffect, useRef, useState, type KeyboardEvent } from 'react';
-import slides from './Tokyo.re.mdx';
-import './tokyo.css';
+import slides from './Fate.re.mdx';
+import { PostProvider } from './FatePost.js';
+import './fate-deck.css';
 
 declare const __SLIDE_TRANSITION__: typeof import('@nkzw/design/remdx').slideTransition;
 
@@ -33,11 +34,11 @@ function Stage({ index }: { index: number }) {
     };
   }, [index]);
   return (
-    <div className="tokyoStage" ref={stage}>
+    <div className="nkzw-fate-stage" ref={stage}>
       {slides.map(({ Component, data }, i) => (
         <div
           aria-hidden={index !== i}
-          className="tokyoSlide"
+          className="nkzw-fate-slide"
           data-theme={data.theme}
           inert={index !== i}
           key={data.theme}
@@ -49,7 +50,7 @@ function Stage({ index }: { index: number }) {
   );
 }
 
-export default function Tokyo() {
+export default function FateDeck() {
   const [index, setIndex] = useState(0);
   const [expanded, expand] = useState(false);
   const focus = useRef<HTMLButtonElement>(null);
@@ -79,14 +80,14 @@ export default function Tokyo() {
   function presentation(presenting: boolean) {
     return (
       <div
-        aria-label="Tokyo slides"
-        className="tokyoDeck"
+        aria-label="fate slides"
+        className="nkzw-fate-deck"
         onKeyDown={navigate}
         role="group"
         tabIndex={0}
       >
         <Stage index={index} />
-        <div className="tokyoControls">
+        <div className="nkzw-fate-controls">
           <Button
             aria-disabled={!index}
             icon={<ArrowLeftIcon />}
@@ -122,18 +123,18 @@ export default function Tokyo() {
     );
   }
   return (
-    <>
+    <PostProvider>
       {presentation(false)}
       <Dialog
-        className="tokyoPresentation"
+        className="nkzw-fate-presentation"
         closeLabel="Exit presentation"
         initialFocus={focus}
         onOpenChange={expand}
         open={expanded}
-        title="Tokyo"
+        title="fate"
       >
         {presentation(true)}
       </Dialog>
-    </>
+    </PostProvider>
   );
 }

@@ -77,7 +77,11 @@ export function Header({
               aria-expanded={open}
               aria-label={menuLabel}
               className="nkzw-site-menu"
-              onClick={() => setOpen(!open)}
+              onClick={(event) => {
+                // WebKit leaves pointer-activated buttons unfocused, outside the Escape handler.
+                event.currentTarget.focus({ preventScroll: true });
+                setOpen(!open);
+              }}
               ref={menu}
               type="button"
             />
