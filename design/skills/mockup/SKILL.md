@@ -17,6 +17,12 @@ Preserve requested wording exactly and verify it in the rendered result. Leave a
 - Reuse the product’s components, typography, content and interaction model. Keep the same data, starting state and viewport across alternatives. Make the important interaction work.
 - Follow the [demo checks](../design/SKILL.md#build-a-demo) for the full preview and its thumbnail. Keep the workspace’s built-in notes editor.
 
+## Keep the overview stable
+
+Use the default `thumbnailMode="fit"` for app screens. Apollo scales a fixed frame and unmounts distant previews. For lightweight content that wraps, such as text drafts, use `thumbnailMode="natural"` on `MockupWorkspace` so every preview stays mounted at its content height. Reserve space for media with dimensions or an aspect ratio. Style the content you render and leave the workspace’s internal sizing and scroll behavior alone. On older versions without natural mode, keep the fixed frame.
+
+Before handoff, scroll Overview to the bottom and back on wide and narrow screens. Reverse direction in small steps. Rows must keep their height and scrolling must follow the gesture. Repeat in Review choices if it scrolls. With Playwright, run [checkOverview(page)](scripts/check-overview.mjs) on a fresh review page at both widths. Fix any jumps and rerun the check.
+
 ## Match the preview to the decision
 
 Use [optional interactions](../design/interactions.md) when they help someone compare. Use `ComparisonLens` for aligned visual changes and `ExplodedView` to inspect layers. Compare `CardStack` arrangements, `ExpandableSurface` layouts or `ImageAtmosphere` treatments with the same images. Use `ImageAccent` for a palette derived from artwork.

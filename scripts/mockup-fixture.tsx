@@ -2,12 +2,23 @@ import { MockupWorkspace } from '@nkzw/design/mockups';
 import { createRoot } from 'react-dom/client';
 
 const scenario = document.body.dataset.scenario;
-const screens = scenario === 'single' ? ['Search'] : ['Search', 'Saved'];
+const natural = scenario === 'independent';
+const screens = natural
+  ? ['Search', 'Saved', 'Reading', 'Finished', 'Recent', 'Favorites']
+  : scenario === 'single'
+    ? ['Search']
+    : ['Search', 'Saved'];
 createRoot(document.getElementById('root')!).render(
   <MockupWorkspace
-    render={({ variant }) => <div>{variant}</div>}
+    render={({ decision, variant }) =>
+      natural ? (
+        <p>{(decision + ' books in ' + variant + '. ').repeat(decision.length)}</p>
+      ) : (
+        <div>{variant}</div>
+      )
+    }
     renderChoices={
-      scenario === 'independent'
+      natural
         ? undefined
         : ({ Saved, Search }) => (
             <div>
@@ -29,5 +40,6 @@ createRoot(document.getElementById('root')!).render(
       id: 'results',
       title: 'Results',
     }}
+    thumbnailMode={natural ? 'natural' : 'fit'}
   />,
 );

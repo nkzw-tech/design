@@ -891,6 +891,8 @@ function Review() {
 }
 ```
 
+By default, the overview scales each 960 × 618 preview to fit its tile and unmounts distant previews. For lightweight content such as text drafts, set `thumbnailMode="natural"` on `MockupWorkspace`. This keeps all thumbnails mounted and lets their content determine the row height as you scroll.
+
 The renderer receives `decision`, `variant`, `choices` and `thumbnail`. Use the same starting state for each variant. Keep keyboard handlers and side effects out of thumbnails. Pass `renderChoices` to offer **Combined preview** when multiple decisions form a distinct flow. Omit it if the regular preview already covers that flow. The workspace hides the control for a single decision. Unresolved decisions use the first option for previews only.
 
 Use letters, digits, underscores and hyphens in IDs and revisions. Keep IDs stable across builds. Change a decision’s revision when its design or task changes. Its previous choice and notes remain available while the other decisions stay settled. The workspace owns the `#mockups/` URL fragment and stores drafts by review ID in the browser. Pass `embedded` to leave the page URL alone and handle shortcuts only inside the workspace. Use Decisions to copy a summary or transfer JSON between browsers.

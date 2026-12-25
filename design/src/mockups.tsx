@@ -57,6 +57,8 @@ export type MockupWorkspaceProps = {
   /** Offer a combined preview when multiple decisions form a distinct end-to-end flow. */
   renderChoices?: (choices: Readonly<Record<string, string>>) => ReactNode;
   review: MockupReview;
+  /** Keep lightweight, content-sized previews mounted so scrolling never swaps their height. */
+  thumbnailMode?: 'fit' | 'natural';
 };
 
 function readView(review: MockupReview, embedded: boolean): View {
@@ -224,6 +226,7 @@ function Workspace({
   render,
   renderChoices,
   review,
+  thumbnailMode = 'fit',
 }: MockupWorkspaceProps) {
   const m = useMessages();
   const shortcuts = [
@@ -518,7 +521,13 @@ function Workspace({
         key={row.key + '/' + item.id}
       >
         <div className="mock-snapshot">
-          <Snapshot>{() => preview(row, item, true)}</Snapshot>
+          {thumbnailMode === 'natural' ? (
+            <div aria-hidden className="mock-natural" inert>
+              {preview(row, item, true)}
+            </div>
+          ) : (
+            <Snapshot>{() => preview(row, item, true)}</Snapshot>
+          )}
           <button
             aria-label={m.openOption((gallery ? row.decision.title + ' · ' : '') + item.label)}
             data-current={(current === row && (gallery || option === item)) || undefined}

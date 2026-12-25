@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
+import { checkOverview } from '../../design/skills/mockup/scripts/check-overview.mjs';
 import { test, fixture } from './fixtures.js';
 
 test.use({ offline: true });
@@ -14,6 +15,16 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
     await page.addScriptTag({ content: output.find((item) => item.type === 'chunk').code });
     await page.locator(scenario === 'single' ? '.mock-canvas' : '.mock-overview').waitFor();
     assert.equal(await combined.count(), Number(scenario === 'combined'));
+    if (scenario === 'independent') {
+      const original = page.viewportSize();
+      for (const width of [1280, 390]) {
+        await page.setViewportSize({ height: 600, width });
+        await checkOverview(page);
+        await expect(page.locator('.mock-snapshot [inert] p')).toHaveCount(12);
+        await expect(page.getByText(/Favorites books in cards/)).not.toBeInViewport();
+      }
+      await page.setViewportSize(original);
+    }
   }
   await page.keyboard.press('?');
   await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
