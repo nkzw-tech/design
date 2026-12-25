@@ -32,7 +32,7 @@ export function Button({
 }: ButtonProps) {
   const { pending: running, run } = useAction(action);
   const { pending: submitting } = useFormStatus();
-  const pending = running || submitting;
+  const pending = running || (props.type === 'submit' && submitting);
   // JavaScript callers get the same safe default as TypeScript callers.
   const fixed = fixedWidth != null && Number.isFinite(fixedWidth) && fixedWidth > 0;
   const canSwap = fixed && typeof children === 'string' && typeof pendingLabel === 'string';

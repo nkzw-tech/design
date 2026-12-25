@@ -47,6 +47,10 @@ const review: MockupReview = {
 <MockupWorkspace review={review} render={({ variant }) => <Results layout={variant} />} />;
 ```
 
+First visits open Overview for multiple decisions and Preview for one. Preserve deep links and the returning reviewer’s position. Use Review choices to browse confirmed designs, open one to interact with it and use Compare to revisit alternatives. The Decisions popover holds notes, copy and JSON transfer. Keep these tools in the workspace.
+
+Press `?` for shortcuts. Arrows move between options and decisions, Enter opens a focused thumbnail and Escape returns to the grid. Use `N` for the next open decision, `O` for Overview and `C` for Review choices. Leave keyboard input inside a demo or editor to that control.
+
 Replace `Results` with the real preview. Use `decision` to select the task and `thumbnail` to skip global handlers and effects in Overview. A preview or default option never counts as approval.
 
 Offer **Combined preview** only when several decisions form a distinct flow the reviewer can try end to end. For example, let them browse a collection, open details and save an item using their chosen layouts. Pass `renderChoices` for that flow. Omit it when the regular preview already shows the combination or the decisions are unrelated.

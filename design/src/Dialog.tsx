@@ -1,8 +1,15 @@
 import { Dialog as Base } from '@base-ui/react/dialog';
 import { XIcon } from '@phosphor-icons/react/X';
-import type { CSSProperties, ReactNode, RefObject } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  type CSSProperties,
+  type ReactNode,
+  type RefObject,
+} from 'react';
 import { Button } from './react.js';
-import { type Action, useAction } from './useAction.js';
+import { useAction } from './useAction.js';
 import { usePortal } from './usePortal.js';
 
 export type ModalProps = {
@@ -89,7 +96,8 @@ export type DialogProps = ModalProps & {
   size?: 'small' | 'default' | 'wide';
 } & (
     | {
-        action: Action;
+        /** Return false to keep the dialog open for recovery. */
+        action: () => void | boolean | Promise<void | boolean>;
         cancelLabel?: string;
         confirmLabel: string;
         footer?: never;
@@ -112,16 +120,31 @@ export function Dialog({
   confirmLabel,
   description,
   footer,
+  onOpenChange,
+  open,
   tone,
   ...modal
 }: DialogProps) {
+  const [confirmation, confirm] = useState(0);
+  const handled = useRef(0);
   const { pending, run } = useAction<void>(async () => {
-    await action?.();
-    modal.onOpenChange(false);
+    if ((await action?.()) !== false) {
+      confirm((count) => count + 1);
+    }
   });
   const locked = busy || pending;
+  // A queued action can return void and set busy in the same transition.
+  // Wait for the parent's committed state before requesting dismissal.
+  useEffect(() => {
+    if (confirmation !== handled.current && (!open || !locked)) {
+      handled.current = confirmation;
+      if (open) {
+        onOpenChange(false);
+      }
+    }
+  }, [confirmation, locked, onOpenChange, open]);
   return (
-    <Modal {...modal} busy={locked}>
+    <Modal {...modal} busy={locked} onOpenChange={onOpenChange} open={open}>
       <div className="nkzw-dialog-content" inert={locked}>
         {description && <Base.Description>{description}</Base.Description>}
         {children}

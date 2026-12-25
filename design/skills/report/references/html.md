@@ -23,6 +23,33 @@ Use `.nkzw-grid` with `data-nkzw-columns="4"` for a responsive grid. Adjust gaps
 
 Use `data-nkzw-editor` for the toolbar-free Apollo Tiptap editor. The attribute supplies its accessible name. Put escaped Markdown inside the div for an initial draft. Read `element.dataset.value` on `change` to use the current Markdown. The report embeds the editor only when requested.
 
+## Give readers a way back
+
+Use the [worker comparison](../assets/workers.html) as a starting point for longer reports. Keep navigation beside the page and every piece of report content inside it. The layout places links above the page when the container is narrow. Use native fragment links so navigation works offline without scripts. In generated HTML, `data-nkzw-report-nav` highlights the current section as the reader scrolls. List the links in page order. In React, set `aria-current="location"` on the active link.
+
+```html
+<div class="nkzw-report-layout">
+  <nav aria-label="Report sections" data-nkzw-report-nav>
+    <a href="#decision">Recommendation</a>
+    <a href="#runs">Export times</a>
+  </nav>
+  <main class="nkzw-page nkzw-report">
+    <header id="decision">
+      <h1 class="nkzw-title">Start with four workers</h1>
+      <p>Four workers meet the simulated 16 s deadline.</p>
+    </header>
+    <section id="runs">
+      <h2 class="nkzw-heading">Export times</h2>
+      <div class="nkzw-panel nkzw-stack">
+        <p>Doubling the worker count saves another 4 s and costs 384 MB.</p>
+      </div>
+    </section>
+  </main>
+</div>
+```
+
+For a short report, use the same main element without the navigation and layout wrapper. Group the recommendation, controls and evidence by purpose. Wrap a wide table in `<div class="nkzw-report-table">` so it scrolls within its box.
+
 ## Frame a demo
 
 Keep `nkzw-report` when you need more space. Use `data-nkzw-width="wide"` for a large preview with a short explanation beside it. Each demo gets a separate section. On narrow screens the explanation moves below the preview. Use just `nkzw-report-stage` inside a reading-width report when there is no second column.
@@ -35,16 +62,18 @@ Keep `nkzw-report` when you need more space. Use `data-nkzw-width="wide"` for a 
   </header>
   <section id="search">
     <h2 class="nkzw-heading">Compare the same query</h2>
-    <p>Step through the first and second requests.</p>
     <div class="nkzw-report-demo">
       <figure class="nkzw-report-stage">
+        <figcaption>Step through the first and second requests.</figcaption>
         <div data-nkzw-steps>
           <div data-nkzw-step="First request">120 ms with or without a cache</div>
           <div data-nkzw-step="Second request">60 ms cached, 120 ms uncached</div>
         </div>
       </figure>
       <div>
-        <p>The cache helps only after the first request.</p>
+        <div class="nkzw-panel nkzw-stack">
+          <p>The cache helps only after the first request.</p>
+        </div>
         <details>
           <summary>What stays fixed?</summary>
           <p>Both requests use the same query and the same index.</p>

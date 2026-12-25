@@ -216,7 +216,7 @@
   display: none;
 }
 .overview-preview .nkzw-linked-graphs {
-  gap: 12px;
+  gap: var(--nkzw-space-12);
 }
 .overview-preview .nkzw-linked-graphs .nkzw-plot-area {
   height: 56px;
@@ -259,6 +259,6 @@
 }
 .overview-preview[data-preview='selective-undo'] .nkzw-undo-edit {
   font-size: 10px;
-  gap: 2px;
+  gap: var(--nkzw-space-tight);
   padding: 4px 6px;
 }

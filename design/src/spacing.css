@@ -13,5 +13,9 @@
     --nkzw-space-40: 40px;
     --nkzw-space-44: 44px;
     --nkzw-space-48: 48px;
+
+    /* Optical separation inside a control or between a glyph and its label. */
+    --nkzw-space-tight: 2px;
+    --nkzw-space-icon: 6px;
   }
 }

@@ -287,8 +287,8 @@ export async function checkLibrary(page, selectRoutes) {
     for (const name of names) {
       await chooseAccent(name);
       assert.deepEqual(await swatch.boundingBox(), swatchBox);
-      const { accent, danger, fill, focus, nav, selected, success, surface } = await demo.evaluate(
-        (node) => {
+      const { accent, danger, fill, focus, muted, nav, selected, subtle, success, surface, text } =
+        await demo.evaluate((node) => {
           const probe = document.createElement('span');
           node.append(probe);
           function color(name) {
@@ -300,22 +300,23 @@ export async function checkLibrary(page, selectRoutes) {
             danger: color('danger'),
             fill: color('accent-fill'),
             focus: color('focus'),
+            muted: color('muted'),
             nav: color('nav-selected'),
             selected: color('selected'),
+            subtle: color('subtle'),
             success: color('success'),
             surface: color('surface'),
+            text: color('text'),
           };
           probe.remove();
           return tokens;
-        },
-      );
+        });
       if (name === 'Blue') {
         assert.equal(accent, rgb(light ? '#005ecd' : '#93beff'));
         assert.equal(fill, rgb(light ? '#0173f5' : '#79affe'));
       }
       assert.notEqual(accent, fill);
       assert.equal(focus, accent);
-      assert.ok(contrast(fill, surface) >= 3, fill);
       colors.add(accent);
       const fills = await page
         .locator(
@@ -323,11 +324,14 @@ export async function checkLibrary(page, selectRoutes) {
         )
         .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).backgroundColor));
       assert.deepEqual(fills, [fill, fill, fill]);
-      for (const background of [nav, selected, surface]) {
-        assert.ok(contrast(accent, background) >= 4.5, accent);
+      for (const background of [nav, selected, subtle, surface]) {
+        assert.ok(contrast(fill, background) >= 3, fill);
+        for (const foreground of [accent, danger, muted, success, text]) {
+          assert.ok(contrast(foreground, background) >= 4.5, foreground + ' on ' + background);
+        }
       }
       assert.equal(success, rgb(light ? '#1f7a44' : '#6fd094'));
-      assert.equal(danger, rgb(light ? '#a33a3a' : '#ee7e7e'));
+      assert.equal(danger, rgb(light ? '#a33a3a' : '#ee8080'));
     }
     assert.equal(colors.size, 7);
   }
@@ -1212,6 +1216,16 @@ export async function checkLibrary(page, selectRoutes) {
     assert.ok((await props.locator('select,input').count()) > 0, slug);
     await code.waitFor();
     assert.ok((await code.textContent()).includes('<' + name), slug);
+    if (slug === 'button' || slug === 'dialog') {
+      await page.getByRole('tab', { name: 'fate.tsx' }).click();
+      const example = page.getByRole('tabpanel', { name: 'fate.tsx' });
+      await example.locator('pre.highlights').waitFor();
+      assert.ok(
+        (await example.textContent()).includes(
+          slug === 'button' ? 'useFateAction' : 'await fate.mutations',
+        ),
+      );
+    }
     assert.ok((await page.locator('.reference dt').count()) > 0, slug);
     await page.setViewportSize({ height: 740, width: 320 });
     assert.ok(

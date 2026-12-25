@@ -14,7 +14,9 @@ import { Demo as EmptyStateDemo } from './demos/EmptyState.js';
 import { Demo as ExpandableSurfaceDemo } from './demos/ExpandableSurface.js';
 import { Demo as ExplodedViewDemo } from './demos/ExplodedView.js';
 import { Demo as FileUploadDemo } from './demos/FileUpload.js';
+import { Demo as FooterDemo } from './demos/Footer.js';
 import { Demo as GenerativeMarkDemo } from './demos/GenerativeMark.js';
+import { Demo as HeaderDemo } from './demos/Header.js';
 import { Demo as HistogramDemo } from './demos/Histogram.js';
 import { Demo as ImageDemo } from './demos/Image.js';
 import { Demo as ImageAccentDemo } from './demos/ImageAccent.js';
@@ -221,6 +223,16 @@ export const additions = {
       ['Images', { accept: 'images', label: 'Drop an image here' }],
     ],
   ),
+  Footer: example(
+    'Footer',
+    { github: true, layout: pick('inline', 'center', 'columns') },
+    (props) => <FooterDemo {...props} />,
+    [
+      ['Inline', {}],
+      ['Centered', { layout: 'center' }],
+      ['Columns', { layout: 'columns' }],
+    ],
+  ),
   GenerativeMark: example(
     'GenerativeMark',
     { seed: 'Blue hour', size: pick(128, 80, 176), variant: pick('engraved', 'orbit', 'petals') },
@@ -229,6 +241,16 @@ export const additions = {
       ['Engraved', { variant: 'engraved' }],
       ['Orbit', { variant: 'orbit' }],
       ['Petals', { variant: 'petals' }],
+    ],
+  ),
+  Header: example(
+    'Header',
+    { align: pick('center', 'end', 'start'), github: true },
+    (props) => <HeaderDemo {...props} />,
+    [
+      ['Centered', {}],
+      ['Right aligned', { align: 'end' }],
+      ['Beside the logo', { align: 'start' }],
     ],
   ),
   Histogram: example(

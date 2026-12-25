@@ -2,6 +2,7 @@ import '../examples/skill.css';
 import inter from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url';
 import { CopyButton, Holo, SegmentedControl, Field, Select } from '@nkzw/design';
 import { setupPlan, options } from '@nkzw/design/setup';
+import { Header, Footer } from '@nkzw/design/site';
 import { ArrowRightIcon } from '@phosphor-icons/react/ArrowRight';
 import { ArrowUpRightIcon } from '@phosphor-icons/react/ArrowUpRight';
 import { ChartLineUpIcon } from '@phosphor-icons/react/ChartLineUp';
@@ -37,7 +38,7 @@ import codiff from './assets/codiff.png';
 import fbtee from './assets/fbtee.svg';
 import pocket from './assets/pocket.svg';
 import { Background } from './Background.js';
-import { brandStyle, NakazawaTechLogo } from './Brand.js';
+import '@nkzw/design/nakazawa.css';
 import { Codiff } from './Codiff.js';
 import { Prompt, Terminal } from './SetupPreview.js';
 import './home.css';
@@ -356,13 +357,10 @@ export default function Home() {
     >
       <link as="font" crossOrigin="anonymous" href={inter} rel="preload" type="font/woff2" />
       <Background />
+      <Header brand={studio} github={repository}>
+        <SiteNavigation />
+      </Header>
       <div className="homeWrap">
-        <header className="topNav">
-          <a className="brand" href="https://nakazawa.tech" style={brandStyle}>
-            <NakazawaTechLogo />
-            <Holo variant="opal">Nakazawa Tech</Holo>
-          </a>
-        </header>
         <main>
           <div className="intro">
             <h1 aria-label="Apollo">
@@ -390,6 +388,27 @@ export default function Home() {
           <Showcase density={preferences.density} />
         </main>
       </div>
+      <Footer brand={studio} github={repository}>
+        <SiteNavigation />
+      </Footer>
     </div>
+  );
+}
+
+const repository = 'https://github.com/nkzw-tech/design';
+const studio = (
+  <a className="nkzw-nakazawa" href="https://nakazawa.tech">
+    <Holo variant="opal">Nakazawa Tech</Holo>
+  </a>
+);
+
+function SiteNavigation() {
+  return (
+    <>
+      <a href="#start">Get started</a>
+      <a href="#agent-skills">Skills</a>
+      <SiteLink href="/components">Components</SiteLink>
+      <a href="#examples">Examples</a>
+    </>
   );
 }

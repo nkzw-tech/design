@@ -17,7 +17,10 @@
 .nkzw-markdown-source-editor .cm-editor {
   height: 100%;
   min-height: 100%;
-  font-size: var(--nkzw-source-size, clamp(15px, 2.4cqi, 21.3333px));
+  font-size: max(
+    var(--nkzw-editable-min-size, 0px),
+    var(--nkzw-source-size, clamp(15px, 2.4cqi, 21.3333px))
+  );
 }
 .nkzw-markdown-source-editor .cm-editor.cm-focused {
   outline: none;

@@ -1,6 +1,7 @@
 import type { Accent, Shape } from '@nkzw/design';
 import { Box } from '@nkzw/design';
 import { CodeBlock } from '@nkzw/design/code-block';
+import { fateExamples } from './fate.js';
 import jpegSource from './jpeg.ts?raw';
 import lakeSource from './lake.tsx?raw';
 import { reference } from './reference.js';
@@ -31,6 +32,9 @@ export function Code({
               .replaceAll("from '../jpeg.js'", "from './jpeg.js'"),
             name: name + 'Example.tsx',
           },
+          ...(name === 'Button' || name === 'Dialog'
+            ? [{ code: fateExamples[name], name: 'fate.tsx' }]
+            : []),
           ...(name === 'ElasticBudget' ? [{ code: jpegSource, name: 'jpeg.ts' }] : []),
           ...(['DirectManipulation', 'SelectiveUndo', 'SharedFraming', 'ElasticBudget'].includes(
             name,

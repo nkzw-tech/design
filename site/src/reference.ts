@@ -177,6 +177,11 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Button: [
     ['size', 'small | large', 'Override the inherited density for a single action.'],
+    [
+      'type',
+      'button | submit | reset',
+      'Only submit buttons follow the parent form’s pending state.',
+    ],
     action,
     ['children', 'ReactNode', 'Keep the visible label stable while pending.'],
     ['icon', 'ReactElement', 'A decorative icon sized to the control.'],
@@ -324,11 +329,19 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ...popup,
     ['title', 'ReactNode · required', 'Dialog heading.'],
     ['description', 'ReactNode', 'Provide the context needed to decide.'],
-    ['action', 'Action', 'Locks dismissal while pending and requests close on fulfillment.'],
+    [
+      'action',
+      '() => void | boolean | Promise<void | boolean>',
+      'Return false to keep the dialog open after validation fails.',
+    ],
     ['confirmLabel', 'string', 'Required with action.'],
     ['cancelLabel', 'string', 'Defaults to Cancel.'],
     tone,
-    ['busy', 'boolean', 'Lock a dialog during external work.'],
+    [
+      'busy',
+      'boolean',
+      'Pass external pending state to defer dismissal until queued work finishes.',
+    ],
     ['footer', 'ReactNode', 'Custom controls when no action is supplied.'],
     ['size', 'default | small | wide', 'Use wide for a settings screen.'],
   ],
@@ -475,6 +488,19 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['accept', 'string', 'Native picker hint. Validate dropped files in the host.'],
     ['disabled', 'boolean', 'Prevent choosing, dropping or removing a file.'],
   ],
+  Footer: [
+    ['brand', 'ReactNode · required', 'Site or organization identity.'],
+    ['children', 'ReactNode', 'Primary navigation links.'],
+    ['secondary', 'ReactNode', 'An optional second group of links.'],
+    [
+      'layout',
+      'inline | center | columns',
+      'Show the brand and links inline by default, centered or in columns.',
+    ],
+    ['credit', 'ReactNode', 'Attribution or licensing information.'],
+    ['github', 'string', 'Repository URL for the GitHub link.'],
+    ['navigationLabel', 'string', 'Navigation landmark name, defaults to Footer.'],
+  ],
   GenerativeMark: [
     ['seed', 'string', 'The same text and variant produce the same decorative SVG.'],
     ['variant', 'engraved | orbit | petals', 'Choose the line pattern.'],
@@ -483,6 +509,19 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['label', 'string', 'Omit for a decorative mark.'],
   ],
   Grid: grid,
+  Header: [
+    ['brand', 'ReactNode · required', 'Site identity, usually a link to the home page.'],
+    ['children', 'ReactNode', 'Navigation links collapse into a menu in narrow containers.'],
+    [
+      'align',
+      'center | end | start',
+      'Center the links by default, or place them near the actions or beside the brand.',
+    ],
+    ['actions', 'ReactNode', 'Persistent controls such as a language picker.'],
+    ['github', 'string', 'Repository URL for the GitHub link.'],
+    ['menuLabel', 'string', 'Accessible name of the menu button, defaults to Menu.'],
+    ['navigationLabel', 'string', 'Navigation landmark name, defaults to Main.'],
+  ],
   Histogram: [
     ...chart,
     ['values', 'readonly number[]', 'Raw observations. Nonfinite samples are skipped.'],
@@ -695,6 +734,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     action,
     ['actionLabel', 'string', 'Required with action, for example Refresh.'],
   ],
+
   NumberInput: [
     [
       'value, defaultValue',
@@ -714,7 +754,6 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ...input,
   ],
   Page: [['width', 'wide | standard | reading', 'Caps content at 1120, 896 or 672 px.']],
-
   PageHeader: [
     ['title', 'string', 'Page or section name.'],
     ['as', 'h1 | h2 | h3', 'Heading level in the page hierarchy.'],
@@ -726,7 +765,11 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['page, pages', 'number', 'Current page and total pages, starting at one.'],
     ['label', 'string', 'Accessible name for the navigation.'],
     ['href', '(page: number) => string', 'Provide native links for addressable pages.'],
-    ['onChange, action', 'Action<number>', 'Use instead of href for local or asynchronous paging.'],
+    [
+      'onChange, action',
+      'Action<number>',
+      'An action marks the navigation busy and locks both buttons while pending.',
+    ],
     ['disabled', 'boolean', 'Prevent navigation.'],
   ],
   Popover: [
@@ -956,11 +999,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       '(value: string) => void',
       'Receive a synchronous change instead of using action.',
     ],
-    [
-      'action',
-      'Action<string>',
-      'An uncontrolled tab commits the selection when the action succeeds.',
-    ],
+    ['action', 'Action<string>', 'Other tabs are disabled until the action finishes.'],
   ],
   TagInput: [
     ['label', 'string · required', 'Accessible name for the input.'],

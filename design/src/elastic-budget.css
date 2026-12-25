@@ -3,7 +3,7 @@
     width: 100%;
     container: nkzw-budget/inline-size;
     display: grid;
-    gap: 16px;
+    gap: var(--nkzw-space-16);
     grid-template-columns: minmax(0, 1fr);
     font-variant-numeric: tabular-nums;
   }
@@ -12,7 +12,7 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
   }
   .nkzw-allocation-heading strong {
     font-size: clamp(16px, 4cqw, 22px);
@@ -21,7 +21,7 @@
   .nkzw-allocation-bar {
     display: flex;
     height: 12px;
-    gap: 2px;
+    gap: var(--nkzw-space-tight);
     overflow: hidden;
     border-radius: var(--nkzw-radius);
   }
@@ -31,14 +31,14 @@
   .nkzw-allocation-data {
     display: grid;
     align-items: center;
-    gap: 16px;
+    gap: var(--nkzw-space-16);
     grid-template-columns: minmax(0, 1fr);
   }
   .nkzw-allocation:has(.nkzw-allocation-preview) {
     grid-template-columns: 28% minmax(0, 1fr);
   }
   .nkzw-allocation-data {
-    gap: 4px;
+    gap: var(--nkzw-space-4);
     color: var(--nkzw-muted);
     font-size: clamp(12px, 2.6cqw, 14px);
   }
@@ -115,7 +115,7 @@
   @container nkzw-budget (width >= 560px) {
     .nkzw-allocation-work[data-variant='mix'] {
       grid-template-columns: 1fr 1.1fr;
-      gap: 24px;
+      gap: var(--nkzw-space-24);
     }
     .nkzw-mixer {
       width: 100%;

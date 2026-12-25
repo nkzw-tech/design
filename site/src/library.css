@@ -284,6 +284,9 @@ body {
   min-height: var(--nkzw-preview-height, 212px);
   overflow: auto;
 }
+.stage[data-component='Footer'] {
+  --nkzw-preview-height: 300px;
+}
 .stage[data-component='InteractiveEquation'] {
   --nkzw-preview-height: 632px;
 }
@@ -438,6 +441,9 @@ body {
   flex: 1 1 26%;
   min-width: min(140px, 100%);
 }
+.library :is(.gallery[data-gallery='Markdown'], .stage[data-component='Markdown']) {
+  background: var(--nkzw-surface);
+}
 .preview[data-demo='Markdown'],
 .preview > .nkzw-markdown {
   width: 100%;
@@ -447,7 +453,7 @@ body {
 }
 .stage[data-component='Markdown'] + .properties textarea {
   font-family: var(--nkzw-mono);
-  font-size: 13px;
+  font-size: max(13px, var(--nkzw-editable-min-size, 0px));
 }
 .gallery .preview[data-demo='Holo'] {
   font-size: clamp(32px, 3.5vw, 44px);
@@ -461,9 +467,14 @@ body {
 .gallery .preview[data-demo='Shimmer'] .nkzw-badge {
   display: none;
 }
-/* Keep the suggestions clear of the editable preview below the gallery. */
-.gallery .nkzw-typeahead__results {
-  max-height: 144px;
+/* Keep desktop menus clear of the editable preview and give touch targets the full list. */
+@media (pointer: fine) {
+  .gallery .nkzw-typeahead__results {
+    max-height: 144px;
+  }
+}
+.gallery .variant:has(.nkzw-typeahead__input[aria-expanded='true']) {
+  z-index: 2;
 }
 .gallery .preview:has(.nkzw-typeahead__input[aria-expanded='true']) {
   z-index: 1;
@@ -754,7 +765,7 @@ body {
 }
 .reaction-example {
   flex-wrap: nowrap;
-  gap: 8px;
+  gap: var(--nkzw-space-8);
 }
 .reaction-example output {
   width: 36px;
@@ -860,6 +871,10 @@ body {
   height: 112px;
 }
 
+.gallery:is([data-gallery='Header'], [data-gallery='Footer']) .variant,
+.preview:is([data-demo='Header'], [data-demo='Footer']) {
+  width: 100%;
+}
 .gallery[data-gallery='Tree'] .variant {
   min-height: 208px;
 }

@@ -3,14 +3,14 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     width: 100%;
-    gap: 16px;
+    gap: var(--nkzw-space-16);
     container: nkzw-framing/inline-size;
   }
   .nkzw-frame-heading {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
   }
   .nkzw-frame-heading strong {
     font-size: clamp(16px, 4cqw, 22px);
@@ -19,7 +19,7 @@
   .nkzw-frame-work {
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 20px;
+    gap: var(--nkzw-space-20);
     align-items: center;
   }
   .nkzw-frame-source,
@@ -57,7 +57,7 @@
     display: flex;
     align-items: center;
     justify-content: center;
-    gap: 4px;
+    gap: var(--nkzw-space-4);
     backdrop-filter: blur(12px);
     background: #161933a6;
     color: white;
@@ -91,7 +91,7 @@
   }
   .nkzw-frame-crops {
     display: flex;
-    gap: 12px;
+    gap: var(--nkzw-space-12);
     align-items: center;
     text-align: center;
     color: var(--nkzw-muted);

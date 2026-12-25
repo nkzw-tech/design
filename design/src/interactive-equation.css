@@ -14,7 +14,7 @@
   .nkzw-interactive-equation[data-variant='curve'] .nkzw-equation-inputs {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 12px;
+    gap: var(--nkzw-space-12);
   }
   .nkzw-interactive-equation .nkzw-plot-area {
     height: clamp(160px, 34cqw, 220px);

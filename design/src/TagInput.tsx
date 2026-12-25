@@ -1,5 +1,6 @@
-import Typeahead, { type TypeaheadProps } from '@nkzw/typeahead';
+import type { TypeaheadProps } from '@nkzw/typeahead';
 import { useRef } from 'react';
+import { TypeaheadInput } from './TypeaheadInput.js';
 import { type Action, useSelection } from './useAction.js';
 
 export type TagInputProps<T> = Pick<
@@ -84,7 +85,7 @@ export function TagInput<T>({
           </span>
         );
       })}
-      <Typeahead
+      <TypeaheadInput
         {...props}
         clearOnSelect
         disabled={disabled}

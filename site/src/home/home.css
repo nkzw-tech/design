@@ -27,6 +27,9 @@
     visibility: visible;
   }
 }
+.home :is(#start, #agent-skills, #examples) {
+  scroll-margin-block-start: var(--nkzw-space-24);
+}
 .home :is(h1, h2, p) {
   margin: 0;
 }
@@ -62,48 +65,12 @@
   top: 0;
   mask-image: linear-gradient(105deg, transparent 34%, #0002 44%, black 69%);
 }
-.topNav,
-.brand,
 .actionRow,
 .palette,
 .palette > div,
 .handoff > .nkzw-segments {
   display: flex;
   align-items: center;
-}
-.topNav {
-  height: 72px;
-  justify-content: space-between;
-  font-size: 15px;
-}
-.brand {
-  --nkzw-brand-size: 35px;
-  position: relative;
-  letter-spacing: -0.045em;
-  font-size: 14px;
-  font-weight: 600;
-  margin-left: -3px;
-}
-.brand svg {
-  position: absolute;
-  width: var(--nkzw-brand-size);
-  height: var(--nkzw-brand-size);
-  pointer-events: none;
-}
-.brand .nkzw-holo {
-  padding-left: calc(var(--nkzw-brand-size) + 6px);
-  line-height: var(--nkzw-brand-size);
-}
-.brand .nkzw-holo > span {
-  mask-image: none;
-}
-.brand .nkzw-holo > span::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: inherit;
-  background-clip: border-box;
-  mask: var(--nkzw-brand-mask) left center / var(--nkzw-brand-size) var(--nkzw-brand-size) no-repeat;
 }
 .intro {
   padding: clamp(26px, 3cqw, 56px) 0 clamp(32px, 3.5cqw, 54px);
@@ -205,9 +172,6 @@
   .homeWrap {
     padding-inline: 4cqw;
   }
-  .topNav {
-    height: 60px;
-  }
   .intro p {
     font-size: 18px;
     max-width: 21em;
@@ -221,11 +185,6 @@
   }
 }
 @container (max-width:530px) {
-  .brand {
-    font-size: 13px;
-    --nkzw-brand-size: 28px;
-  }
-
   .intro {
     padding-block: 34px;
   }
@@ -275,7 +234,7 @@ body {
   color: inherit;
   text-decoration: none;
 }
-.home a:not(.nkzw-button, .brand):hover {
+.home main a:not(.nkzw-button):hover {
   color: var(--nkzw-accent);
 }
 .home :focus-visible {

@@ -488,6 +488,8 @@ const examples = [
           ['Aside', { as: 'aside', children: 'Related links' }],
         ],
       ),
+      additions.Header,
+      additions.Footer,
       additions.PageHeader,
       additions.SideSheet,
     ],

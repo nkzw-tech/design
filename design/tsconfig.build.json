@@ -9,6 +9,7 @@
     "src/index.tsx",
     "src/HoloEntry.ts",
     "src/setup.ts",
+    "src/site.tsx",
     "src/unstyled.tsx",
     "src/remdx.ts",
     "src/code.js",

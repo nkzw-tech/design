@@ -7,7 +7,12 @@ export default function Index() {
   useEffect(() => {
     // Keep bookmarks from the hash-only guide working.
     function openBookmark() {
-      if (location.pathname === '/' && location.hash && !location.hash.startsWith('#examples/')) {
+      if (
+        location.pathname === '/' &&
+        location.hash &&
+        !location.hash.startsWith('#examples/') &&
+        !document.getElementById(location.hash.slice(1))
+      ) {
         void router.visit('/components' + location.search + location.hash, {
           replace: true,
           viewTransition: false,

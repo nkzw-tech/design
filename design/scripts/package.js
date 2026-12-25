@@ -6,7 +6,7 @@ import { build } from 'vite-plus';
 import { DisclosureCaret } from '../dist/DisclosureCaret.js';
 
 for (const file of readdirSync('src')) {
-  if (file.endsWith('.css') || file === 'fonts' || file === 'themes') {
+  if (file.endsWith('.css') || file === 'nakazawa.svg' || file === 'fonts' || file === 'themes') {
     cpSync('src/' + file, 'dist/' + file, { recursive: true });
   }
 }

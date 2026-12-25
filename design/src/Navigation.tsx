@@ -64,7 +64,7 @@ function TabRoot<T extends string>({
           <BaseTabs.Tab
             aria-label={item.ariaLabel}
             className={variant === 'segmented' ? 'nkzw-button' : undefined}
-            disabled={item.disabled}
+            disabled={item.disabled || (pending && item.value !== value)}
             key={item.value}
             onClick={onReselect && item.value === value ? () => onReselect(item.value) : undefined}
             title={item.title}
@@ -274,7 +274,7 @@ export function Pagination({
     );
   };
   return (
-    <nav aria-label={label} className="nkzw-pagination">
+    <nav aria-busy={pending || undefined} aria-label={label} className="nkzw-pagination">
       {link(page - 1, 'Previous')}
       <span aria-live="polite">
         {page} / {pages}

@@ -5,7 +5,7 @@
     justify-self: center;
     width: 100%;
     container: nkzw-plates / inline-size;
-    gap: 28px;
+    gap: var(--nkzw-space-28);
   }
   .nkzw-plate-pair {
     display: grid;
@@ -34,7 +34,7 @@
   }
   .nkzw-layer-list {
     display: grid;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
   }
   .nkzw-layer-list > strong {
     font-size: 24px;
@@ -46,7 +46,7 @@
     align-items: center;
     grid-template-columns: 32px auto 20px;
     text-align: left;
-    gap: 12px;
+    gap: var(--nkzw-space-12);
     padding: 8px 12px 8px 8px;
     background: var(--nkzw-surface);
     border: 1px solid var(--nkzw-border);
@@ -80,7 +80,7 @@
     display: grid;
     grid-template-columns: minmax(0, 1fr) 112px;
     align-items: center;
-    gap: 24px;
+    gap: var(--nkzw-space-24);
   }
   .nkzw-separate .nkzw-slider-control {
     width: 100%;
@@ -95,7 +95,7 @@
   @container nkzw-plates (width < 450px) {
     .nkzw-plate-pair {
       grid-template-columns: 1fr;
-      gap: 24px;
+      gap: var(--nkzw-space-24);
     }
     .nkzw-plates {
       width: min(65%, 200px);
@@ -110,14 +110,14 @@
     }
     .nkzw-layer-list button {
       grid-template-columns: 1fr 16px;
-      gap: 4px;
+      gap: var(--nkzw-space-4);
       font-size: 13px;
     }
     .nkzw-layer-list img {
       display: none;
     }
     .nkzw-separate {
-      gap: 12px;
+      gap: var(--nkzw-space-12);
     }
   }
   @container nkzw-plates (width < 320px) {

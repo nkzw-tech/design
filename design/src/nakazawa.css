@@ -1,0 +1,17 @@
+@import './holo.css';
+
+@layer nkzw {
+  .nkzw-site-brand > .nkzw-nakazawa {
+    direction: ltr;
+    gap: var(--nkzw-space-4);
+    margin-inline-start: -5px;
+    white-space: nowrap;
+  }
+  .nkzw-nakazawa::before {
+    content: '';
+    width: 36px;
+    height: 36px;
+    flex: none;
+    background: url('./nakazawa.svg') center / contain no-repeat;
+  }
+}

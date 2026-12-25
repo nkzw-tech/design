@@ -77,7 +77,9 @@ test('targets one agent and renders the installed example from outside the proje
   expect(report.status).toBe(0);
   expect(report.stdout).toContain('<title>A &amp; B</title>');
   expect(report.stdout).toContain('data-nkzw-shape="rounded"');
-  expect(report.stdout).toContain('class="nkzw-report-stage" data-nkzw-steps');
+  expect(report.stdout).toContain('<main class="nkzw-page nkzw-report">');
+  expect(report.stdout).toContain('<div class="nkzw-panel nkzw-stack">');
+  expect(report.stdout).toContain('<div data-nkzw-steps>');
   expect(report.stdout).toContain('class="nkzw-disclosure"');
   expect(report.stdout).toContain('View search times</summary>');
   expect(report.stdout).toContain('<table id="times">');

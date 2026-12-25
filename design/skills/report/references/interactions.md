@@ -39,7 +39,7 @@ Use a table with distinct row names and nonnegative whole amounts in the first n
 </table>
 ```
 
-Choose `sliders` for linked amounts with locks or `mix` for a triangular pad with exactly three allocations. Supply at least two rows. Convert fractional measurements to a smaller whole unit first.
+Choose `sliders` to hit an exact target or lock one amount while changing another. Choose `mix` to explore relative shares among exactly three allocations. If the reader only needs to know which stage took longest, use sorted bars. Supply at least two rows. Convert fractional measurements to a smaller whole unit first.
 
 ## Change a number in a sentence
 
@@ -57,6 +57,8 @@ Choose `sliders` for linked amounts with locks or `mix` for a triangular pad wit
 A scrubber starts at its numeric text and supports dragging, typing and arrow keys. Choose `underline` (default), `chip` or `stepper` with `data-variant`. Read `dataset.value` on its bubbling `input` event for custom calculations. An animated result follows a scrubber or native numeric input by ID and displays input × `data-scale` + `data-offset` (defaults 1 and 0). Set `data-digits` for decimal places, `data-reserve` for digit widths and `data-variant` to `count`, `slide` or `fade`. Check the initial text by hand.
 
 ## Inspect images
+
+For a map, use an exploded view to see what the transit layer adds, a filmstrip to see when the route appears and a before-and-after comparison to check a label change. If the question is simply how many milliseconds an approach saved, give the difference directly. Choose the one view that answers the question.
 
 Wrap the images in one marked div. Use inline data URLs for a portable file. Give each image meaningful alt text and responsive sizing. Use an accessible label on the wrapper. Put any supporting text or actions outside it because the interactive view replaces its contents. A surface or atmosphere can read plain text from each figure’s `figcaption`. Use `data-variant` for the choices below.
 

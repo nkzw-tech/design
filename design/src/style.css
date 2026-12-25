@@ -28,7 +28,7 @@
     --nkzw-checkbox-size: 18px;
     --nkzw-input-padding: 10px;
     --nkzw-button-icon: 16px;
-    --nkzw-button-gap: 6px;
+    --nkzw-button-gap: var(--nkzw-space-icon);
     --nkzw-height: 32px;
     --nkzw-size: 13px;
     color: var(--nkzw-text);
@@ -196,7 +196,7 @@
     display: inline-flex;
     justify-content: center;
     /* Keep glyphs optically close to their labels. */
-    gap: 6px;
+    gap: var(--nkzw-space-icon);
     padding: 4px 12px;
     text-decoration: none;
   }
@@ -296,7 +296,7 @@
   }
   .nkzw-segments {
     display: inline-flex;
-    --nkzw-inset: 2px;
+    --nkzw-inset: var(--nkzw-space-tight);
     background: rgb(127 127 127 / 0.08);
     border: 1px solid rgb(127 127 127 / 0.12);
     border-radius: calc(var(--nkzw-radius) + var(--nkzw-inset) * var(--nkzw-radius-scale));
@@ -452,16 +452,16 @@
     box-shadow: inset 0 0 0 1px var(--nkzw-button-edge);
   }
   .nkzw-tags.nkzw-tags-color [data-tag]:nth-child(3n + 1) {
-    background: light-dark(#eee7ff, #3b2b59);
-    color: light-dark(#6f42bb, #d0b2ff);
+    background: var(--nkzw-purple-surface);
+    color: var(--nkzw-purple-text);
   }
   .nkzw-tags.nkzw-tags-color [data-tag]:nth-child(3n + 2) {
-    background: light-dark(#dcf4e7, #163e31);
-    color: light-dark(#127451, #8eeac5);
+    background: var(--nkzw-green-surface);
+    color: var(--nkzw-green-text);
   }
   .nkzw-tags.nkzw-tags-color [data-tag]:nth-child(3n) {
-    background: light-dark(#fff0d7, #523b1f);
-    color: light-dark(#955411, #ffc986);
+    background: var(--nkzw-orange-surface);
+    color: var(--nkzw-orange-text);
   }
   .nkzw-tags [data-tag] button {
     font: inherit;
@@ -520,16 +520,16 @@
     box-shadow: inset 0 0 0 1px var(--nkzw-button-edge);
   }
   .nkzw-avatar-color:nth-child(3n + 1) {
-    background: light-dark(#eee7ff, #3b2b59);
-    color: light-dark(#6f42bb, #d0b2ff);
+    background: var(--nkzw-purple-surface);
+    color: var(--nkzw-purple-text);
   }
   .nkzw-avatar-color:nth-child(3n + 2) {
-    background: light-dark(#dcf4e7, #163e31);
-    color: light-dark(#127451, #8eeac5);
+    background: var(--nkzw-green-surface);
+    color: var(--nkzw-green-text);
   }
   .nkzw-avatar-color:nth-child(3n) {
-    background: light-dark(#fff0d7, #523b1f);
-    color: light-dark(#955411, #ffc986);
+    background: var(--nkzw-orange-surface);
+    color: var(--nkzw-orange-text);
   }
   .nkzw-button[data-appearance='raised']:not(:disabled) {
     box-shadow:
@@ -575,8 +575,10 @@
     border-color: var(--nkzw-border);
     box-shadow: inset 0 2px 3px #0001;
   }
-  .nkzw-input.nkzw-field {
-    min-height: calc(var(--nkzw-height) + 6px);
+  input.nkzw-input {
+    min-height: var(--nkzw-field-height, var(--nkzw-height));
+    padding-block: 3px;
+    line-height: 1.35;
   }
   button:is(.nkzw-badge, .nkzw-avatar) {
     border: 0;
@@ -603,6 +605,62 @@
     cursor: wait;
   }
 
+  .nkzw-report-layout {
+    container: nkzw-report-layout / inline-size;
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: start;
+  }
+  .nkzw-report-layout > nav,
+  .nkzw-report-layout > .nkzw-report {
+    grid-column: 1 / -1;
+  }
+  .nkzw-report-layout > nav {
+    display: flex;
+    flex-wrap: wrap;
+    padding: var(--nkzw-space-16);
+    gap: var(--nkzw-space-4);
+    border-bottom: 1px solid var(--nkzw-border);
+    font-size: 0.875rem;
+    font-weight: 530;
+    overflow-wrap: anywhere;
+  }
+  .nkzw-report-layout > nav a {
+    color: inherit;
+    text-decoration: none;
+    padding: var(--nkzw-space-8) var(--nkzw-space-12);
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-report-layout > nav a:hover {
+    background: var(--nkzw-hover);
+  }
+  .nkzw-report-layout > nav a:is(:focus-visible, [aria-current='location']) {
+    color: var(--nkzw-accent);
+    background: var(--nkzw-nav-selected);
+  }
+  @container nkzw-report-layout (width >= 880px) {
+    .nkzw-report-layout > nav {
+      position: sticky;
+      top: 0;
+      grid-column: 1;
+      width: 216px;
+      box-sizing: border-box;
+      max-height: 100dvh;
+      overflow: auto;
+      display: grid;
+      padding-block: var(--nkzw-space-32);
+      border: none;
+    }
+    .nkzw-report-layout > .nkzw-report {
+      grid-column: 2;
+    }
+  }
+  .nkzw-report .nkzw-panel.nkzw-stack > :where(p, h2, h3) {
+    margin-block: 0;
+  }
+  .nkzw-report-table {
+    overflow-x: auto;
+  }
   .nkzw-report {
     max-width: 800px;
     line-height: 1.65;
@@ -616,6 +674,7 @@
   .nkzw-report > header > p,
   .nkzw-report > p,
   .nkzw-report > section > p,
+  .nkzw-report .nkzw-panel > p,
   .nkzw-report .nkzw-disclosure > div > p {
     max-width: 68ch;
     text-wrap: pretty;
@@ -731,6 +790,7 @@
     scroll-margin-top: 2rem;
   }
   @media print {
+    .nkzw-report-layout > nav,
     [data-nkzw-copy],
     [data-nkzw-search] {
       display: none;
@@ -766,8 +826,25 @@
   font-size: var(--nkzw-size);
 }
 [data-nkzw] .nkzw-typeahead__input {
-  min-height: var(--nkzw-height);
-  padding: 6px 10px;
+  min-height: var(--nkzw-field-height, var(--nkzw-height));
+  line-height: 1.35;
+  padding: 3px var(--nkzw-input-padding);
+}
+/* Avoid focus zoom on touchscreens without disabling pinch zoom. */
+@media (pointer: coarse) {
+  [data-nkzw] {
+    --nkzw-editable-min-size: 16px;
+  }
+  [data-nkzw]
+    :is(
+      input.nkzw-input,
+      textarea.nkzw-input,
+      .nkzw-typeahead__input,
+      .nkzw-command-search input,
+      .nkzw-select select
+    ) {
+    font-size: max(var(--nkzw-editable-min-size), var(--nkzw-size));
+  }
 }
 [data-nkzw] .nkzw-typeahead__input:focus-visible {
   outline-color: var(--nkzw-focus);
@@ -791,9 +868,6 @@
   top: 100%;
 }
 
-[data-nkzw] .nkzw-search .nkzw-typeahead__input {
-  min-height: calc(var(--nkzw-height) + 6px);
-}
 [data-nkzw] .nkzw-search-filled .nkzw-typeahead__input {
   background: var(--nkzw-subtle);
   border-color: transparent;
@@ -856,7 +930,7 @@
     min-width: 0;
     min-height: var(--nkzw-height);
     max-width: 100%;
-    padding-block: 5px;
+    padding-block: 3px;
     padding-inline: 11px 28px;
     border: 1px solid var(--nkzw-button-edge);
     background: var(--nkzw-surface);

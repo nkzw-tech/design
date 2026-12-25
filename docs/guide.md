@@ -71,7 +71,7 @@ The button disables itself and keeps its label while the action runs. If a pendi
 
 ## Save a selection
 
-For `Tabs`, supply either `onChange` or `action`. Without a controlled `value`, the selection is optimistic until the action succeeds and the component commits it. With `value`, update the parent state to commit a change.
+For `Tabs`, supply either `onChange` or `action`. Other tabs stay disabled during an action. Without a controlled `value`, the selection is optimistic until the action succeeds and the component commits it. With `value`, update the parent state to commit a change.
 
 Apollo wraps the callback in React 19’s `useTransition`. Return the promise so React can track the work. Each mounted control guards repeat activation during its own request. The host owns persistence, cancellation and errors. A button action receives no argument and a selection action receives the next value. Use a native form action when the callback needs `FormData`.
 
@@ -111,6 +111,51 @@ export function Range({ save }: { save: (range: string) => Promise<boolean> }) {
 - `Button`, `Avatar` and `Badge` call the action without arguments. Avatars and badges become native buttons only when given an action. Use `actionLabel` to name an avatar action.
 
 Handle expected failures in the action and show a useful recovery path. Unhandled action errors reach the nearest React error boundary.
+
+## Use Apollo with fate
+
+The [Button](https://design.nakazawa.tech/components#button) and [Dialog](https://design.nakazawa.tech/components#dialog) examples each have a `fate.tsx` tab. Both use the `counter.increment` mutation from [fate’s client state guide](https://fate.technology/guide/client-state) inside a `FateClient` provider.
+
+For a save that can continue while the user navigates, use `useFateAction`. Its dispatch function queues the work and returns `void`. Pass the hook’s pending flag to Apollo so the button stays disabled and announces its busy state.
+
+```tsx
+import { Button } from '@nkzw/design';
+import { useFateAction, useFateClient } from 'react-fate';
+
+function Increment() {
+  const fate = useFateClient();
+  const [result, increment, pending] = useFateAction(fate.actions.counter.increment, null);
+
+  return (
+    <div className="nkzw-row">
+      <Button action={() => increment({})} aria-busy={pending} disabled={pending}>
+        Increment
+      </Button>
+      <span role="alert">{result?.error && 'Couldn’t save the count.'}</span>
+    </div>
+  );
+}
+```
+
+If the control must wait for the result, await `fate.mutations` inside its action. A dialog can then decide whether to close. In this example, returning `false` keeps the dialog open so the user can retry.
+
+```tsx
+<Dialog
+  action={async () => {
+    const result = await fate.mutations.counter.increment();
+    setFailed(!!result.error);
+    return !result.error;
+  }}
+  confirmLabel="Increment"
+  onOpenChange={setOpen}
+  open={open}
+  title="Increase the count?"
+>
+  <span aria-live="polite">{failed ? 'Couldn’t save the count.' : 'Add one to the count.'}</span>
+</Dialog>
+```
+
+For a native form that should wait for the response before resetting, use React’s `useActionState` with `fate.actions`. A `<Button type="submit">` follows the form’s pending state. A regular button stays available for other actions such as Cancel. Use an error boundary for unexpected failures.
 
 ## Customize an app
 
@@ -180,7 +225,7 @@ Check text against its background at 4.5:1 or higher, including selected navigat
 
 ### Size and corners
 
-Set `data-density` on the theme root to change the base control height.
+Set `data-density` on the theme root to change the base control height. Buttons, selects, single-line fields and typeaheads share that minimum height. Set `--nkzw-field-height` on a section to give its inputs more room. Multiline and wrapping controls grow with their content.
 
 | Size    | `data-density`     | Height |
 | ------- | ------------------ | ------ |
@@ -226,7 +271,7 @@ Import `shapes` and the `Shape` type from `@nkzw/design` for a settings control.
 
 ## Grid and spacing
 
-Start with the default gap for the relationship between items. Use a larger gap to mark the start of a new group.
+Start with the default gap for the relationship between items. Use a larger gap to mark the start of a new group. In CSS, use `gap: var(--nkzw-space-12)` for a stack so a theme override reaches every component. Reserve `--nkzw-space-icon` (6 px) for an icon beside text and `--nkzw-space-tight` (2 px) for optical separation inside controls.
 
 | Use                        | Gap   | React value        |
 | -------------------------- | ----- | ------------------ |
@@ -289,6 +334,38 @@ Apollo includes the same exports. For an existing site, import `@nkzw/design/lay
 ```
 
 Use `.nkzw-row` for wrapping controls, `.nkzw-stack` for vertical groups and `.nkzw-grid` for columns. `data-nkzw-gap` accepts the same scale. For custom layouts, use tokens such as `gap: var(--nkzw-space-16)`.
+
+## Site navigation
+
+Import `Header` and `Footer` from `@nkzw/design/site` for shared gutters, navigation and GitHub links. Your app supplies the brand, destinations and optional controls. Use `PageHeader` for a title inside a page.
+
+```tsx
+import { Footer, Header } from '@nkzw/design/site';
+
+const brand = <a href="/">Studio</a>;
+const github = 'https://github.com/nkzw-tech';
+
+export function Site() {
+  return (
+    <>
+      <Header brand={brand} github={github}>
+        <a href="/projects">Projects</a>
+        <a href="/about">About</a>
+      </Header>
+      <main>…</main>
+      <Footer brand={brand} github={github}>
+        <a href="/contact">Contact</a>
+      </Footer>
+    </>
+  );
+}
+```
+
+The default header centers navigation between the brand and the actions. Set `align="start"` to group links with the brand or `align="end"` to group them with the actions. The footer defaults to `layout="inline"` and also supports `"center"` and `"columns"`.
+
+Header links move into a menu below 640px of available width. Keep persistent controls in `actions`. Translate `menuLabel` and `navigationLabel` with the rest of the site. The footer accepts a second group in `secondary` and an attribution in `credit`. Both components use a maximum width of 1120px, configurable with `--nkzw-site-width`.
+
+For non-React sites, import `@nkzw/design/site.css` and use the same class names in your templates. The host handles the mobile menu button’s `aria-expanded` state, dismissal and focus. The GitHub link only needs `<a class="nkzw-site-github" href="…" aria-label="GitHub"></a>`.
 
 ## Boxes, cards and motion
 
@@ -510,7 +587,7 @@ export function Archive({ archive }: { archive: () => Promise<void> }) {
 
 Dialogs and command palettes blur the page behind them by 6 px. Set `--nkzw-backdrop-blur` on the theme to adjust it. Reduced transparency disables the blur.
 
-A confirmation blocks dismissal and duplicate submissions while its action runs, then closes when the action resolves. Rejections propagate to the React error boundary. For inline recovery, supply a custom `footer` and control the `busy` and `open` props in the host. The size options are `small`, `default` and `wide`.
+A confirmation blocks dismissal and duplicate submissions while its action runs. Return `false` to keep it open for a retry. Otherwise it closes when the action resolves and `busy` is false. Pass `busy={pending}` for a queued dispatch that returns `void`. Use a promise when the result determines whether to close. Rejections propagate to the React error boundary. For inline recovery, supply a custom `footer` and control the `busy` and `open` props in the host. The size options are `small`, `default` and `wide`.
 
 Use `CommandPalette` with a list of commands and one `action` receiving the selected value. Search matches characters in order across the label and optional keywords. Arrow keys move the highlight, Enter runs a command and Escape dismisses the palette.
 
@@ -753,7 +830,9 @@ pnpx @nkzw/design report body.html "Response times" > report.html
 
 In Node, call `await renderReport({ title, body, theme })` from `@nkzw/design/reports` with a trusted HTML fragment. Escape dynamic text. The generator embeds Fira Code, the preset and any required search or copy controls. Static reports work without JavaScript.
 
-Start with `<main class="nkzw-page nkzw-report">` for a reading column. For a [wide demo with notes](../design/skills/report/references/html.md#frame-a-demo), keep both classes and add `data-nkzw-width="wide"`. Give each independent demo its own section. `renderReport` upgrades native `details` with a leading `summary` to Apollo disclosures with no client script. Use `Disclosure` directly in React.
+Start with `<main class="nkzw-page nkzw-report">` for a reading column. Keep the heading and subtitle on the page and group each explanation with its controls in a `nkzw-panel nkzw-stack` box. For longer reports, wrap the page and a navigation landmark in the [sidebar layout](../design/skills/report/references/html.md#give-readers-a-way-back). In React, use `Page` from `@nkzw/design/layout` and `Box` from `@nkzw/design`.
+
+For a [wide demo with notes](../design/skills/report/references/html.md#frame-a-demo), keep both classes and add `data-nkzw-width="wide"`. Give each independent demo its own section. `renderReport` upgrades native `details` with a leading `summary` to Apollo disclosures with no client script. Use `Disclosure` directly in React.
 
 For editable prose, use `<div data-nkzw-editor="Notes"></div>` with an accessible name and optional escaped Markdown inside. The generator includes the toolbar-free Tiptap editor only for reports that use it. Read `element.dataset.value` on `change` for the current Markdown.
 
@@ -771,7 +850,9 @@ For [technical reports](../design/skills/report/SKILL.md), lead with the recomme
 
 Install `@nkzw/design-editor` alongside `@nkzw/design` for React mockups. Import `MockupWorkspace` from `@nkzw/design/mockups` in a dedicated React page. The sidebar and dialog use a toolbar-free Tiptap editor and store notes as Markdown in the existing JSON format.
 
-Each decision has one task and a set of alternatives. Overview groups every alternative by task. Opening a preview never records a choice.
+Each decision has one task and a set of alternatives. A new review opens in Overview when there are multiple decisions and in Preview when there is just one. Choose records a pick. Opening a preview leaves the pick unchanged.
+
+Review choices groups the picks in a gallery. Open one to use it, step through the others or choose Compare to revisit alternatives. The Decisions popover holds the summary, notes and JSON transfer. Press `?` to see shortcuts, including `O` for Overview, `C` for Review choices and `N` for the next unresolved decision.
 
 ```tsx
 import { MockupWorkspace, type MockupReview } from '@nkzw/design/mockups';

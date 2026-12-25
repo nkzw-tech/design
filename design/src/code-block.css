@@ -9,7 +9,7 @@
 .nkzw-code-toolbar {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: var(--nkzw-space-8);
   padding: 8px 12px 0;
 }
 .nkzw-code-toolbar > .nkzw-stack {
@@ -30,7 +30,7 @@
   min-width: 0;
   display: flex;
   overflow-x: auto;
-  gap: 4px;
+  gap: var(--nkzw-space-4);
   scrollbar-width: thin;
 }
 .nkzw-code-toolbar [role='tab'] {
@@ -49,7 +49,7 @@
 .nkzw-file-label {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: var(--nkzw-space-icon);
   white-space: nowrap;
   color: var(--nkzw-muted);
   font-size: 13px;
@@ -116,13 +116,13 @@
   }
   .nkzw-code-toolbar {
     padding-inline: 6px;
-    gap: 4px;
+    gap: var(--nkzw-space-4);
   }
   .nkzw-code-toolbar [role='tab'] {
     padding-inline: 4px;
   }
   .nkzw-file-label {
     font-size: 12px;
-    gap: 4px;
+    gap: var(--nkzw-space-4);
   }
 }

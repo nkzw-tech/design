@@ -19,24 +19,27 @@ Finish with the evidence. Give values, units, sources, conditions, sample counts
 
 ## Frame the report
 
-- Start with `nkzw-page nkzw-report`. Keep a shared left edge and a readable text column, even in a wide report. Use Apollo’s type, spacing and surfaces. Avoid page-wide style resets.
-- Give unrelated demos separate, linkable sections. Put one short instruction above each preview and keep its controls inside the frame. Use the [demo layout](references/html.md#frame-a-demo) to put the explanation beside the preview on wide screens and below it on phones.
-- For a direct comparison, match frame sizes, align the controls and media, and use the same gap to each caption. Stack the examples if their shapes or heights fight the layout. Reserve space for changing content.
+Follow the component guide’s layout. Keep the entire report inside one page, including the conclusion, captions, sources and actions. Use `Page` from `@nkzw/design/layout` with `className="nkzw-report"` in React or `<main class="nkzw-page nkzw-report">` in HTML.
+
+- Keep headings and a short subtitle on the canvas. Put each argument, demo or set of results in a `Box` from `@nkzw/design` or `<div class="nkzw-panel nkzw-stack">`. Group an explanation with the thing it explains. A paragraph rarely needs a box of its own. Avoid nested panels.
+- Default to a [left sidebar](references/html.md#give-readers-a-way-back) for reports with several sections. Link to the headings and highlight the current section. On phones, place the links above the page. Use a single reading column for a short, linear report.
+- Anchor changing content at the top of a stable frame. Keep instructions next to their controls. Use the [demo layout](references/html.md#frame-a-demo) for a wide preview with a separate explanation. Match frame sizes and caption gaps for comparisons. Stack mismatched examples.
 - Use the shared components in the report and its demos. For multiline writing, use `<div data-nkzw-editor="Notes"></div>` offline or `MarkdownEditor` with `toolbar={false}` in React. Use React when a demo needs a component that the offline generator does not support.
 - Use Apollo `Disclosure` for supporting detail. The offline report command styles `<details><summary>…</summary>…</details>` automatically. Never draw a caret with a text character.
 
-## Let the reader test the recommendation
+## Choose the simplest visualization that answers the question
 
-Pick the smallest interaction that could change the decision. Use the [offline control recipes](references/interactions.md) and [worker example](assets/workers.html) for single files or the [React interaction guide](../design/interactions.md) in an app.
+Name the question before choosing a component. A sentence can give one result, a table can answer an exact lookup and a chart can reveal a pattern. Keep the recommendation and key values visible before the first interaction.
 
-- Use `InteractiveEquation` to explore a threshold, `Scrubber` to vary an assumption in a sentence and `AnimatedNumber` to follow a changing estimate.
-- Use `LinkedExploration` for a shared crosshair across synchronized measurements such as CPU and memory. Let readers pin the relevant sample.
-- Use `ComparisonLens` for aligned before and after images, `ExplodedView` for independently inspectable layers and `ExpandableSurface` to open visual evidence in place.
+Add a control when the reader can test an assumption, inspect a relationship or discover where the conclusion changes. Give each view one job. If removing a control leaves the reader able to answer the question just as easily, remove it.
 
-- Use `ElasticBudget` to show what must shrink when one allocation grows, with the original measurements in a separate table.
-- Use `DirectManipulation` for ordered visual samples, `SelectiveUndo` to isolate the effect of independent changes and `SharedFraming` to test which details survive across formats.
+- **What makes up the result?** Prefer `ExplodedView` for real layers that readers can separate, hide and reassemble. Supply aligned transparent images in drawing order. Use a labeled diagram for a fixed structure or `ComparisonLens` for two aligned screenshots.
+- **When does it happen?** Use a `DirectManipulation` filmstrip when readers need to find a change across ordered frames. Label positions with actual times or values. Use a handle for a subject moving along a path.
+- **What else changed at the peak?** Use `LinkedExploration` when pinning one timestamp across series or logs reveals a relationship. Align samples, show units and preserve gaps in the evidence. A single trend needs only a line chart.
+- **What has to shrink?** Use `ElasticBudget` only when the total stays fixed. Choose lockable sliders for precise amounts or constraints and the mix pad for exploring relative shares among exactly three allocations. Show the original split separately. Use a bar chart for a breakdown readers only need to compare.
+- **Where does the recommendation change?** Put a bounded `Scrubber` in a sentence for one assumption. Use `InteractiveEquation` when the shape of the curve or a threshold matters. Keep units visible and update the result and recommendation together.
 
-Keep the starting state consistent with the recommendation. State what stays fixed when a reader changes an input. Keep exact evidence available and skip controls that add no insight.
+Start at the recommended settings and state what stays fixed. Test both bounds. See the [offline recipes](references/interactions.md), [worker example](assets/workers.html) and [React guide](../design/interactions.md).
 
 ## Choose steps or playback
 

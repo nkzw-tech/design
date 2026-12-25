@@ -13,7 +13,7 @@
     font-variant-numeric: tabular-nums;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
-    gap: 12px;
+    gap: var(--nkzw-space-12);
   }
   .nkzw-chart figcaption,
   .nkzw-ranks > div > div:first-child,
@@ -21,7 +21,7 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
   }
   .nkzw-chart figcaption strong {
     font-size: 15px;
@@ -36,7 +36,7 @@
   }
   .nkzw-ranks {
     display: grid;
-    gap: 12px;
+    gap: var(--nkzw-space-12);
   }
   .nkzw-ranks b {
     margin-inline-start: auto;

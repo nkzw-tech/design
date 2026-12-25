@@ -7,14 +7,14 @@
   .nkzw-linked-body,
   .nkzw-linked-graphs {
     display: grid;
-    gap: 24px;
+    gap: var(--nkzw-space-24);
     grid-template-columns: minmax(0, 1fr);
   }
   .nkzw-linked-controls {
     display: flex;
     align-items: center;
     justify-content: space-between;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
     margin-top: 20px;
   }
   @container nkzw-linked (width >= 530px) {

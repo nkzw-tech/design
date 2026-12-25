@@ -4,8 +4,8 @@ export const label = (name: string) => {
   if (name === 'autoGrow') {
     return 'Auto-grow';
   }
-  if (name === 'GitHub') {
-    return name;
+  if (name === 'GitHub' || name === 'github') {
+    return 'GitHub';
   }
   const title = name.replaceAll(/[A-Z]/g, (letter) => ' ' + letter.toLowerCase()).trim();
   return title[0].toUpperCase() + title.slice(1);

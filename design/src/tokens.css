@@ -73,9 +73,15 @@
       --nkzw-text: light-dark(#111, #e6e6e6);
       --nkzw-muted: light-dark(#66666c, #a8a8ae);
       --nkzw-border: light-dark(#e2e2df, #343436);
+      --nkzw-purple-surface: light-dark(#eee7ff, #3b2b59);
+      --nkzw-purple-text: light-dark(#6f42bb, #d0b2ff);
+      --nkzw-green-surface: light-dark(#dcf4e7, #163e31);
+      --nkzw-green-text: light-dark(#127451, #8eeac5);
+      --nkzw-orange-surface: light-dark(#fff0d7, #523b1f);
+      --nkzw-orange-text: light-dark(#955411, #ffc986);
       --nkzw-on-primary: light-dark(#111, #19191d);
       --nkzw-success: light-dark(#1f7a44, #6fd094);
-      --nkzw-danger: light-dark(#a33a3a, #ee7e7e);
+      --nkzw-danger: light-dark(#a33a3a, #ee8080);
     }
     :where(:root, [data-nkzw], [data-nkzw-remdx], [data-nkzw-accent]) {
       --nkzw-hover: color-mix(in srgb, var(--nkzw-text) 6%, transparent);

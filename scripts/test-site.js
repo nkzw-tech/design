@@ -333,7 +333,7 @@ async function check(engine) {
     await page.getByRole('radio', { name: 'Design review' }).check();
     await button('Copy example prompt').click();
     await page.waitForFunction(() => window.copied.startsWith('$mockup'));
-    await choice('Viewfinder');
+    await button('Open Viewfinder').click();
     await button('Choose Viewfinder').click();
     await button('Next').click();
     const speech = page.locator('.nkzw-direct-scene .portSpeech');
@@ -380,6 +380,13 @@ async function check(engine) {
     await home.getByRole('button', { name: 'Play opening' }).waitFor();
     await page.setViewportSize({ height: 844, width: 390 });
     assert.ok(await home.evaluate((node) => node.scrollWidth <= node.clientWidth));
+    const header = home.locator('.nkzw-header');
+    assert.equal(await header.getAttribute('data-nkzw-align'), 'center');
+    assert.equal(await home.locator('.nkzw-footer').getAttribute('data-nkzw-layout'), 'inline');
+    await header.getByRole('button', { name: 'Menu' }).click();
+    await header.getByRole('link', { name: 'Get started' }).click();
+    await page.waitForURL('**/#start');
+    await page.waitForFunction(() => document.getElementById('start')?.matches(':target'));
     await page.goto(server.resolvedUrls.local[0] + '#button');
     await page.waitForURL('**/components#button');
     await page.locator('.properties').waitFor();

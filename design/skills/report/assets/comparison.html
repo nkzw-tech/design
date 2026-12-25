@@ -1,18 +1,21 @@
 <main class="nkzw-page nkzw-report">
   <h1 class="nkzw-title">Cache repeated searches</h1>
-  <p>
-    In this simulation, caching cuts the median from 120 ms to 60 ms at the cost of extra memory.
-  </p>
-  <div class="nkzw-report-stage" data-nkzw-steps>
-    <section data-nkzw-step="First search">Both approaches fetch results in 120 ms.</section>
-    <section data-nkzw-step="Repeat the search">
-      The cache returns the same results in 60 ms.
-    </section>
+  <p>In this simulation, caching halves the median time for repeat searches.</p>
+  <div class="nkzw-panel nkzw-stack">
+    <p>Keep a cache if you can spare the memory for results that people request more than once.</p>
+    <div data-nkzw-steps>
+      <section data-nkzw-step="First search">Both approaches fetch results in 120 ms.</section>
+      <section data-nkzw-step="Repeat the search">
+        The cache returns the same results in 60 ms.
+      </section>
+    </div>
   </div>
   <section id="results">
     <h2 class="nkzw-heading">How repeat searches compare</h2>
-    <p>These illustrative values assume an unchanged query and a warm cache.</p>
-    <div data-nkzw-bars="times" data-unit="ms" data-order="ascending"></div>
+    <div class="nkzw-panel nkzw-stack">
+      <p>These illustrative values assume an unchanged query and a warm cache.</p>
+      <div data-nkzw-bars="times" data-unit="ms" data-order="ascending"></div>
+    </div>
     <details>
       <summary>View search times</summary>
       <table id="times">

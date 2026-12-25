@@ -22,6 +22,8 @@ export function pick<const T extends ReadonlyArray<string | number>>(...options:
 }
 
 export type ComponentName =
+  | 'Header'
+  | 'Footer'
   | 'ExpandableSurface'
   | 'ImageAtmosphere'
   | 'DirectManipulation'
@@ -82,8 +84,10 @@ const placement = {
   Field: 'top',
   Fieldset: 'top',
   FileUpload: 'center',
+  Footer: 'top',
   GenerativeMark: 'center',
   Grid: 'top',
+  Header: 'center',
   Histogram: 'top',
   Holo: 'center',
   Image: 'top',
@@ -101,7 +105,6 @@ const placement = {
   Notification: 'top',
   NumberInput: 'center',
   Page: 'center',
-
   PageHeader: 'top',
   Pagination: 'top',
   Popover: 'center',

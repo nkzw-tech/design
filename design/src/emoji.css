@@ -5,7 +5,7 @@
     width: min(260px, 92vw);
     height: min(348px, var(--available-height));
     padding: 8px;
-    gap: 4px;
+    gap: var(--nkzw-space-4);
     position: relative;
   }
   .nkzw-emoji-picker [role='status'] {
@@ -22,7 +22,7 @@
   .nkzw-emoji-options [role='option'] {
     display: flex;
     align-items: center;
-    gap: 8px;
+    gap: var(--nkzw-space-8);
     padding: 6px 8px;
     min-height: 34px;
     cursor: pointer;

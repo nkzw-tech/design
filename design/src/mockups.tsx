@@ -1,13 +1,14 @@
 import { MarkdownEditor } from '@nkzw/design-editor';
 import { ArrowCounterClockwiseIcon } from '@phosphor-icons/react/ArrowCounterClockwise';
+import { ArrowLeftIcon } from '@phosphor-icons/react/ArrowLeft';
 import { ArrowRightIcon } from '@phosphor-icons/react/ArrowRight';
 import { CheckIcon } from '@phosphor-icons/react/Check';
 import { DeviceMobileIcon } from '@phosphor-icons/react/DeviceMobile';
 import { GridFourIcon } from '@phosphor-icons/react/GridFour';
+import { KeyboardIcon } from '@phosphor-icons/react/Keyboard';
 import { ListChecksIcon } from '@phosphor-icons/react/ListChecks';
 import { StackSimpleIcon } from '@phosphor-icons/react/StackSimple';
 import {
-  useCallback,
   useEffect,
   useLayoutEffect,
   useRef,
@@ -15,7 +16,15 @@ import {
   useSyncExternalStore,
   type ReactNode,
 } from 'react';
-import { Button, CopyButton, Dialog, DropdownMenu, SegmentedControl, Select } from './index.js';
+import {
+  Button,
+  CopyButton,
+  Dialog,
+  DropdownMenu,
+  Popover,
+  SegmentedControl,
+  Select,
+} from './index.js';
 import { Markdown } from './Markdown.js';
 import {
   readExport,
@@ -31,7 +40,17 @@ import '#styles/layout';
 import '#styles/mockups';
 
 export type { MockupReview, MockupDecision, MockupOption } from './mockup-model.js';
-type Mode = 'preview' | 'overview' | 'together';
+type Mode = 'preview' | 'overview' | 'together' | 'choices' | 'chosen';
+const shortcuts = [
+  { keys: '← →', label: 'Browse options or choices' },
+  { keys: '↑ ↓ / K J', label: 'Previous or next decision' },
+  { keys: 'Enter', label: 'Open focused design' },
+  { keys: 'N', label: 'Next open decision' },
+  { keys: 'O', label: 'Overview' },
+  { keys: 'C', label: 'Review choices' },
+  { keys: 'Esc', label: 'Back to grid or preview' },
+  { keys: '?', label: 'Keyboard shortcuts' },
+];
 type View = { mode: Mode; screen: string; variant: string };
 type Row = ReturnType<typeof summarize>['rows'][number];
 export type MockupWorkspaceProps = {
@@ -52,7 +71,14 @@ export type MockupWorkspaceProps = {
 function readView(review: MockupReview, embedded: boolean): View {
   const [base, screen, variant, mode] = location.hash.slice(1).split('/');
   if (!embedded && base === 'mockups' && screen && variant) {
-    return { mode: mode === 'overview' || mode === 'together' ? mode : 'preview', screen, variant };
+    return {
+      mode:
+        mode === 'overview' || mode === 'together' || mode === 'choices' || mode === 'chosen'
+          ? mode
+          : 'preview',
+      screen,
+      variant,
+    };
   }
   try {
     const saved = JSON.parse(localStorage.getItem('nkzw.mockups.' + review.id + '.view') ?? 'null');
@@ -62,7 +88,11 @@ function readView(review: MockupReview, embedded: boolean): View {
   } catch {
     /* The queue also works without storage. */
   }
-  return { mode: 'preview', screen: review.decisions[0].id, variant: '' };
+  return {
+    mode: review.decisions.length > 1 ? 'overview' : 'preview',
+    screen: review.decisions[0].id,
+    variant: '',
+  };
 }
 
 function Snapshot({ children }: { children: () => ReactNode }) {
@@ -156,6 +186,46 @@ export function MockupWorkspace(props: MockupWorkspaceProps) {
   return <Workspace key={JSON.stringify([props.review.id, props.endpoint])} {...props} />;
 }
 
+function useReviewKeys(
+  root: React.RefObject<HTMLDivElement | null>,
+  embedded: boolean,
+  disabled: boolean,
+  handle: (event: KeyboardEvent, target: Element) => void,
+) {
+  useEffect(() => {
+    if (disabled) {
+      return;
+    }
+    function onKey(e: KeyboardEvent) {
+      const target = e.target as Element | null;
+      if (
+        e.defaultPrevented ||
+        e.altKey ||
+        e.ctrlKey ||
+        (e.shiftKey && e.key !== '?') ||
+        e.metaKey ||
+        e.isComposing ||
+        !target?.closest
+      ) {
+        return;
+      }
+      if ((embedded || target !== document.body) && !root.current?.contains(target)) {
+        return;
+      }
+      if (
+        target.closest(
+          'input:not([type="radio"]),textarea,select,[contenteditable],.mock-canvas,[role="dialog"],[role="menu"],[role="slider"]',
+        )
+      ) {
+        return;
+      }
+      handle(e, target);
+    }
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [disabled, embedded, handle, root]);
+}
+
 function Workspace({
   embedded = false,
   endpoint,
@@ -166,59 +236,67 @@ function Workspace({
   const { loading, problem, records, store, warning } = useReviewStore(review, endpoint);
   const { choices, exportData, rows, summary } = summarize(review, records);
   const [view, setView] = useState(() => readView(review, embedded));
-  const [panel, dialog] = useState<'' | 'decisions' | 'notes' | 'discard'>('');
+  const [panel, dialog] = useState<'' | 'shortcuts' | 'decisions' | 'notes' | 'discard'>('');
   const [compact, narrow] = useState(false);
   const [pendingOnly, filter] = useState(false);
   const [generation, reset] = useState(0);
   const current = rows.find((row) => row.decision.id === view.screen) ?? rows[0];
   const { decision, entry, prior } = current;
-  const option =
-    decision.options.find((item) => item.id === view.variant) ??
-    current.selected ??
-    decision.options[0];
+  const picked = rows.filter((row) => row.selected);
+  const chosen = view.mode === 'chosen' && !!current.selected;
+  const gallery = view.mode === 'choices' || (view.mode === 'chosen' && !chosen);
+  const choiceIndex = picked.indexOf(current);
+  const option = chosen
+    ? current.selected!
+    : (decision.options.find((item) => item.id === view.variant) ??
+      current.selected ??
+      decision.options[0]);
   const overview = view.mode === 'overview';
   const renderCombined = rows.length > 1 ? renderChoices : undefined;
   const together = view.mode === 'together' && !!renderCombined;
   const open = rows.filter((row) => !row.selected);
+  const visibleRows = pendingOnly ? open : rows;
   const index = rows.indexOf(current);
   const next = [...rows.slice(index + 1), ...rows.slice(0, index)].find((row) => !row.selected);
-  const activeGroup = useRef<HTMLElement>(null);
+  const restoreFocus = useRef(false);
   const root = useRef<HTMLDivElement>(null);
 
   useLayoutEffect(() => {
-    if (overview) {
-      const group = activeGroup.current;
-      if (group) {
-        group.closest('.mock-scroll')?.scrollTo({ top: group.offsetTop });
+    const grid = root.current?.querySelector('.mock-scroll');
+    if (!grid) {
+      return;
+    }
+    const tile = grid.querySelector<HTMLButtonElement>('.mock-snapshot > button[data-current]');
+    const group = tile?.closest<HTMLElement>(overview ? 'section' : '.mock-tile');
+    grid.scrollTop = group?.offsetTop ?? 0;
+    if (restoreFocus.current) {
+      restoreFocus.current = false;
+      tile?.focus({ preventScroll: true });
+    }
+  }, [overview, gallery]);
+
+  function navigate(row: Row, item?: MockupOption, mode: Mode = 'preview') {
+    const selected = item ?? row.selected ?? row.decision.options[0];
+    const value = { mode, screen: row.decision.id, variant: selected.id };
+    setView(value);
+    dialog('');
+    if (mode !== 'overview') {
+      filter(false);
+    }
+    if (!embedded) {
+      const hash = '#mockups/' + [value.screen, value.variant, mode].join('/');
+      try {
+        history.replaceState(history.state, '', hash);
+      } catch {
+        /* File previews can restrict history. */
       }
     }
-  }, [overview]);
-
-  const navigate = useCallback(
-    (row: Row, item?: MockupOption, mode: Mode = 'preview') => {
-      const selected = item ?? row.selected ?? row.decision.options[0];
-      const value = { mode, screen: row.decision.id, variant: selected.id };
-      setView(value);
-      dialog('');
-      if (mode !== 'overview') {
-        filter(false);
-      }
-      if (!embedded) {
-        const hash = '#mockups/' + [value.screen, value.variant, mode].join('/');
-        try {
-          history.replaceState(history.state, '', hash);
-        } catch {
-          /* File previews can restrict history. */
-        }
-      }
-      try {
-        localStorage.setItem('nkzw.mockups.' + review.id + '.view', JSON.stringify(value));
-      } catch {
-        /* The decision store reports storage errors. */
-      }
-    },
-    [embedded, review.id],
-  );
+    try {
+      localStorage.setItem('nkzw.mockups.' + review.id + '.view', JSON.stringify(value));
+    } catch {
+      /* The decision store reports storage errors. */
+    }
+  }
   useEffect(() => {
     if (embedded) {
       return;
@@ -231,53 +309,78 @@ function Workspace({
     window.addEventListener('hashchange', read);
     return () => window.removeEventListener('hashchange', read);
   }, [embedded, review]);
-  useEffect(() => {
-    function onKey(e: KeyboardEvent) {
-      const target = e.target as Element | null;
-      if (
-        panel ||
-        e.defaultPrevented ||
-        e.altKey ||
-        e.ctrlKey ||
-        e.shiftKey ||
-        e.metaKey ||
-        e.isComposing ||
-        !target?.closest
-      ) {
+  useReviewKeys(root, embedded, !!panel || !!loading, (e, target) => {
+    const key = e.key.toLowerCase();
+    const horizontal = key === 'arrowleft' || key === 'arrowright';
+    const vertical = key === 'arrowup' || key === 'arrowdown' || key === 'j' || key === 'k';
+    if (e.repeat && !horizontal && !vertical) {
+      return;
+    }
+    if (key === '?') {
+      dialog('shortcuts');
+    } else if (key === 'o') {
+      navigate(current, option, 'overview');
+    } else if (key === 'c') {
+      navigate(current, option, 'choices');
+    } else if (key === 'n' && next) {
+      navigate(next);
+    } else if (key === 'escape') {
+      restoreFocus.current = !gallery && !together && !overview;
+      navigate(
+        current,
+        option,
+        chosen ? 'choices' : gallery || together || overview ? 'preview' : 'overview',
+      );
+    } else if ((horizontal || vertical) && !together) {
+      if (target.closest('[role="radiogroup"]') && key.startsWith('arrow')) {
         return;
       }
-      if ((embedded || target !== document.body) && !root.current?.contains(target)) {
-        return;
-      }
-      if (
-        target.closest(
-          'input,textarea,select,[contenteditable],.mock-canvas,[role="dialog"],[role="menu"]',
-        )
-      ) {
-        return;
-      }
-      if ((together || overview) && e.key === 'Escape') {
-        navigate(current, option);
-      }
-      if (overview || together) {
-        return;
-      }
-      const delta = e.key === 'ArrowLeft' || e.key === 'ArrowUp' ? -1 : 1;
-      const { options } = decision;
-      if (e.key === 'ArrowLeft' || e.key === 'ArrowRight') {
-        e.preventDefault();
+      const delta = key === 'arrowleft' || key === 'arrowup' || key === 'k' ? -1 : 1;
+      if (gallery || overview) {
+        const buttons = Array.from(
+          root.current!.querySelectorAll<HTMLButtonElement>('.mock-snapshot > button'),
+        );
+        const focused = buttons.indexOf(target as HTMLButtonElement);
+        if (!buttons.length) {
+          return;
+        }
+        let destination = (focused + delta + buttons.length) % buttons.length;
+        if (focused < 0) {
+          destination = Math.max(
+            0,
+            buttons.findIndex((button) => button.hasAttribute('data-current')),
+          );
+        } else if (overview && vertical) {
+          const groups = Array.from(root.current!.querySelectorAll('.mock-overview > section'));
+          const group = groups.indexOf(target.closest('section')!);
+          const nextGroup = groups[(group + delta + groups.length) % groups.length];
+          const column = buttons
+            .filter((button) => groups[group].contains(button))
+            .indexOf(target as HTMLButtonElement);
+          const options = buttons.filter((button) => nextGroup.contains(button));
+          destination = buttons.indexOf(options[Math.min(column, options.length - 1)]);
+        }
+        buttons[destination].focus();
+      } else if (chosen) {
+        navigate(
+          picked[(choiceIndex + delta + picked.length) % picked.length],
+          undefined,
+          'chosen',
+        );
+      } else if (horizontal) {
+        const { options } = decision;
         navigate(
           current,
           options[(options.indexOf(option) + delta + options.length) % options.length],
         );
-      } else if (e.key === 'ArrowDown' || e.key === 'ArrowUp') {
-        e.preventDefault();
+      } else {
         navigate(rows[(index + delta + rows.length) % rows.length]);
       }
+    } else {
+      return;
     }
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [current, decision, embedded, index, navigate, option, overview, panel, root, rows, together]);
+    e.preventDefault();
+  });
 
   function change(row: Row, patch: Entry) {
     const updated = { ...records };
@@ -345,19 +448,89 @@ function Workspace({
     </div>
   );
   const decisions = (
-    <Button icon={<ListChecksIcon />} onClick={() => dialog('decisions')}>
-      Decisions
-    </Button>
+    <Popover
+      align="end"
+      className="nkzw-mock-decisions"
+      label="Decisions"
+      onOpenChange={(open) => dialog(open ? 'decisions' : '')}
+      open={panel === 'decisions'}
+      title="Decisions"
+      trigger={
+        <Button aria-label="Decisions" icon={<ListChecksIcon />} iconOnly title="Decisions" />
+      }
+    >
+      <div className="mock-summary nkzw-stack" data-nkzw-gap="16">
+        {rows.map((row) => (
+          <div className="mock-record" key={row.key}>
+            <div className="mock-line">
+              <strong>{row.decision.title}</strong>
+              <Button onClick={() => navigate(row)}>{row.state}</Button>
+            </div>
+            {row.entry.note && <Markdown headingOffset={2}>{row.entry.note}</Markdown>}
+          </div>
+        ))}
+        <div className="mock-line">
+          <CopyButton text={summary}>Copy decisions</CopyButton>
+          <a
+            className="nkzw-button"
+            download={review.id + '.json'}
+            href={
+              'data:application/json;charset=utf-8,' +
+              encodeURIComponent(JSON.stringify(exportData, null, 2))
+            }
+          >
+            Export JSON
+          </a>
+          <Import
+            replace={(records) => {
+              store.edit(records);
+              dialog('');
+            }}
+            review={review}
+          />
+        </div>
+      </div>
+    </Popover>
   );
   const restart = () => reset((n) => n + 1);
   const toggle = (
     <Button
       icon={overview || together ? undefined : <GridFourIcon />}
-      onClick={() => navigate(current, option, overview || together ? 'preview' : 'overview')}
+      onClick={() =>
+        navigate(
+          current,
+          option,
+          chosen ? 'choices' : overview || together ? 'preview' : 'overview',
+        )
+      }
     >
-      {overview || together ? 'Preview' : 'Overview'}
+      {chosen ? 'Choices' : overview || together ? 'Preview' : 'Overview'}
     </Button>
   );
+  function tile(row: Row, item: MockupOption) {
+    return (
+      <div
+        className="mock-tile"
+        data-picked={!gallery && row.selected === item}
+        key={row.key + '/' + item.id}
+      >
+        <div className="mock-snapshot">
+          <Snapshot>{() => preview(row, item, true)}</Snapshot>
+          <button
+            aria-label={'Open ' + (gallery ? row.decision.title + ' · ' : '') + item.label}
+            data-current={(current === row && (gallery || option === item)) || undefined}
+            onClick={() => navigate(row, item, gallery ? 'chosen' : 'preview')}
+            type="button"
+          />
+        </div>
+        <div className="mock-line">
+          <strong>{gallery ? row.decision.title : item.label}</strong>
+          {gallery ? <Button onClick={() => navigate(row, item)}>Compare</Button> : pick(row, item)}
+        </div>
+        {gallery ? <p>{item.label}</p> : item.description && <p>{item.description}</p>}
+      </div>
+    );
+  }
   return (
     <div className="mock-host" data-nkzw="auto" ref={root}>
       {(warning || problem) && (
@@ -386,9 +559,15 @@ function Workspace({
           <nav aria-label="Decisions">
             {rows.map((row) => (
               <button
-                aria-current={!together && current === row ? 'page' : undefined}
+                aria-current={!gallery && !together && current === row ? 'page' : undefined}
                 key={row.key}
-                onClick={() => navigate(row)}
+                onClick={() =>
+                  navigate(
+                    row,
+                    undefined,
+                    (chosen || gallery) && row.selected ? 'chosen' : 'preview',
+                  )
+                }
                 type="button"
               >
                 {row.decision.icon}
@@ -400,6 +579,13 @@ function Workspace({
               </button>
             ))}
           </nav>
+          <Button
+            aria-pressed={gallery || chosen}
+            icon={<GridFourIcon />}
+            onClick={() => navigate(current, option, 'choices')}
+          >
+            Review choices
+          </Button>
           {renderCombined && (
             <Button
               aria-pressed={together}
@@ -410,12 +596,20 @@ function Workspace({
             </Button>
           )}
           <div className="mock-grow" />
-          {!together && notes}
-          {decisions}
+          {!together && !gallery && notes}
+          <Button icon={<KeyboardIcon />} onClick={() => dialog('shortcuts')} variant="quiet">
+            Keyboard shortcuts
+          </Button>
         </aside>
         <div className="mock-main">
           <div className="mock-toolbar">
-            {overview ? (
+            {gallery ? (
+              <strong>Review choices</strong>
+            ) : chosen ? (
+              <strong>
+                {decision.title} · {option.label}
+              </strong>
+            ) : overview ? (
               <strong>Overview</strong>
             ) : together ? (
               <strong>Combined preview</strong>
@@ -433,7 +627,7 @@ function Workspace({
                 ))}
               </Select>
             )}
-            {!together && (
+            {!together && !gallery && !chosen && (
               <div className="mock-options">
                 {overview ? (
                   <SegmentedControl
@@ -466,7 +660,7 @@ function Workspace({
               </div>
             )}
             <div className="mock-tools">
-              {!overview && (
+              {!overview && !gallery && (
                 <>
                   <Button
                     aria-label="Reset preview"
@@ -488,6 +682,7 @@ function Workspace({
                 </>
               )}
               {toggle}
+              {decisions}
               <div className="mock-mobile">
                 <DropdownMenu
                   action={(id) => {
@@ -495,32 +690,50 @@ function Workspace({
                       restart();
                     } else if (id === 'together') {
                       navigate(current, option, 'together');
+                    } else if (id === 'choices') {
+                      navigate(current, option, 'choices');
                     } else {
-                      dialog(id === 'notes' ? 'notes' : 'decisions');
+                      dialog(id === 'notes' ? 'notes' : 'shortcuts');
                     }
                   }}
                   align="end"
                   items={[
-                    { label: 'Decisions', value: 'decisions' },
-                    ...(!together ? [{ label: 'Notes', value: 'notes' }] : []),
+                    ...(!gallery && !chosen ? [{ label: 'Review choices', value: 'choices' }] : []),
+                    { label: 'Keyboard shortcuts', value: 'shortcuts' },
+                    ...(!together && !gallery ? [{ label: 'Notes', value: 'notes' }] : []),
                     ...(renderCombined && !together
                       ? [{ label: 'Combined preview', value: 'together' }]
                       : []),
-                    ...(!overview ? [{ label: 'Reset preview', value: 'reset' }] : []),
+                    ...(!overview && !gallery ? [{ label: 'Reset preview', value: 'reset' }] : []),
                   ]}
                   label="More"
                 />
               </div>
             </div>
           </div>
-          {overview ? (
+          {gallery ? (
+            <div className="mock-scroll">
+              {picked.length ? (
+                <div className="mock-tiles nkzw-mock-choices">
+                  {picked.map((row) => tile(row, row.selected!))}
+                </div>
+              ) : (
+                <div className="nkzw-panel nkzw-row nkzw-between">
+                  Choose a design in Overview to review it here.
+                  <Button onClick={() => navigate(current, option, 'overview')}>
+                    Browse designs
+                  </Button>
+                </div>
+              )}
+            </div>
+          ) : overview ? (
             <div className="mock-scroll">
               <div className="mock-overview">
                 {pendingOnly && !open.length && (
                   <Button onClick={() => filter(false)}>Show all decisions</Button>
                 )}
-                {(pendingOnly ? open : rows).map((row) => (
-                  <section key={row.key} ref={current === row ? activeGroup : undefined}>
+                {visibleRows.map((row) => (
+                  <section key={row.key}>
                     <div className="mock-heading">
                       <h2>{row.decision.title}</h2>
                       <span className="mock-status">{row.decision.task}</span>
@@ -542,27 +755,7 @@ function Workspace({
                         } as React.CSSProperties
                       }
                     >
-                      {row.decision.options.map((item) => (
-                        <div
-                          className="mock-tile"
-                          data-picked={row.selected === item}
-                          key={item.id}
-                        >
-                          <div className="mock-snapshot">
-                            <Snapshot>{() => preview(row, item, true)}</Snapshot>
-                            <button
-                              aria-label={'Open ' + item.label}
-                              onClick={() => navigate(row, item)}
-                              type="button"
-                            />
-                          </div>
-                          <div className="mock-line">
-                            <strong>{item.label}</strong>
-                            {pick(row, item)}
-                          </div>
-                          {item.description && <p>{item.description}</p>}
-                        </div>
-                      ))}
+                      {row.decision.options.map((item) => tile(row, item))}
                     </div>
                   </section>
                 ))}
@@ -579,7 +772,31 @@ function Workspace({
                 </div>
               </div>
               <div className="mock-footer">
-                {together ? (
+                {chosen ? (
+                  <>
+                    <Button onClick={() => navigate(current, option)}>Compare</Button>
+                    <div className="mock-tools">
+                      <Button
+                        disabled={!choiceIndex}
+                        icon={<ArrowLeftIcon />}
+                        onClick={() => navigate(picked[choiceIndex - 1], undefined, 'chosen')}
+                      >
+                        Previous
+                      </Button>
+                      <span>
+                        {choiceIndex + 1} of {picked.length}
+                      </span>
+                      <Button
+                        disabled={choiceIndex === picked.length - 1}
+                        icon={<ArrowRightIcon />}
+                        iconPosition="end"
+                        onClick={() => navigate(picked[choiceIndex + 1], undefined, 'chosen')}
+                      >
+                        Next
+                      </Button>
+                    </div>
+                  </>
+                ) : together ? (
                   <div className="mock-wrap">
                     {rows.map((row) => (
                       <Button key={row.key} onClick={() => navigate(row)} variant="quiet">
@@ -606,7 +823,9 @@ function Workspace({
                           Next
                         </Button>
                       ) : (
-                        <Button onClick={() => dialog('decisions')}>Review choices</Button>
+                        <Button onClick={() => navigate(current, option, 'choices')}>
+                          Review choices
+                        </Button>
                       )}
                     </div>
                   </>
@@ -622,13 +841,14 @@ function Workspace({
             dialog('');
           }
         }}
-        open={!!panel}
+        open={!!panel && panel !== 'decisions'}
+        size={panel === 'shortcuts' ? 'small' : 'default'}
         title={
           panel === 'notes'
             ? decision.title
             : panel === 'discard'
               ? 'Discard this draft?'
-              : 'Decisions'
+              : 'Keyboard shortcuts'
         }
       >
         {panel === 'notes' ? (
@@ -646,36 +866,15 @@ function Workspace({
               Discard and reload
             </Button>
           </div>
-        ) : panel === 'decisions' ? (
-          <div className="mock-summary nkzw-stack" data-nkzw-gap="16">
-            {rows.map((row) => (
-              <div className="mock-record" key={row.key}>
-                <div className="mock-line">
-                  <strong>{row.decision.title}</strong>
-                  <Button onClick={() => navigate(row)}>{row.state}</Button>
+        ) : panel === 'shortcuts' ? (
+          <div className="nkzw-shortcuts">
+            <div>
+              {shortcuts.map(({ keys, label }) => (
+                <div className="nkzw-row nkzw-between" key={label}>
+                  {label}
+                  <kbd>{keys}</kbd>
                 </div>
-                {row.entry.note && <Markdown headingOffset={2}>{row.entry.note}</Markdown>}
-              </div>
-            ))}
-            <div className="mock-line">
-              <CopyButton text={summary}>Copy decisions</CopyButton>
-              <a
-                className="nkzw-button"
-                download={review.id + '.json'}
-                href={
-                  'data:application/json;charset=utf-8,' +
-                  encodeURIComponent(JSON.stringify(exportData, null, 2))
-                }
-              >
-                Export JSON
-              </a>
-              <Import
-                replace={(records) => {
-                  store.edit(records);
-                  dialog('');
-                }}
-                review={review}
-              />
+              ))}
             </div>
           </div>
         ) : null}

@@ -46,7 +46,9 @@ const suites = new Map([
   ['slides', checkSlides],
   ['mockups', checkMockups],
 ]);
-if (target && !suites.has(target)) {
+if (target === 'touch') {
+  suites.set('touch', checkTouch);
+} else if (target && !suites.has(target)) {
   suites.set(target, ({ page }) => checkLibrary(page, () => [target]));
 }
 const selected = [...suites].filter(([name]) => !target || name === target);
@@ -267,6 +269,50 @@ async function checkCore({ button, page, style }) {
       await page.locator('#result').getByText(expected, { exact: true }).waitFor();
     }
   };
+  const mixed = page.locator('#mixed');
+  const heights = await mixed.evaluate((row) => {
+    const root = row.closest('[data-nkzw]');
+    const sizes = ['compact', 'default', 'large', 'touch'].map((density) => {
+      root.dataset.density = density;
+      const fields = [
+        ...row.querySelectorAll('input, select, button'),
+        root.querySelector('.nkzw-search .nkzw-typeahead__input'),
+      ];
+      return fields.map((el) => el.offsetHeight);
+    });
+    delete root.dataset.density;
+    return sizes;
+  });
+  assert.deepEqual(
+    heights,
+    [30, 32, 40, 44].map((size) => Array(6).fill(size)),
+  );
+  await mixed.evaluate((row) => row.style.setProperty('--nkzw-field-height', '42px'));
+  assert.equal(await style('#mixed input', 'minHeight'), '42px');
+  await button('Submit').click();
+  await mixed.locator('[type=submit][aria-busy=true]').waitFor();
+  assert.ok(await button('Submit').isDisabled());
+  await button('Cancel').click();
+  await complete('Cancelled');
+
+  const pages = page.getByRole('navigation', { name: 'Pages' });
+  await pages.getByRole('button', { name: 'Next' }).click();
+  await page.locator('.nkzw-pagination[aria-busy=true]').waitFor();
+  assert.equal(await pages.locator('button:disabled').count(), 2);
+  await complete();
+  assert.ok(await pages.getByRole('button', { name: 'Previous' }).isEnabled());
+
+  await button('Open confirmation').click();
+  const confirmation = page.getByRole('dialog', { name: 'Confirmation' });
+  await button('Confirm').click();
+  await confirmation.getByText('Try again').waitFor();
+  await button('Confirm').click();
+  await confirmation.locator('button:disabled').first().waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(await confirmation.isVisible());
+  await page.evaluate(() => window.completeAction());
+  await confirmation.waitFor({ state: 'hidden' });
+
   for (const [name, committed] of [
     ['Local tabs', 'Second'],
     ['Controlled tabs', 'First'],
@@ -275,7 +321,10 @@ async function checkCore({ button, page, style }) {
     await list.getByRole('tab', { name: 'Second' }).click();
     await page.locator('.nkzw-tabs[aria-busy=true]').waitFor();
     assert.equal(await list.getByRole('tab', { selected: true }).innerText(), 'Second');
+    const first = list.getByRole('tab', { name: 'First' });
+    assert.ok(await first.isDisabled());
     await complete();
+    assert.ok(await first.isEnabled());
     assert.equal(await list.getByRole('tab', { selected: true }).innerText(), committed);
   }
   const picker = page.getByRole('combobox', { name: 'Choose tags' });
@@ -500,9 +549,41 @@ async function checkTouch({ page: phone }) {
   assert.equal(await phone.locator('.library').getAttribute('data-nkzw-accent'), 'purple');
   await phone.locator('.library-brand').tap();
   await phone.waitForURL('**#components');
-  await phone.getByRole('searchbox').tap();
+  const search = phone.getByRole('searchbox');
+  assert.ok(
+    await search.evaluate((input) => Number.parseFloat(getComputedStyle(input).fontSize) >= 16),
+  );
+  await search.tap();
   await phone.locator('.catalog-nav a[href="#grid"]').tap();
   await phone.waitForURL('**#grid');
+
+  await phone.goto(new URL('../dist/library.html#tag-input', import.meta.url).href);
+  const tags = phone.locator('.gallery .preview').first();
+  const field = tags.getByRole('combobox');
+  await field.tap();
+  assert.equal(await field.evaluate((el) => getComputedStyle(el).fontSize), '16px');
+  const list = tags.getByRole('listbox');
+  assert.ok(await list.evaluate((el) => el.scrollHeight <= el.clientHeight));
+  await tags.getByRole('option', { name: 'Documentation' }).tap();
+  await tags.getByRole('button', { name: 'Remove Documentation' }).waitFor();
+  assert.ok(await field.evaluate((el) => el === document.activeElement));
+  await field.tap();
+  await tags.getByRole('option', { name: 'Web' }).tap();
+  await tags.getByRole('button', { name: 'Remove Web' }).waitFor();
+  assert.equal(await tags.locator('[data-tag]').count(), 4);
+
+  await phone.goto(new URL('../dist/library.html#typeahead', import.meta.url).href);
+  const demo = phone.locator('.demo');
+  const person = demo.getByRole('combobox');
+  await person.tap();
+  await person.fill('Jun');
+  // Touch keyboards can dismiss the list before a compatibility click arrives.
+  await demo.getByRole('listbox').evaluate((list) => {
+    list.addEventListener('click', (event) => event.stopPropagation(), { capture: true });
+  });
+  await demo.getByRole('option', { name: 'Jun Park' }).tap();
+  assert.equal(await person.inputValue(), 'Jun Park');
+  assert.equal(await person.getAttribute('aria-expanded'), 'false');
 }
 
 function reportImage(name, color) {
@@ -619,16 +700,37 @@ async function checkReports({ browser, button, fits, open, page, style }) {
   assert.equal(await staticReport.locator('#runs tbody tr').count(), 8);
   assert.equal(await staticReport.locator('#trace tbody tr').count(), 9);
   assert.equal(await staticReport.locator('#budget').innerText(), '640');
+  await staticReport.getByRole('link', { name: 'Export time' }).click();
+  await staticReport.locator('#duration:target').waitFor();
   await staticReport.close();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await page.setContent(workers);
+  const nav = page.getByRole('navigation', { name: 'Report sections' });
+  for (const width of [1024, 390]) {
+    await fits(width);
+    const links = await nav.boundingBox();
+    const report = await page.getByRole('main').boundingBox();
+    assert.ok(
+      width === 1024 ? links.x + links.width <= report.x : links.y + links.height <= report.y,
+    );
+  }
+  await page.setViewportSize(size);
+  await nav.getByRole('link', { name: 'Memory budget' }).click();
+  await page.locator('#memory:target .nkzw-panel #budget').waitFor();
+  await nav.locator('a[aria-current="location"][href="#memory"]').waitFor();
+  await page.evaluate(() => window.scrollTo(0, document.body.scrollHeight));
+  await nav.locator('a[aria-current="location"][href="#evidence"]').waitFor();
+  await page.evaluate(() => window.scrollTo(0, 0));
+  await nav.locator('a[aria-current="location"][href="#recommendation"]').waitFor();
   const curve = page.getByRole('slider', { name: 'Workers' });
   await curve.press('End');
   assert.equal(await curve.getAttribute('aria-valuetext'), '8, 12 s');
+  await page.locator('.nkzw-equation-inputs').getByText('896 MB', { exact: true }).waitFor();
   await page.getByRole('spinbutton', { name: 'Workers' }).press('ArrowLeft');
   assert.equal(await curve.getAttribute('aria-valuetext'), '7, 12.4 s');
   await page.getByRole('spinbutton', { name: 'Memory budget' }).press('ArrowRight');
   await page.locator('.nkzw-number-text').getByText('160', { exact: true }).waitFor();
+  await page.getByText('What happens at peak memory?').click();
   const memory = page.getByRole('slider', { name: 'Memory' });
   const cpu = page.getByRole('slider', { name: 'CPU' });
   await memory.press('ArrowRight');
@@ -934,9 +1036,21 @@ async function checkMockups({ button, fits, page }) {
       content: output.find((item) => item.fileName.endsWith('.css')).source,
     });
     await page.addScriptTag({ content: output.find((item) => item.type === 'chunk').code });
-    await page.locator('.mock-canvas').waitFor();
+    await page.locator(scenario === 'single' ? '.mock-canvas' : '.mock-overview').waitFor();
     assert.equal(await combined.count(), Number(scenario === 'combined'));
   }
+  await page.keyboard.press('?');
+  await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
+  await page.keyboard.press('Escape');
+  await button('Open Cards').first().press('ArrowDown');
+  assert.ok(
+    await button('Open Cards')
+      .last()
+      .evaluate((node) => node === document.activeElement),
+  );
+  await page.keyboard.press('ArrowUp');
+  await page.keyboard.press('ArrowLeft');
+  await page.keyboard.press('Enter');
   await button('Next').waitFor();
   const note = page.getByRole('textbox', { name: 'Notes on search' });
   await note.fill('Keep this');
@@ -963,12 +1077,7 @@ async function checkMockups({ button, fits, page }) {
   await button('Decisions').click();
   await page.locator('.mock-record .nkzw-markdown strong').getByText('Keep this').waitFor();
   await page.locator('.mock-record .nkzw-markdown').getByText('Other note').waitFor();
-  assert.equal(
-    await page
-      .locator('.nkzw-dialog-header')
-      .evaluate((node) => getComputedStyle(node).borderBottomWidth),
-    '0px',
-  );
+  await page.locator('.nkzw-popover .mock-summary').waitFor();
   const records = page.locator('.mock-record');
   assert.deepEqual(
     await records.evaluateAll((rows) => rows.map((row) => getComputedStyle(row).borderTopWidth)),
@@ -981,6 +1090,27 @@ async function checkMockups({ button, fits, page }) {
   await page.locator('.mock-canvas').getByText('rows and rows').waitFor();
   await button('Preview').click();
   await button('Choose Cards').click();
+  await page.keyboard.press('c');
+  await button('Open Search · Cards').waitFor();
+  assert.equal(await page.locator('.mock-tile').count(), 1);
+  await page.keyboard.press('n');
+  await button('Choose Rows').click();
+  await page.locator('.mock-footer').getByRole('button', { name: 'Review choices' }).click();
+  await button('Open Search · Cards').click();
+  await button('Next').click();
+  await page.locator('.mock-canvas').getByText('rows').waitFor();
+  await page.keyboard.press('ArrowLeft');
+  await page.locator('.mock-canvas').getByText('cards').waitFor();
+  await page.keyboard.press('Escape');
+  assert.ok(
+    await button('Open Search · Cards').evaluate((node) => node === document.activeElement),
+  );
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('Enter');
+  await button('Compare').click();
+  await button('Clear Rows').click();
+  await page.keyboard.press('k');
+  await button('Clear Cards').waitFor();
   await fits(390);
   await button('More').click();
   await page.getByRole('menuitem', { name: 'Combined preview' }).click();

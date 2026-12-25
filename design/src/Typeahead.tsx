@@ -1,20 +1,7 @@
-import BaseTypeahead, {
-  type TypeaheadControls,
-  type TypeaheadDataSourceEntry,
-  type TypeaheadProps as BaseProps,
-} from '@nkzw/typeahead';
-import { useCallback, useRef, type Ref } from 'react';
+import type { TypeaheadDataSourceEntry, TypeaheadProps as BaseProps } from '@nkzw/typeahead';
 import { SearchInput } from './SearchInput.js';
+import { TypeaheadInput } from './TypeaheadInput.js';
 import { type Action, useAction } from './useAction.js';
-
-function forwardControls(ref: Ref<TypeaheadControls> | undefined, value: TypeaheadControls | null) {
-  if (typeof ref === 'function') {
-    return ref(value);
-  }
-  if (ref) {
-    ref.current = value;
-  }
-}
 
 export type TypeaheadProps<T> = BaseProps<T> & {
   action?: Action<TypeaheadDataSourceEntry<T>>;
@@ -27,7 +14,6 @@ export function Typeahead<T>({
   action,
   clearable = false,
   clearLabel,
-  controlsRef,
   inputProps,
   onSelect,
   readOnly,
@@ -36,23 +22,10 @@ export function Typeahead<T>({
   ...props
 }: TypeaheadProps<T>) {
   const { pending, run } = useAction(action);
-  const controls = useRef<TypeaheadControls>(null);
-  const setControls = useCallback(
-    (value: TypeaheadControls | null) => {
-      controls.current = value;
-      return forwardControls(controlsRef, value);
-    },
-    [controlsRef],
-  );
-  function clear() {
-    controls.current?.focus();
-    controls.current?.clear();
-  }
   return (
     <div className={'nkzw-search nkzw-search-' + variant}>
-      <BaseTypeahead
+      <TypeaheadInput
         {...props}
-        controlsRef={clearable ? setControls : controlsRef}
         inputProps={{ ...inputProps, 'aria-busy': pending || undefined }}
         onSelect={(entry) => {
           const next = onSelect?.(entry);
@@ -63,7 +36,7 @@ export function Typeahead<T>({
         renderInput={
           variant === 'plain' && !clearable
             ? renderInput
-            : (input) => (
+            : (input, clear) => (
                 <SearchInput
                   clearLabel={clearLabel}
                   icon={variant !== 'plain'}

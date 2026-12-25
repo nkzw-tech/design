@@ -1,158 +1,188 @@
-<main class="nkzw-page nkzw-report">
-  <h1 class="nkzw-title">Start with four workers</h1>
-  <p>
-    Four workers are the first configuration in this simulation to meet the 16 s export target.
-    Doubling the count saves another 4 s but increases peak memory from 512 to 896 MB.
-  </p>
-
-  <div class="nkzw-panel nkzw-stack">
-    <div data-nkzw-interactive-equation="runs" data-index="3" data-target="16"></div>
-    <p>Drag the worker count or move along the curve to compare export times.</p>
-  </div>
-
-  <h2 class="nkzw-heading">Check the memory budget</h2>
-  <p>
-    With four workers and a
-    <span
-      id="budget"
-      data-nkzw-scrubber
-      data-min="512"
-      data-max="1024"
-      data-step="32"
-      aria-label="Memory budget"
-      >640</span
-    >
-    MB limit, the export leaves
-    <strong
-      ><span data-nkzw-animated-number="budget" data-offset="-512" data-reserve="3">128</span>
-      MB</strong
-    >
-    free at peak usage.
-  </p>
-  <p>Pin a point on either chart to compare both readings at the same moment.</p>
-  <div class="nkzw-panel" data-nkzw-linked-exploration="trace" data-index="4"></div>
-
-  <h2 class="nkzw-heading">How the estimates were calculated</h2>
-  <p>
-    The model divides 48 s of work evenly, adds 2 s for setup and charges 0.5 s per worker for
-    coordination. Peak memory is 128 MB plus 96 MB per worker. Real exports can take longer if
-    workers wait for disk access.
-  </p>
-  <table id="runs">
-    <caption>
-      Simulated exports of the same batch
-    </caption>
-    <thead>
-      <tr>
-        <th>Workers</th>
-        <th data-label="Time" data-unit="s">Time (s)</th>
-        <th data-label="Peak" data-unit="MB">Peak (MB)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th>1</th>
-        <td>50.5</td>
-        <td>224</td>
-      </tr>
-      <tr>
-        <th>2</th>
-        <td>27</td>
-        <td>320</td>
-      </tr>
-      <tr>
-        <th>3</th>
-        <td>19.5</td>
-        <td>416</td>
-      </tr>
-      <tr>
-        <th>4</th>
-        <td>16</td>
-        <td>512</td>
-      </tr>
-      <tr>
-        <th>5</th>
-        <td>14.1</td>
-        <td>608</td>
-      </tr>
-      <tr>
-        <th>6</th>
-        <td>13</td>
-        <td>704</td>
-      </tr>
-      <tr>
-        <th>7</th>
-        <td>12.4</td>
-        <td>800</td>
-      </tr>
-      <tr>
-        <th>8</th>
-        <td>12</td>
-        <td>896</td>
-      </tr>
-    </tbody>
-  </table>
-  <p>
-    The four-worker trace uses illustrative readings at two-second intervals to show how to inspect
-    a peak.
-  </p>
-  <table id="trace">
-    <caption>
-      Simulated four-worker trace
-    </caption>
-    <thead>
-      <tr>
-        <th>Elapsed</th>
-        <th data-label="Memory" data-unit="MB">Memory (MB)</th>
-        <th data-label="CPU" data-unit="%">CPU (%)</th>
-      </tr>
-    </thead>
-    <tbody>
-      <tr>
-        <th>0 s</th>
-        <td>128</td>
-        <td>6</td>
-      </tr>
-      <tr>
-        <th>2 s</th>
-        <td>200</td>
-        <td>54</td>
-      </tr>
-      <tr>
-        <th>4 s</th>
-        <td>290</td>
-        <td>82</td>
-      </tr>
-      <tr>
-        <th>6 s</th>
-        <td>312</td>
-        <td>76</td>
-      </tr>
-      <tr>
-        <th>8 s</th>
-        <td>512</td>
-        <td>28</td>
-      </tr>
-      <tr>
-        <th>10 s</th>
-        <td>340</td>
-        <td>88</td>
-      </tr>
-      <tr>
-        <th>12 s</th>
-        <td>365</td>
-        <td>90</td>
-      </tr>
-      <tr>
-        <th>14 s</th>
-        <td>248</td>
-        <td>63</td>
-      </tr>
-      <tr>
-        <th>16 s</th>
-        <td>128</td>
-        <td>7</td>
-      </tr>
-    </tbody>
-  </table>
-</main>
+<div class="nkzw-report-layout">
+  <nav aria-label="Report sections" data-nkzw-report-nav>
+    <a href="#recommendation">Recommendation</a>
+    <a href="#duration">Export time</a>
+    <a href="#memory">Memory budget</a>
+    <a href="#evidence">Model and data</a>
+  </nav>
+  <main class="nkzw-page nkzw-report">
+    <header id="recommendation">
+      <h1 class="nkzw-title">Start with four workers</h1>
+      <p>Four workers are the first configuration to meet the simulated 16 s export target.</p>
+      <div class="nkzw-panel nkzw-stack">
+        <p>Use eight workers if you can spare another 384 MB to save 4 s.</p>
+      </div>
+    </header>
+    <section id="duration">
+      <h2 class="nkzw-heading">Compare export times</h2>
+      <div class="nkzw-panel nkzw-stack">
+        <p>Change the worker count to see how much memory a faster export costs.</p>
+        <div
+          data-nkzw-interactive-equation="runs"
+          data-index="3"
+          data-target="16"
+          data-variant="curve"
+        ></div>
+      </div>
+    </section>
+    <section id="memory">
+      <h2 class="nkzw-heading">Check the memory budget</h2>
+      <div class="nkzw-panel nkzw-stack">
+        <p>
+          With four workers and a
+          <span
+            id="budget"
+            data-nkzw-scrubber
+            data-min="512"
+            data-max="1024"
+            data-step="32"
+            aria-label="Memory budget"
+            >640</span
+          >
+          MB limit, the export leaves
+          <strong
+            ><span data-nkzw-animated-number="budget" data-offset="-512" data-reserve="3">128</span>
+            MB</strong
+          >
+          free at peak usage.
+        </p>
+      </div>
+      <details>
+        <summary>What happens at peak memory?</summary>
+        <p>At 8 s, memory peaks at 512 MB while CPU usage dips to 28% in this simulation.</p>
+        <div data-nkzw-linked-exploration="trace" data-index="4" data-pinned></div>
+      </details>
+    </section>
+    <section id="evidence">
+      <h2 class="nkzw-heading">How the estimates were calculated</h2>
+      <div class="nkzw-panel nkzw-stack">
+        <p>
+          The model divides 48 s of work evenly, adds 2 s for setup and charges 0.5 s per worker for
+          coordination. Peak memory is 128 MB plus 96 MB per worker. Real exports can take longer if
+          workers wait for disk access.
+        </p>
+        <div class="nkzw-report-table">
+          <table id="runs">
+            <caption>
+              Simulated exports of the same batch
+            </caption>
+            <thead>
+              <tr>
+                <th>Workers</th>
+                <th data-label="Time" data-unit="s">Time (s)</th>
+                <th data-label="Peak" data-unit="MB">Peak (MB)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>1</th>
+                <td>50.5</td>
+                <td>224</td>
+              </tr>
+              <tr>
+                <th>2</th>
+                <td>27</td>
+                <td>320</td>
+              </tr>
+              <tr>
+                <th>3</th>
+                <td>19.5</td>
+                <td>416</td>
+              </tr>
+              <tr>
+                <th>4</th>
+                <td>16</td>
+                <td>512</td>
+              </tr>
+              <tr>
+                <th>5</th>
+                <td>14.1</td>
+                <td>608</td>
+              </tr>
+              <tr>
+                <th>6</th>
+                <td>13</td>
+                <td>704</td>
+              </tr>
+              <tr>
+                <th>7</th>
+                <td>12.4</td>
+                <td>800</td>
+              </tr>
+              <tr>
+                <th>8</th>
+                <td>12</td>
+                <td>896</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p>
+          The four-worker trace uses illustrative readings at two-second intervals to show how to
+          inspect a peak.
+        </p>
+        <div class="nkzw-report-table">
+          <table id="trace">
+            <caption>
+              Simulated four-worker trace
+            </caption>
+            <thead>
+              <tr>
+                <th>Elapsed</th>
+                <th data-label="Memory" data-unit="MB">Memory (MB)</th>
+                <th data-label="CPU" data-unit="%">CPU (%)</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th>0 s</th>
+                <td>128</td>
+                <td>6</td>
+              </tr>
+              <tr>
+                <th>2 s</th>
+                <td>200</td>
+                <td>54</td>
+              </tr>
+              <tr>
+                <th>4 s</th>
+                <td>290</td>
+                <td>82</td>
+              </tr>
+              <tr>
+                <th>6 s</th>
+                <td>312</td>
+                <td>76</td>
+              </tr>
+              <tr>
+                <th>8 s</th>
+                <td>512</td>
+                <td>28</td>
+              </tr>
+              <tr>
+                <th>10 s</th>
+                <td>340</td>
+                <td>88</td>
+              </tr>
+              <tr>
+                <th>12 s</th>
+                <td>365</td>
+                <td>90</td>
+              </tr>
+              <tr>
+                <th>14 s</th>
+                <td>248</td>
+                <td>63</td>
+              </tr>
+              <tr>
+                <th>16 s</th>
+                <td>128</td>
+                <td>7</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>

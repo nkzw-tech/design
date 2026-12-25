@@ -38,6 +38,36 @@ export async function checkControls(page, slug) {
     }
   }
   switch (slug) {
+    case 'header': {
+      const header = demo.locator('.nkzw-header');
+      await header.evaluate((node) => (node.style.width = '320px'));
+      const menu = header.getByRole('button', { name: 'Menu' });
+      const links = header.getByRole('navigation', { name: 'Main' });
+      assert.equal(await links.isVisible(), false);
+      await menu.press('Enter');
+      await links.waitFor();
+      await links.getByRole('link').first().focus();
+      await page.keyboard.press('Escape');
+      assert.equal(await menu.getAttribute('aria-expanded'), 'false');
+      assert.ok(await menu.evaluate((node) => node === document.activeElement));
+      await menu.click();
+      await props.getByRole('switch', { name: 'GitHub' }).click();
+      assert.equal(await links.isVisible(), false);
+      assert.equal(await header.getByRole('link', { name: 'GitHub' }).count(), 0);
+      await header.evaluate((node) => node.style.removeProperty('width'));
+      break;
+    }
+    case 'footer': {
+      const footer = demo.locator('.nkzw-footer');
+      await props.getByLabel('Layout').selectOption('columns');
+      assert.equal(await footer.getAttribute('data-nkzw-layout'), 'columns');
+      assert.equal(await footer.getByRole('navigation').getByRole('link').count(), 4);
+      assert.equal(
+        await footer.getByRole('link', { name: 'GitHub' }).getAttribute('href'),
+        'https://github.com/nkzw-tech/design',
+      );
+      break;
+    }
     case 'direct-manipulation': {
       const slider = demo.getByRole('slider', { name: 'Time of day' });
       await slider.press('Shift+ArrowRight');
@@ -500,6 +530,17 @@ export async function checkControls(page, slug) {
       break;
     }
     case 'multi-select': {
+      const options = demo.locator('.nkzw-options');
+      assert.deepEqual(
+        await options.evaluate((list) => {
+          const before = getComputedStyle(list).gap;
+          list.style.setProperty('--nkzw-space-8', '11px');
+          const after = getComputedStyle(list).gap;
+          list.style.removeProperty('--nkzw-space-8');
+          return [before, after];
+        }),
+        ['8px', '11px'],
+      );
       await demo.getByRole('button', { name: 'Clear selection' }).click();
       assert.equal(await demo.locator('input:checked').count(), 0);
       break;

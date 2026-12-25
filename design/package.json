@@ -33,6 +33,7 @@
     "**/*.css",
     "./dist/HoloEntry.js",
     "./dist/layout.js",
+    "./dist/site.js",
     "./dist/cards.js",
     "./dist/emoji.js",
     "./dist/CardStack.js",
@@ -113,6 +114,18 @@
     "./holo": {
       "types": "./dist/HoloEntry.d.ts",
       "default": "./dist/HoloEntry.js"
+    },
+    "./nakazawa.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/nakazawa.css"
+    },
+    "./site.css": {
+      "types": "./dist/styles.d.ts",
+      "default": "./dist/site.css"
+    },
+    "./site": {
+      "types": "./dist/site.d.ts",
+      "default": "./dist/site.js"
     },
     "./layout.css": {
       "types": "./dist/styles.d.ts",

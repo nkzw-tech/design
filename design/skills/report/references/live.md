@@ -15,7 +15,7 @@ Use the [optional React components](../../design/interactions.md) for interactiv
 
 Render the report with `@nkzw/design` under `data-nkzw="auto"` and charts from `@nkzw/design/charts`. Show when data was collected and retain the previous result during refresh. Test failed requests and recovery. Run `vp check` and `vp run build` before handing over the local preview.
 
-Keep the [report frame](html.md#frame-a-demo) in React using `className`. Use `Disclosure` from `@nkzw/design` for supporting details and `Markdown` from `@nkzw/design/markdown` for Markdown documents.
+Use `Page` from `@nkzw/design/layout` with `className="nkzw-report"` inside a main landmark. Put the heading and subtitle first, then group related prose and controls in `<Box className="nkzw-stack">` from `@nkzw/design`. For longer reports use the [sidebar layout](html.md#give-readers-a-way-back) with `className` and section links. Keep all content inside `Page`. Use `Disclosure` from `@nkzw/design` for supporting details and `Markdown` from `@nkzw/design/markdown` for Markdown documents.
 
 ## Keep the calculation and the evidence in sync
 

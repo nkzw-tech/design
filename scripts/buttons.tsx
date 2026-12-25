@@ -5,7 +5,10 @@ import {
   Card,
   CopyButton,
   DataGrid,
+  Dialog,
   DropdownMenu,
+  NumberInput,
+  Pagination,
   Select,
   SegmentedControl,
   Shimmer,
@@ -36,6 +39,35 @@ const tabs = [
   { content: 'First panel', label: 'First', value: 'first' },
   { content: 'Second panel', label: 'Second', value: 'second' },
 ];
+
+function Confirmation() {
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [retry, setRetry] = useState(false);
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Open confirmation</Button>
+      <Dialog
+        action={() => {
+          if (!retry) {
+            setRetry(true);
+            return false;
+          }
+          // A queued dispatch returns void and reports pending through its owner.
+          setBusy(true);
+          void action().then(() => setBusy(false));
+        }}
+        busy={busy}
+        confirmLabel="Confirm"
+        onOpenChange={setOpen}
+        open={open}
+        title="Confirmation"
+      >
+        {retry && 'Try again'}
+      </Dialog>
+    </>
+  );
+}
 
 function Controls() {
   const [links, setLinks] = useState(false);
@@ -147,6 +179,17 @@ function Controls() {
         items={rows}
         label="Results"
       />
+      <Confirmation />
+      <Pagination action={action} page={2} pages={3} />
+      <form action={action} className="nkzw-row" id="mixed">
+        <TextField aria-label="Title" />
+        <NumberInput aria-label="Count" size={3} />
+        <Select aria-label="Unit" onChange={() => {}} value="day">
+          <option value="day">Day</option>
+        </Select>
+        <Button type="submit">Submit</Button>
+        <Button onClick={() => setResult('Cancelled')}>Cancel</Button>
+      </form>
       <output id="result">{result}</output>
       <output id="calls">{calls}</output>
     </>
