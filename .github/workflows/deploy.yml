@@ -35,7 +35,8 @@ jobs:
 
       - run: vp install --frozen-lockfile
       - run: vp exec playwright install --with-deps ${{ matrix.browser }}
-      - run: vp run test:site --project=${{ matrix.browser }}
+      # Concurrent homepage loads stall WebKit hydration on the Linux runner.
+      - run: vp run test:site --project=${{ matrix.browser }} ${{ matrix.browser == 'webkit' && '--workers=1' || '' }}
 
       - name: Check the workspace and site compiler once
         if: matrix.browser == 'chromium'
