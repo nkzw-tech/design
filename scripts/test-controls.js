@@ -311,11 +311,16 @@ export async function checkControls(page, slug) {
     }
     case 'comparison-lens': {
       const lens = demo.getByRole('button');
-      await lens.press('ArrowRight');
-      assert.equal(
-        await lens.evaluate((node) => node.style.getPropertyValue('--nkzw-lens-x')),
-        '55%',
-      );
+      // A reused page can leave the pointer over the lens as the demo mounts.
+      // Move it away, then check the keyboard step from the actual starting point.
+      await page.mouse.move(0, 0);
+      await lens.focus();
+      const position = () =>
+        lens.evaluate((node) => Number.parseFloat(node.style.getPropertyValue('--nkzw-lens-x')));
+      const before = await position();
+      const step = before <= 95 ? 5 : -5;
+      await lens.press(step > 0 ? 'ArrowRight' : 'ArrowLeft');
+      assert.equal(await position(), before + step);
       await lens.press('Enter');
       assert.equal(await lens.getAttribute('aria-pressed'), 'true');
       break;

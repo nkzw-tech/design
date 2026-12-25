@@ -44,8 +44,8 @@ async function check(engine) {
       ]);
     }
     const home = page.locator('.home');
-    // Delay font readiness for one frame. Blocking the font request itself can
-    // also block WebKit's first paint until the CSS fallback has already fired.
+    // Capture the pending layout synchronously when hydration requests the font.
+    // Neither the measurement nor the assertion needs a WebKit animation frame.
     await page.addInitScript(() => {
       // Freeze the two-second fail-open animation at its first frame, even
       // when the CI runner takes longer than two seconds to hydrate.
@@ -55,11 +55,10 @@ async function check(engine) {
       );
       document.adoptedStyleSheets = [...document.adoptedStyleSheets, sheet];
       const { load } = FontFaceSet.prototype;
-      FontFaceSet.prototype.load = async function (font, text) {
+      FontFaceSet.prototype.load = function (font, text) {
         const loaded = load.call(this, font, text);
         if (font.includes('Fira Code')) {
           FontFaceSet.prototype.load = load;
-          await new Promise((resolve) => requestAnimationFrame(resolve));
           const setup = getComputedStyle(document.querySelector('#setup'));
           window.pendingLayout = {
             animation: getComputedStyle(document.querySelector('.home main > section'))
@@ -75,7 +74,10 @@ async function check(engine) {
       };
     });
     const response = await page.goto(server.resolvedUrls.local[0], { waitUntil: 'commit' });
-    await page.waitForFunction(() => window.pendingLayout);
+    await page.waitForFunction(() => window.pendingLayout, undefined, {
+      polling: 50,
+      timeout: process.env.CI ? 60_000 : 30_000,
+    });
     assert.deepEqual(await page.evaluate(() => window.pendingLayout), {
       animation: 'await-setup',
       intro: 'visible',
