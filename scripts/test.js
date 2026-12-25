@@ -429,7 +429,8 @@ async function checkCore({ button, page, style }) {
   await page.mouse.move(bounds.x + bounds.width / 2, middle);
   await page.mouse.down();
   await page.mouse.move(bounds.x + bounds.width - 12, middle, { steps: 4 });
-  assert.equal(await equation.getAttribute('aria-valuenow'), '2');
+  // React may batch the last pointer move until after Playwright returns.
+  await equation.and(page.locator('[aria-valuenow="2"]')).waitFor();
   assert.equal(await page.locator('#controls [aria-busy=true]').count(), 0);
   await page.mouse.up();
   await page.locator('.nkzw-interactive-equation[aria-busy=true]').waitFor();
