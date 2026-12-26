@@ -28,6 +28,7 @@ test('motion respects overrides in both stylesheet orders', async ({ page, style
     [cards, apollo],
     [apollo, cards],
   ]) {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     await page.setContent(`<style>${sheets.map((files) => files.find((file) => file.fileName.endsWith('.css')).source).join('\n')}</style>
       <main data-nkzw="auto">
         <button class="nkzw-button" data-nkzw-motion="playful">Scale</button>
@@ -42,7 +43,6 @@ test('motion respects overrides in both stylesheet orders', async ({ page, style
     await page.emulateMedia({ reducedMotion: 'reduce' });
     assert.equal(await style('button', 'transitionDuration'), '0s');
     assert.equal(await style('.nkzw-caret', 'transitionDuration'), '0s');
-    await page.emulateMedia({ reducedMotion: 'no-preference' });
   }
 });
 
@@ -114,7 +114,8 @@ test.describe('async controls', () => {
     await page.addScriptTag({ content: output.find((item) => item.type === 'chunk').code });
     await page.locator('#fixed').waitFor();
   });
-  test('pending labels and shimmer keep adjacent controls in place', async ({ page, style }) => {
+  test('shimmer animates while a button is pending', async ({ page, style }) => {
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
     assert.equal(await style('span.nkzw-shimmer', 'color'), 'rgba(0, 0, 0, 0)');
     assert.equal(await style('.nkzw-shimmer > span', 'opacity'), '0');
     const pendingButton = page.locator('#shimmer-save');
@@ -125,6 +126,8 @@ test.describe('async controls', () => {
     assert.equal(await style('#shimmer-save', 'animationName'), 'nkzw-shimmer');
     await page.evaluate(() => window.completeAction());
     await page.locator('#shimmer-save[aria-busy=true]').waitFor({ state: 'hidden' });
+  });
+  test('pending labels keep adjacent controls in place', async ({ page }) => {
     for (const [id, label] of [
       ['fixed', 'Saving…'],
       ['plain', 'Saving…'],

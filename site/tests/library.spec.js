@@ -17,6 +17,7 @@ function contrast(first, second) {
 }
 
 async function checkLogo(page) {
+  await page.emulateMedia({ reducedMotion: 'no-preference' });
   const logo = page.locator('header .apollo-logo .nkzw-holo');
   const position = () =>
     logo.evaluate((node) => Number.parseFloat(node.style.getPropertyValue('--nkzw-holo-x')));
@@ -36,7 +37,6 @@ async function checkLogo(page) {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   await logo.hover({ position: { x: 14, y: 15 } });
   await expect.poll(position).toBeNaN();
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
 }
 
 const hrefs = (links) => links.map((link) => link.hash);
@@ -212,8 +212,6 @@ test('library accent contrast in both appearances and persistence across preview
   page,
 }) => {
   const { code, demo, go, header, palette, props, swatch } = guide;
-  // Measure the same unscaled swatch before and after each selection.
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGuide(page, 'checkbox');
   const chooseAccent = async (name) => {
     await swatch.press('Enter');
@@ -325,7 +323,6 @@ test('library appearance, density and shape across settings and client navigatio
   await expect(dialog.getByRole('button', { name: /^Accent color,/ })).toHaveCount(0);
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await demo.locator('.nkzw-settings').waitFor();
   await checkLogo(page);
   const links = page.locator('.catalog-nav a');
@@ -556,7 +553,6 @@ test('library appearance, density and shape across settings and client navigatio
   await expect(toggle).toBeChecked();
   await go('checkbox');
   const checkbox = demo.getByRole('checkbox');
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const [colorScheme, fill, tick] of [
     ['light', 'rgb(1, 115, 245)', 'rgb(255, 255, 255)'],
     ['dark', 'rgb(121, 175, 254)', 'rgb(28, 28, 28)'],
@@ -598,6 +594,5 @@ test('library appearance, density and shape across settings and client navigatio
   await page.keyboard.press('Escape');
   await dialog.waitFor({ state: 'hidden' });
   assert.equal(await checkbox.evaluate((node) => node.offsetWidth), 16);
-  await page.emulateMedia({ reducedMotion: 'no-preference' });
   await expect(props.getByLabel('Checked')).not.toBeChecked();
 });

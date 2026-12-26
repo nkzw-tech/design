@@ -49,9 +49,11 @@ Run `vp check --fix` for formatting, linting and types. Install the browsers onc
 
 Add component behavior tests in [tests/components](tests/components). Mount a fresh component and control pending actions with a promise. Use [Playwright Test](tests/e2e) for browser journeys and [site/tests](site/tests) for website behavior. Wait for observable results with locator assertions. Keep layout measurements synchronous when a transient shift would be a bug.
 
+Both browser suites default to reduced motion. For tests that exercise animation, call `await enableMotion()` in Vitest or `await page.emulateMedia({ reducedMotion: 'no-preference' })` in Playwright before the interaction. Verify focus and dismissal separately from transition styles.
+
 Only the offline component gallery in WebKit reuses Playwright contexts. Each case opens a fresh document and clears file storage before the app starts. Keep tests involving navigation history, permissions, persisted preferences or hydration in separate specs with fresh contexts.
 
-CI runs the website in parallel Chromium and WebKit jobs without retries. Use `vp run test:site --project=webkit` to run a single browser locally. Download the failed job’s `browser-diagnostics` artifact (suffixed with the browser for website runs) or inspect `.local/test-results` locally. Open a Playwright trace with `vp exec playwright show-trace path/to/trace.zip`. The offline guide omits DOM snapshots to avoid copying its inline bundle at every step. Vitest captures failure screenshots.
+CI runs the website in parallel Chromium and WebKit jobs without retries. Playwright limits WebKit to one worker per CI job. Use `vp run test:site --project=webkit` to run a single browser locally. Download the failed job’s `browser-diagnostics` artifact (suffixed with the browser for website runs) or inspect `.local/test-results` locally. Open a Playwright trace with `vp exec playwright show-trace path/to/trace.zip`. The offline guide omits DOM snapshots to avoid copying its inline bundle at every step. Vitest captures failure screenshots.
 
 Both packages compile React components and hooks from source with `oxc-transform-react`. Consumers get the optimized JavaScript through the normal package exports. React 19 provides the compiler runtime. Vite uses the same compiler for the site and offline controls. The package build uses tsrs for declarations and `vp check` uses it for type checking.
 

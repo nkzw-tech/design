@@ -7,7 +7,8 @@ export default defineConfig({
   outputDir: '../.local/test-results/package',
   projects: [
     { name: 'chromium', use: { browserName: 'chromium' } },
-    { name: 'webkit', use: { browserName: 'webkit' } },
+    // Concurrent WebKit pages can stall frame delivery on the Linux runners.
+    { name: 'webkit', use: { browserName: 'webkit' }, workers: process.env.CI ? 1 : undefined },
   ],
   reporter: process.env.CI ? 'github' : 'list',
   retries: 0,
@@ -15,6 +16,8 @@ export default defineConfig({
   timeout: process.env.CI ? 60_000 : 30_000,
   use: {
     actionTimeout: process.env.CI ? 15_000 : 5000,
+    // Motion tests opt in. Functional assertions should not sample a moving control.
+    reducedMotion: 'reduce',
     screenshot: 'only-on-failure',
     trace: 'retain-on-failure',
   },

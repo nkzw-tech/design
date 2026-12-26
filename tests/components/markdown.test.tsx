@@ -5,6 +5,7 @@ import { createRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
 import { page, userEvent } from 'vitest/browser';
+import { enableMotion } from './motion.js';
 
 const modifier = /Mac/.test(navigator.platform) ? 'Meta' : 'Control';
 const key = (key: string) =>
@@ -99,6 +100,7 @@ test('source finishes a mark at the caret and keeps the original line endings', 
 test.for([false, true])(
   'a path fits and copies on right-click (inside button: %s)',
   async (insideButton, { onTestFinished }) => {
+    await enableMotion();
     const copy = vi.fn().mockResolvedValue(undefined);
     const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
     Object.defineProperty(navigator, 'clipboard', {

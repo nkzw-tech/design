@@ -5,6 +5,7 @@ declare module 'vitest/browser' {
   interface BrowserCommands {
     dragSlider(label: string, fraction: number): Promise<void>;
     releaseSlider(): Promise<void>;
+    setReducedMotion(reduce: boolean): Promise<void>;
   }
 }
 
@@ -16,6 +17,9 @@ export default defineConfig({
     attachmentsDir: '.local/test-results/components',
     browser: {
       commands: {
+        async setReducedMotion({ page }, reduce: boolean) {
+          await page.emulateMedia({ reducedMotion: reduce ? 'reduce' : 'no-preference' });
+        },
         // Keep the real pointer captured so the test can inspect the preview before release.
         async dragSlider({ iframe, page }, label: string, fraction: number) {
           const track = iframe.getByRole('slider', { exact: true, name: label });
@@ -36,7 +40,7 @@ export default defineConfig({
       enabled: true,
       headless: true,
       instances: [{ browser: 'chromium' }, { browser: 'webkit' }],
-      provider: playwright(),
+      provider: playwright({ contextOptions: { reducedMotion: 'reduce' } }),
       viewport: { height: 720, width: 1024 },
     },
     include: ['tests/components/**/*.test.tsx'],

@@ -3,7 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect } from 'playwright/test';
 import { test, fixture } from './fixtures.js';
 
-test.use({ offline: true });
+test.use({ offline: true, reducedMotion: 'no-preference' });
 test('ReMDX appearance, transitions and custom slides', async ({ page: slides }) => {
   const deck = await fixture('scripts/deck.tsx');
   const html = await readFile('dist/slides/index.html', 'utf8');

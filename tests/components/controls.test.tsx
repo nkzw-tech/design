@@ -24,6 +24,7 @@ import { flushSync } from 'react-dom';
 import { createRoot } from 'react-dom/client';
 import { expect, test, vi } from 'vitest';
 import { commands, page, userEvent } from 'vitest/browser';
+import { enableMotion } from './motion.js';
 
 function mount(children: React.ReactNode) {
   const host = document.createElement('div');
@@ -41,6 +42,7 @@ function mount(children: React.ReactNode) {
 test('reopening a search filter during its exit animation discards canceled edits', async ({
   onTestFinished,
 }) => {
+  await enableMotion();
   const onChange = vi.fn();
   onTestFinished(
     mount(
@@ -447,10 +449,9 @@ function Dialogs({ nested }: { nested: boolean }) {
 
 const button = (name: string) => page.getByRole('button', { exact: true, name });
 const checkStack = async (count: number) => {
-  // A popup is mounted before Base UI has finished opening it. Sending the next
-  // keystroke mid-transition can race focus and teardown on WebKit.
   const dialog = page.getByRole('dialog', { name: 'Dialog ' + count });
-  await expect.element(dialog).toHaveStyle({ opacity: '1' });
+  await expect.element(dialog).toBeVisible();
+  await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true);
   await expect.poll(() => document.querySelectorAll('.nkzw-dialog').length).toBe(count);
   const backdrops = [...document.querySelectorAll('.nkzw-backdrop')].filter(
     (node) => getComputedStyle(node).visibility === 'visible',
@@ -460,7 +461,6 @@ const checkStack = async (count: number) => {
   const style = getComputedStyle(backdrop);
   if (count > 1) {
     expect(style.opacity).toBe('1');
-    expect(style.transitionDuration).toBe('0s');
   }
   const front = dialog.element();
   for (const popup of document.querySelectorAll('.nkzw-dialog')) {
@@ -489,6 +489,20 @@ test.for([false, true])(
     await expect.poll(() => document.querySelectorAll('.nkzw-backdrop').length).toBe(0);
   },
 );
+
+test('a second dialog animates without fading the backdrop again', async ({ onTestFinished }) => {
+  await enableMotion();
+  onTestFinished(mount(<Dialogs nested />));
+  await button('Start').click();
+  await button('Continue').click();
+  const top = page.getByRole('dialog', { name: 'Dialog 2' });
+  await expect.element(top).toBeVisible();
+  const popup = top.element();
+  const backdrop = popup.parentElement!.querySelector('.nkzw-backdrop')!;
+  expect(getComputedStyle(popup).transitionDuration).not.toBe('0s');
+  expect(getComputedStyle(backdrop).transitionDuration).toBe('0s');
+  expect(getComputedStyle(backdrop).opacity).toBe('1');
+});
 
 test('each theme container owns its own backdrop', async ({ onTestFinished }) => {
   onTestFinished(

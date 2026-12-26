@@ -4,7 +4,6 @@ import { expect } from 'playwright/test';
 import { test } from '../../tests/page.js';
 const cardOrder = (links) => links.map((link) => link.hash);
 const url = process.env.APOLLO_PREVIEW_URL;
-test.use({ reducedMotion: 'reduce' });
 async function openHome(page) {
   await page.goto(url);
   await page.locator('.home:not([data-pending]) #setup').waitFor();

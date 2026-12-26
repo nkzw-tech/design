@@ -167,6 +167,9 @@ for (const route of slugs) {
       }
     };
 
+    if (['animated-number', 'expandable-surface', 'holo', 'motion'].includes(route)) {
+      await page.emulateMedia({ reducedMotion: 'no-preference' });
+    }
     await openGuide(page, route);
     await checkComponent(route);
     async function checkPlayground(slug) {
@@ -569,13 +572,16 @@ for (const route of slugs) {
         await expect(guide.locator('[data-end]')).toHaveCount(7);
         await button('Compare curves').click();
         await expect(guide.locator('[data-end]')).toHaveCount(11);
-        await button('Open dialog').click();
+        const trigger = button('Open dialog');
+        await trigger.press('Enter');
+        await expect(dialog).toHaveCSS('opacity', '1');
         assert.equal(
           await dialog.evaluate((el) => getComputedStyle(el).transitionDuration.split(',')[0]),
           '0.56s',
         );
         await page.keyboard.press('Escape');
-        await dialog.waitFor({ state: 'hidden' });
+        await expect(dialog).toHaveCount(0);
+        await expect(trigger).toBeFocused();
         const reduced = page.getByRole('switch', { name: 'Reduce motion' });
         await reduced.check();
         assert.deepEqual(

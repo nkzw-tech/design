@@ -2,7 +2,6 @@ import { expect } from 'playwright/test';
 import { test } from '../../tests/page.js';
 
 const url = process.env.APOLLO_PREVIEW_URL;
-test.use({ reducedMotion: 'reduce' });
 
 test('the Async React guide renders on the server and shares site preferences', async ({
   page,
