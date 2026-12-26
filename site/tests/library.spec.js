@@ -212,6 +212,8 @@ test('library accent contrast in both appearances and persistence across preview
   page,
 }) => {
   const { code, demo, go, header, palette, props, swatch } = guide;
+  // Measure the same unscaled swatch before and after each selection.
+  await page.emulateMedia({ reducedMotion: 'reduce' });
   await openGuide(page, 'checkbox');
   const chooseAccent = async (name) => {
     await swatch.press('Enter');
@@ -230,7 +232,6 @@ test('library accent contrast in both appearances and persistence across preview
   await palette.waitFor({ state: 'hidden' });
   await props.getByLabel('Text', { exact: true }).fill('Keep my edits');
   const swatchBox = await swatch.boundingBox();
-  await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const colorScheme of ['light', 'dark']) {
     await page.emulateMedia({ colorScheme });
     const colors = new Set();
