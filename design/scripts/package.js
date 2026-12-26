@@ -6,6 +6,11 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { build } from 'vite-plus';
 import { DisclosureCaret } from '../dist/DisclosureCaret.js';
 
+// Give the installed skill the same three source files shown on the public report page.
+for (const file of ['Report.tsx', 'report.css', 'usePlayback.ts']) {
+  cpSync('../site/src/examples/' + file, 'skills/report/assets/streaming/' + file);
+}
+
 for (const file of readdirSync('src')) {
   if (file.endsWith('.css') || file === 'nakazawa.svg' || file === 'fonts' || file === 'themes') {
     cpSync('src/' + file, 'dist/' + file, { recursive: true });

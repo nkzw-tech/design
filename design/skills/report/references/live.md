@@ -17,6 +17,12 @@ Render the report with `@nkzw/design` under `data-nkzw="auto"` and charts from `
 
 Use `Page` from `@nkzw/design/layout` with `className="nkzw-report"` inside a main landmark. Put the heading and subtitle first, then group related prose and controls in `<Box className="nkzw-stack">` from `@nkzw/design`. For longer reports use the [sidebar layout](html.md#give-readers-a-way-back) with `className` and section links. Keep all content inside `Page`. Show the comparison, assumptions and evidence inline. Reserve `Disclosure` from `@nkzw/design` for optional material like a full trace. For prose, use `Markdown` from `@nkzw/design/markdown`.
 
+## Adapt the streaming report
+
+The [website example](https://design.nakazawa.tech/report) uses [Report.tsx](../assets/streaming/Report.tsx), [report.css](../assets/streaming/report.css) and [usePlayback.ts](../assets/streaming/usePlayback.ts). Copy the three files together into the app, add `@phosphor-icons/react` for the player icons and render `<Report />` inside the Apollo theme. For a single HTML file, use the [offline controls](html.md) to reproduce the interaction.
+
+Replace the dashboard with the surface affected by the decision. Both previews use the same clock. The scrubber and presets change the input, the player shows when each panel arrives, and the linked chart lets readers find where streaming stops helping. Keep measured cases distinct from simulated values.
+
 ## Keep the calculation and the evidence in sync
 
 For a sampled curve, put the selected row in one piece of state. This example assumes an export time in seconds for every worker count from one to the length of the array. Pass the same rows to the evidence table. For a continuous model, recompute the samples when an assumption changes.

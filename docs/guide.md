@@ -25,6 +25,8 @@ pnpx @nkzw/design install
 - [`$report`](../design/skills/report/SKILL.md) turns findings into offline HTML or a live report.
 - [`$mockup`](../design/skills/mockup/SKILL.md) compares interactive alternatives and records decisions.
 
+All three skills share a [writing guide](../design/skills/design/writing.md) for interface copy, examples and engineering estimates.
+
 Use `pnpx @nkzw/design install --agent codex` to target one agent. Supported names are `codex`, `claude`, `pi`, `opencode` and `agy`. Restart the agent to pick up new skills.
 
 The installer copies just the skills into each agent’s skills directory. They survive package cache cleanup. It skips an agent if a name conflicts or you edited a managed skill. Run `pnpx @nkzw/design uninstall` to remove unchanged copies. Both commands also work with `npx`.

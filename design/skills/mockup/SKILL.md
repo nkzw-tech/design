@@ -3,7 +3,7 @@ name: mockup
 description: Build an interactive design review with @nkzw/design, letter the alternatives and recommend one per decision. Use for mockups, component variants and follow-ups like “choices made” to implement the reviewer’s picks.
 ---
 
-Follow the [shared design defaults and installed reference](../design/SKILL.md). Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
+Follow the [shared design defaults](../design/SKILL.md) and [writing guide](../design/writing.md). Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
 
 ## Label and recommend
 

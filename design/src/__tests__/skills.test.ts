@@ -203,6 +203,7 @@ test('installed skills can find their guides and generate a portable interactive
   for (const guide of [
     'design/SKILL.md',
     'design/interactions.md',
+    'design/writing.md',
     'report/SKILL.md',
     'report/references/html.md',
     'report/references/live.md',
@@ -216,6 +217,11 @@ test('installed skills can find their guides and generate a portable interactive
         expect(existsSync(resolve(path, '..', href.split('#')[0])), href).toBe(true);
       }
     }
+  }
+  for (const file of ['Report.tsx', 'report.css', 'usePlayback.ts']) {
+    expect(readFileSync(join(root, 'report/assets/streaming', file), 'utf8')).toBe(
+      readFileSync(join('site/src/examples', file), 'utf8'),
+    );
   }
   const report = await run('report', join(root, 'report/assets/workers.html'), 'Worker budget');
   expect(report.stdout).toContain('.nkzw-interactive-equation');

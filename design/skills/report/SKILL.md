@@ -3,16 +3,26 @@ name: report
 description: Build an interactive Apollo report that lets readers test a recommendation, compare alternatives and explore the evidence. Use for recommendations, walkthroughs and performance analysis.
 ---
 
-Apply the [shared design defaults and installed reference](../design/SKILL.md). Use [$mockup](../mockup/SKILL.md) when the main task is choosing a design.
+Apply the [shared design defaults](../design/SKILL.md) and [writing guide](../design/writing.md). Use [$mockup](../mockup/SKILL.md) when the main task is choosing a design.
 
-## Design the interaction first
+## Use the streaming report as the reference
 
-Start by asking what the reader could change, compare or investigate that might change the decision. Build that interaction before drafting the explanation. Analytical reports should give the reader at least one working way to explore the solution space, immediately after the recommendation. A request for a static document takes precedence.
+Start with [Streaming in fate](https://design.nakazawa.tech/report). At 900 ms, three panels appear while the other dashboard is still loading. Switch to 90 ms and the advantage disappears. The reader can see why the recommendation changes before reading a chart.
 
-- Give the reader a real decision to test. Let them adjust a constraint, run competing approaches on the same input, or trace a selected event through the evidence.
-- Keep a baseline visible. Connect the control to the result and its implications. Show where another option wins, or explain why the same option holds up. Make it easy to return to the starting case.
-- For qualitative questions, let the reader choose a scenario or failure and follow its consequences through an actual example, diagram or source trace. When data is sparse, expose the available cases and limits. Never invent measurements to make a control work.
-- Navigation, disclosures, tooltips, copy buttons, a static chart or steps that swap paragraphs alone do not count. When the subject is the text itself, lead with the relevant passages and use typography and spacing to make them easy to read. Answer a simple lookup directly.
+Study the [dashboard and experiment](assets/streaming/Report.tsx), [responsive layout](assets/streaming/report.css) and [shared playback clock](assets/streaming/usePlayback.ts). Follow the same order in HTML or React. Lead with the result, show the actual experience on the same input, let readers find the boundary, then show how you measured it. Adapt the interaction to the decision. Keep the comparison aligned and stable as results change.
+
+## Start with the decision
+
+Read the request and follow-ups. What should the reader do next, which alternative is credible and what evidence could change the call? Build the smallest working experiment that answers those questions before writing the explanation. Answer a simple lookup directly and honor requests for static documents.
+
+Open on the most revealing case. Fit the recommendation, an obvious action and its visible consequence together in the first desktop viewport. Put the experiment directly after the recommendation on phones. Give each independent decision its own experiment.
+
+- **Choose a plan.** Start with a recommended set. Let readers add or remove work and see the scope, risks, dependencies and what remains unresolved change together. Distinguish estimates from measurements. Let them take the resulting plan with them.
+- **Compare implementations.** Run the same action against the baseline and alternative side by side. Show the affected interface or state itself, such as the rows left after deleting a record. Try the case that passes and the one that breaks. For failures, show what survived and let readers retry.
+- **Explain a system.** Let readers cause a failure or change an input. Trace it through the affected stages to the final output. Connect the result to the choice and explain any costs or unknowns.
+- **Compare measurements.** Let readers move a constraint or inspect a real observation. Show the threshold where the recommendation changes or explain why it holds. Use recorded cases when data is sparse. Label replays and simulations, and never invent measurements.
+
+Keep the baseline in view and make it easy to restore. Navigation, tabs, filters, reveals and swapping static tables or paragraphs alone do not count. Use tables for exact evidence after the experiment. When the subject is the text itself, let readers compare relevant passages directly.
 
 ## Structure the report
 
@@ -28,10 +38,10 @@ Finish with the evidence. Give values, units, sources, conditions, sample counts
 
 ## Frame the report
 
-Follow the component guide’s layout. Keep the entire report inside one page, including the conclusion, captions, sources and actions. Use `Page` from `@nkzw/design/layout` with `className="nkzw-report"` in React or `<main class="nkzw-page nkzw-report">` in HTML.
+Use the component guide’s spacing and typography. Keep the entire report inside one page, including the conclusion, captions, sources and actions. Use `Page` from `@nkzw/design/layout` with `className="nkzw-report"` in React or `<main class="nkzw-page nkzw-report">` in HTML.
 
 - Keep headings and a short subtitle on the canvas. Give the main comparison room. Use a `Box` from `@nkzw/design` or `<div class="nkzw-panel nkzw-stack">` to group related controls and results. Let prose flow under headings. Avoid nested panels.
-- Default to a [left sidebar](references/html.md#give-readers-a-way-back) for reports with several sections. Link to the headings and highlight the current section. On phones, place the links above the page. Use a single reading column for a short, linear report.
+- Use a [left sidebar](references/html.md#give-readers-a-way-back) for long reports with distinct destinations. Skip it for a focused comparison. Link to the headings and highlight the current section. On phones, place the links above the page. Use a single reading column for a short, linear report.
 - Follow the [demo checks](../design/SKILL.md#build-a-demo). Keep instructions next to their controls. Use the [demo layout](references/html.md#frame-a-demo) for a wide preview with a separate explanation.
 - For multiline writing offline, use `<div data-nkzw-editor="Notes"></div>`. Use React when a demo needs a component that the offline generator does not support.
 - Keep the main reading path open. Reserve `Disclosure` or `<details>` for material readers can skip entirely, such as raw logs or a full source listing. Never hide a proposal, demo, key assumption, limitation or deciding evidence behind a click.
@@ -59,7 +69,7 @@ Watch one run. Switch to steps if Play only swaps text, code or slides, or if re
 
 ## Deliver the report
 
-Start with one offline HTML file. Write a trusted HTML fragment using the [markup and controls](references/html.md) or adapt the [comparison](assets/comparison.html). Escape dynamic text. Replace all illustrative values and copy.
+Start with one offline HTML file. Write a trusted HTML fragment using the [markup and controls](references/html.md) or adapt the [minimal HTML comparison](assets/comparison.html). Escape dynamic text. Replace all illustrative values and copy.
 
 ```sh
 pnpx @nkzw/design report body.html "Search latency" > report.html
@@ -69,4 +79,6 @@ With a project installation, use `pnpm exec design`. In a source checkout, run `
 
 When fresh data or shared state requires a server, use the existing host or [start a local Vite+ and Void app](references/live.md). Keep secrets on the server.
 
-Before delivery, try the baseline, a competing case and the boundary between them in the rendered report. Check both ends of numeric ranges. Verify that inputs, visual results and guidance agree, then restore the baseline. If only the control changes, fix it. In the handoff, suggest one specific experiment. Check links and commands. With every disclosure closed, check that readers can understand and challenge the recommendation. Try the longest state of each demo. Keep the evidence readable without JavaScript. Remove repeated setup, filler and prose that just reads the chart aloud.
+Inspect the first screen at desktop and phone sizes. Can a reader tell what to do, try it and understand the result without reading the rest? Hide the explanation temporarily. If the change is only apparent from the prose or numbers in a table, redesign the experiment.
+
+Exercise each decision in the rendered report. Test the baseline, a competing case, the boundary and reset. Check both ends of numeric ranges and the longest state. Verify the visible outcome and guidance against the evidence. Keep essential evidence readable with disclosures closed and scripts off. Check links and commands. In the handoff, suggest one specific action and what the reader will see.

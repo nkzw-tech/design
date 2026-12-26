@@ -3,7 +3,7 @@ name: design
 description: Build or refine apps, components and interfaces with @nkzw/design and the Apollo preset. Use for layout, styling, interaction design and visual review.
 ---
 
-Start with the task someone needs to complete. Preserve the host app’s design choices and framework. Explicit requests take precedence over these defaults.
+Start with the task someone needs to complete. Preserve the host app’s design choices and framework. Explicit requests take precedence over these defaults. Follow the [writing guide](writing.md) for interface copy, explanations and engineering estimates.
 
 When Apollo is installed, start with `node_modules/@nkzw/design/docs/index.md`. Read only the relevant files under `docs/components/` for imports, working examples and props. Use `docs/guide.md` for integration and open `docs/library.html` to try the controls offline. Prefer the installed version over remembered APIs. Without a local copy, use the [component guide](https://design.nakazawa.tech/components).
 
@@ -32,7 +32,7 @@ Keep these choices in one place and skip onboarding for routine changes, mockups
 - For site navigation, use `Header` and `Footer` from `@nkzw/design/site` with a brand link and an optional `github` URL. The header centers links and the footer keeps them inline by default. Non-React sites can use `@nkzw/design/site.css`.
 - Make the main action and reading order obvious. Group related elements with whitespace. Use `Box` for a bounded section, `Card` for an elevated item and `ProjectCard` for a project link. Keep content styling in the app.
 - Use `Stack` and `VStack` from `@nkzw/stack` for flex layouts. Use `Grid` and `spacing` from `@nkzw/design/layout` for columns and gaps. Start with 4 px for a label and value, 8 for controls, 12 for stacks, 16 for grids, 24 for features and 32 or 48 between sections. Use `var(--nkzw-space-12)` and the other 4 px scale tokens in CSS. Reserve `--nkzw-space-icon` and `--nkzw-space-tight` for optical gaps.
-- Use sentence case throughout. Preserve names, acronyms, code and quotes. Keep headings, subtitles and standalone copy to one sentence each. Omit decorative numbering, status dots, redundant labels, branding and asides. Check the edges for filler like “Sample data”, “Try it” or “Saved locally”.
+- Omit decorative numbering and status dots.
 - Use `NumberInput` for typed numbers and size it to the expected value. Set `decimal` for fractions and `signed` for negative values. For plain HTML, use a text input with the appropriate keyboard hint. Avoid native number spinners.
 - Use `Note` for inline guidance. Omit the title for compact warnings. In Markdown, put `> [!TIP]` or `> [!CONTEXT]` on the first line of a quote for a blue tip or gray context.
 - For multiline prose and feedback, use `<MarkdownEditor aria-label="Notes" toolbar={false} />` from `@nkzw/design-editor`. Use `MarkdownSource` from `@nkzw/design-editor/source` to edit literal Markdown. Avoid resize handles.
