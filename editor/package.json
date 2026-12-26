@@ -1,6 +1,6 @@
 {
   "name": "@nkzw/design-editor",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "Optional Markdown and code editors for Apollo.",
   "homepage": "https://design.nakazawa.tech/",
   "bugs": {
