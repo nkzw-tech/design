@@ -43,7 +43,8 @@ jobs:
             done
             git diff --exit-code "refs/tags/v$version" HEAD -- . \
               ':(exclude)design/package.json' ':(exclude)editor/package.json' \
-              ':(exclude).github/workflows/publish.yml' ':(exclude)tests/e2e/**' ':(exclude)tests/components/**' ':(exclude)site/tests/**'
+              ':(exclude).github/workflows/publish.yml' ':(exclude)tests/components.config.ts' \
+              ':(exclude)tests/e2e/**' ':(exclude)tests/components/**' ':(exclude)site/tests/**'
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
           node scripts/check-version.js "v$version"
