@@ -447,6 +447,10 @@ function Dialogs({ nested }: { nested: boolean }) {
 
 const button = (name: string) => page.getByRole('button', { exact: true, name });
 const checkStack = async (count: number) => {
+  // A popup is mounted before Base UI has finished opening it. Sending the next
+  // keystroke mid-transition can race focus and teardown on WebKit.
+  const dialog = page.getByRole('dialog', { name: 'Dialog ' + count });
+  await expect.element(dialog).toHaveStyle({ opacity: '1' });
   await expect.poll(() => document.querySelectorAll('.nkzw-dialog').length).toBe(count);
   const backdrops = [...document.querySelectorAll('.nkzw-backdrop')].filter(
     (node) => getComputedStyle(node).visibility === 'visible',
@@ -458,7 +462,7 @@ const checkStack = async (count: number) => {
     expect(style.opacity).toBe('1');
     expect(style.transitionDuration).toBe('0s');
   }
-  const front = page.getByRole('dialog', { name: 'Dialog ' + count }).element();
+  const front = dialog.element();
   for (const popup of document.querySelectorAll('.nkzw-dialog')) {
     const above = Number(getComputedStyle(popup).zIndex) > Number(style.zIndex);
     expect(above).toBe(popup === front);
