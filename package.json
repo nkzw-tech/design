@@ -14,14 +14,14 @@
     "test:focus": "vp run build:fixtures && vp run build:guide && playwright test -c tests/focus.config.ts --grep"
   },
   "devDependencies": {
-    "@fontsource-variable/inter": "^5.2.5",
+    "@fontsource-variable/inter": "^5.3.2",
     "@nkzw/design": "workspace:*",
     "@nkzw/design-editor": "workspace:*",
     "@nkzw/eslint-plugin": "^3.0.0",
     "@nkzw/oxlint-config": "^4.2.1",
-    "@nkzw/remdx": "21.1.1",
+    "@nkzw/remdx": "22.0.0",
     "@nkzw/typeahead": "^1.1.0",
-    "@nkzw/vite-plugin-remdx": "21.1.1",
+    "@nkzw/vite-plugin-remdx": "22.0.0",
     "@phosphor-icons/react": "2.1.10",
     "@types/node": "^26.6.12",
     "@types/react": "catalog:",
@@ -32,7 +32,7 @@
     "eslint-plugin-workspaces": "^0.12.1",
     "oxc-transform-react": "catalog:",
     "oxlint": "^1.99.0",
-    "playwright": "1.66.0",
+    "playwright": "1.66.1",
     "react": "catalog:",
     "react-dom": "catalog:",
     "tsrs": "7.1.0",
@@ -45,5 +45,5 @@
     "node": ">=26.12.0",
     "pnpm": ">=11.0.0"
   },
-  "packageManager": "pnpm@12.30.1"
+  "packageManager": "pnpm@12.31.0"
 }
