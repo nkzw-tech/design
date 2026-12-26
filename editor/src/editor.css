@@ -43,7 +43,16 @@
   padding-inline-start: 22px;
 }
 
-.nkzw-markdown-content ul:not([data-type='taskList']) > li + li {
+/* Only the outside of a list gets paragraph spacing. Mixed bullets and
+   tasks are rendered as adjacent lists by the editor. */
+.nkzw-markdown-content li :is(ul, ol),
+.nkzw-markdown-content ul:has(+ ul) {
+  margin-block-end: 0;
+}
+
+.nkzw-markdown-content li :is(ul, ol),
+.nkzw-markdown-content ul + ul,
+.nkzw-markdown-content li + li {
   margin-block-start: var(--nkzw-space-4);
 }
 
@@ -64,6 +73,9 @@
   align-items: flex-start;
   display: flex;
   gap: var(--nkzw-space-8);
+}
+
+.nkzw-markdown-content li[data-checked] > div > p:first-child {
   min-height: 24px;
 }
 

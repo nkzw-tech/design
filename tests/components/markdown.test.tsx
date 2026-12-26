@@ -65,6 +65,44 @@ test.for([
   expect(changed).toHaveBeenLastCalledWith(value + 's');
 });
 
+test('mixed lists keep their outer margins and a single gap across depths', async ({
+  onTestFinished,
+}) => {
+  const value = 'Before\n\n- One\n- [ ] Two\n  - Three\n    - [x] Four\n- Five\n\nAfter';
+  onTestFinished(mount(<MarkdownEditor aria-label="Mixed list" toolbar={false} value={value} />));
+  const editor = page.getByRole('textbox', { name: 'Mixed list' });
+  await expect.element(editor).toBeVisible();
+  const content = editor.element() as HTMLElement;
+  content.style.setProperty('--nkzw-editor-size', '16px');
+  expect(rowGaps(content)).toEqual([6, 4, 4, 4, 4, 6]);
+});
+
+function rowGaps(content: HTMLElement) {
+  const rows = Array.from(content.querySelectorAll('p'), (p) => p.getBoundingClientRect());
+  return rows.slice(1).map((row, index) => row.top - rows[index].bottom);
+}
+
+test.for(['- ', '1. ', '- [ ] '])(
+  'document list spacing stays constant when nesting %s',
+  async (marker, { onTestFinished }) => {
+    const value = ['One', 'Two', 'Three', 'Four'].map((item) => marker + item).join('\n');
+    onTestFinished(mount(<MarkdownEditor aria-label="List" toolbar={false} value={value} />));
+    const editor = page.getByRole('textbox', { name: 'List' });
+    await expect.element(editor).toBeVisible();
+    const content = editor.element() as HTMLElement;
+    for (const size of [17, 12, 24]) {
+      content.style.setProperty('--nkzw-editor-size', size + 'px');
+      expect(rowGaps(content)).toEqual([4, 4, 4]);
+      await page.getByText('Two', { exact: true }).click();
+      await userEvent.keyboard('{Tab}');
+      expect(content.querySelector('li li')).not.toBeNull();
+      expect(rowGaps(content)).toEqual([4, 4, 4]);
+      await userEvent.keyboard('{Shift>}{Tab}{/Shift}');
+      expect(rowGaps(content)).toEqual([4, 4, 4]);
+    }
+  },
+);
+
 test('task checkboxes stay centered on the first line when text wraps or changes size', async ({
   onTestFinished,
 }) => {
