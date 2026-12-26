@@ -33,6 +33,7 @@
     "src/InteractiveEquation.tsx",
     "src/LinkedExploration.tsx",
     "src/CardStack.tsx",
+    "src/Path.tsx",
     "src/Scrubber.tsx",
     "src/AnimatedNumber.tsx",
     "src/ComparisonLens.tsx",

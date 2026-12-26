@@ -1,47 +1,119 @@
 <main class="nkzw-page nkzw-report">
-  <h1 class="nkzw-title">Cache repeated searches</h1>
-  <p>In this simulation, caching halves the median time for repeat searches.</p>
-  <div class="nkzw-panel nkzw-stack">
-    <p>Keep a cache if you can spare the memory for results that people request more than once.</p>
-    <div data-nkzw-steps>
-      <section data-nkzw-step="First search">Both approaches fetch results in 120 ms.</section>
-      <section data-nkzw-step="Repeat the search">
-        The cache returns the same results in 60 ms.
-      </section>
-    </div>
-  </div>
-  <section id="results">
-    <h2 class="nkzw-heading">How repeat searches compare</h2>
+  <header>
+    <h1 class="nkzw-title">Cache searches above a 20% hit rate</h1>
+    <p>At a 60% hit rate, caching saves 40 ms per search in this simulation.</p>
+  </header>
+  <section>
+    <h2 class="nkzw-heading">When does caching pay off?</h2>
     <div class="nkzw-panel nkzw-stack">
-      <p>These illustrative values assume an unchanged query and a warm cache.</p>
-      <div data-nkzw-bars="times" data-unit="ms" data-order="ascending"></div>
+      <p>
+        The cache serves
+        <span
+          id="hits"
+          style="margin-inline: var(--nkzw-space-4)"
+          data-nkzw-scrubber
+          data-min="0"
+          data-max="100"
+          data-variant="chip"
+          aria-label="Cache hits per 100 searches"
+          >60</span
+        >
+        of every 100 searches.
+      </p>
+      <figure class="nkzw-bars">
+        <figcaption>Mean time per search</figcaption>
+        <ul id="ranking">
+          <li id="cached">
+            <span>With cache</span>
+            <span class="nkzw-bar-track" aria-hidden="true"
+              ><span style="width: 57.14%"></span
+            ></span>
+            <strong>80 ms</strong>
+          </li>
+          <li id="direct">
+            <span>Direct</span>
+            <span class="nkzw-bar-track" aria-hidden="true"
+              ><span style="width: 85.71%"></span
+            ></span>
+            <strong>120 ms</strong>
+          </li>
+        </ul>
+      </figure>
+      <output id="decision" for="hits" aria-live="polite"
+        >Use the cache to save 40 ms per search.</output
+      >
     </div>
-    <details>
-      <summary>View search times</summary>
-      <table id="times">
-        <caption>
-          Simulated repeat search time in milliseconds
-        </caption>
-        <thead>
-          <tr>
-            <th>Approach</th>
-            <th>Median</th>
-            <th>p95</th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr>
-            <th>Cached</th>
-            <td>60</td>
-            <td>90</td>
-          </tr>
-          <tr>
-            <th>Uncached</th>
-            <td>120</td>
-            <td>180</td>
-          </tr>
-        </tbody>
-      </table>
-    </details>
+  </section>
+  <section>
+    <h2 class="nkzw-heading">What a miss costs</h2>
+    <div class="nkzw-panel nkzw-stack">
+      <p>Each hit saves 80 ms and each miss adds 20 ms, so one hit offsets four misses.</p>
+      <p>
+        These are fixed assumptions for one query mix, excluding cache storage and invalidation
+        costs.
+      </p>
+      <div class="nkzw-report-table">
+        <table id="times">
+          <caption>
+            Simulated time per request
+          </caption>
+          <thead>
+            <tr>
+              <th>Path</th>
+              <th>Time</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th>Hit</th>
+              <td>40 ms</td>
+            </tr>
+            <tr>
+              <th>Direct</th>
+              <td>120 ms</td>
+            </tr>
+            <tr>
+              <th>Miss</th>
+              <td>140 ms</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
   </section>
 </main>
+<style>
+  #ranking[data-tied] strong {
+    color: var(--nkzw-text);
+  }
+  #ranking[data-tied] .nkzw-bar-track span {
+    background: var(--nkzw-accent);
+  }
+</style>
+<script>
+  const hits = document.querySelector('#hits');
+  const cached = document.querySelector('#cached');
+  const direct = document.querySelector('#direct');
+  const ranking = document.querySelector('#ranking');
+  const decision = document.querySelector('#decision');
+  const [hit, baseline, miss] = Array.from(document.querySelectorAll('#times td'), (cell) =>
+    parseFloat(cell.textContent),
+  );
+  hits.addEventListener('input', (event) => {
+    if (event.target !== hits) return;
+    const count = Number(hits.dataset.value);
+    const mean = (hit * count + miss * (100 - count)) / 100;
+    const saving = baseline - mean;
+    cached.querySelector('strong').textContent = mean + ' ms';
+    cached.querySelector('.nkzw-bar-track span').style.width = (100 * mean) / miss + '%';
+    ranking.toggleAttribute('data-tied', saving === 0);
+    const first = saving > 0 ? cached : direct;
+    if (ranking.firstElementChild !== first) ranking.prepend(first);
+    decision.textContent =
+      saving > 0
+        ? 'Use the cache to save ' + saving + ' ms per search.'
+        : saving < 0
+          ? 'Search directly to save ' + -saving + ' ms per search.'
+          : 'Both take ' + baseline + ' ms, so skip the extra storage.';
+  });
+</script>

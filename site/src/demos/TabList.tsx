@@ -1,15 +1,7 @@
 import { TabList } from '@nkzw/design';
 import { useState } from 'react';
 
-export function Demo({
-  label,
-  variant,
-  wide,
-}: {
-  label: string;
-  variant: 'segmented' | 'underline';
-  wide: boolean;
-}) {
+export function Demo({ variant, wide }: { variant: 'segmented' | 'underline'; wide: boolean }) {
   const [view, setView] = useState('week');
   return (
     <TabList
@@ -18,7 +10,7 @@ export function Demo({
         { label: 'Week', value: 'week' },
         { label: 'Month', value: 'month' },
       ]}
-      label={label}
+      label="Calendar view"
       onChange={setView}
       value={view}
       variant={variant}

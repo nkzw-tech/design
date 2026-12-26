@@ -8,8 +8,9 @@ import { QuotesIcon } from '@phosphor-icons/react/Quotes';
 import { TextBIcon } from '@phosphor-icons/react/TextB';
 import { TextHTwoIcon } from '@phosphor-icons/react/TextHTwo';
 import { TextItalicIcon } from '@phosphor-icons/react/TextItalic';
+import { getMarkRange, posToDOMRect } from '@tiptap/core';
 import { Slice } from '@tiptap/pm/model';
-import { Selection } from '@tiptap/pm/state';
+import { AllSelection, Selection } from '@tiptap/pm/state';
 import { EditorContent, useEditor, useEditorState, type Editor } from '@tiptap/react';
 import {
   useCallback,
@@ -22,7 +23,7 @@ import {
   type ComponentProps,
   type Ref,
 } from 'react';
-import { LinkPopup, linkTarget } from './LinkPopup.js';
+import { LinkPopup, pastedURL } from './LinkPopup.js';
 import { markdownExtensions, parseEditorMarkdown, serializeEditorMarkdown } from './markdown.js';
 import { emojiTools, inProse } from './shortcodes.js';
 import '#styles/editor';
@@ -57,6 +58,52 @@ export type MarkdownEditorProps = Pick<
   value?: string;
   variant?: 'embedded' | 'plain';
 };
+
+function linkTarget(editor: Editor) {
+  const { doc, selection } = editor.state;
+  const { $from } = selection;
+  const existing = getMarkRange($from, editor.schema.marks.link);
+  const range = existing && existing.to >= selection.to ? existing : selection;
+  const { from, to } = range;
+  const link =
+    existing === range ? doc.nodeAt(from)?.marks.find((mark) => mark.type.name === 'link') : null;
+  const element = editor.view.dom;
+  return {
+    anchor: {
+      contextElement: element,
+      getBoundingClientRect: () =>
+        editor.isDestroyed ? element.getBoundingClientRect() : posToDOMRect(editor.view, from, to),
+    },
+    apply(next: string | null, text: string) {
+      if (editor.isDestroyed || !editor.isEditable || doc !== editor.state.doc) {
+        return;
+      }
+      const chain = editor.chain().setTextSelection({ from, to });
+      if (!next) {
+        chain.unsetLink();
+      } else if (from === to) {
+        chain.insertContent({
+          marks: [{ attrs: { href: next }, type: 'link' }],
+          text,
+          type: 'text',
+        });
+      } else {
+        chain.setLink({ href: next }).setTextSelection(to);
+      }
+      chain.unsetMark('link').run();
+    },
+    container: element.closest<HTMLElement>(
+      'dialog, [data-nkzw], [data-nkzw-accent], [data-nkzw-shape]',
+    ),
+    editor,
+    focus() {
+      if (!editor.isDestroyed) {
+        editor.view.focus();
+      }
+    },
+    href: String(link?.attrs.href ?? ''),
+  };
+}
 
 const tools = [
   [
@@ -237,6 +284,23 @@ export function MarkdownEditor({
             return true;
           }
           const text = event.clipboardData?.getData('text/plain');
+          const { doc, schema, selection, tr } = view.state;
+          const { $from, from, to } = selection;
+          const href = !selection.empty && !event.clipboardData?.files.length && pastedURL(text);
+          if (
+            href &&
+            !$from.parent.type.spec.code &&
+            !doc.rangeHasMark(from, to, schema.marks.code) &&
+            doc.textBetween(from, to).trim()
+          ) {
+            view.dispatch(
+              tr
+                .addMark(from, to, schema.marks.link.create({ href }))
+                .setSelection(Selection.near(tr.doc.resolve(to), -1))
+                .removeStoredMark(schema.marks.link),
+            );
+            return true;
+          }
           if (
             text &&
             !event.clipboardData?.getData('text/html') &&
@@ -375,6 +439,20 @@ export function MarkdownEditor({
           e.preventDefault();
           e.stopPropagation();
           setLink(linkTarget(editor));
+        } else if (
+          e.shiftKey &&
+          !e.altKey &&
+          e.key.toLowerCase() === 'b' &&
+          editor.state.selection.eq(new AllSelection(editor.state.doc))
+        ) {
+          // Lifting a quote requires a text range inside the block, even after Select All.
+          e.preventDefault();
+          const { doc } = editor.state;
+          editor
+            .chain()
+            .setTextSelection({ from: Selection.atStart(doc).from, to: Selection.atEnd(doc).to })
+            .toggleBlockquote()
+            .run();
         } else if (action && e.key === 'Enter') {
           e.preventDefault();
           if (!pending) {

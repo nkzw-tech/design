@@ -1,5 +1,11 @@
 import { useEffect, useState } from 'react';
-import { parseRecords, readExport, type MockupReview, type Records } from './mockup-model.js';
+import {
+  parseRecords,
+  readExport,
+  summarize,
+  type MockupReview,
+  type Records,
+} from './mockup-model.js';
 
 type Snapshot = {
   loading?: boolean;
@@ -20,6 +26,7 @@ class ReviewStore {
   constructor(
     private review: MockupReview,
     private endpoint?: string,
+    private local = false,
   ) {
     this.key = 'nkzw.mockups.' + review.id + '.v1' + (endpoint ? ':' + endpoint : '');
     this.snapshot = { loading: !!endpoint, records: {} };
@@ -91,7 +98,12 @@ class ReviewStore {
       }
       if (discard || !this.dirty || this.version !== version) {
         this.version = version;
-        this.dirty = false;
+        // A rebuilt review may reopen an older pick. Keep the file's decision summary current.
+        this.dirty =
+          this.local &&
+          data !== null &&
+          JSON.stringify(data.decisions) !==
+            JSON.stringify(summarize(this.review, records).exportData.decisions);
         this.update({ records });
         this.cache();
       }
@@ -113,7 +125,10 @@ class ReviewStore {
     this.update({ records });
     this.cache();
     clearTimeout(this.timer);
-    if (this.endpoint) {
+    if (this.local) {
+      // Send immediately so closing the tab after choosing cannot cancel a pending timer.
+      void this.flush();
+    } else if (this.endpoint) {
       this.timer = setTimeout(() => void this.flush(), 200);
     }
   }
@@ -125,9 +140,15 @@ class ReviewStore {
     try {
       while (this.dirty && this.version) {
         const { records } = this.snapshot;
+        const body = JSON.stringify(
+          this.local
+            ? summarize(this.review, records).exportData
+            : { records, review: this.review.id, schema: 1 },
+        );
         const result: Response = await fetch(this.endpoint, {
-          body: JSON.stringify({ records, review: this.review.id, schema: 1 }),
+          body,
           headers: { 'Content-Type': 'application/json', 'If-Match': this.version },
+          keepalive: this.local && new Blob([body]).size <= 65_536,
           method: 'PUT',
         });
         if (result.status === 412) {
@@ -150,8 +171,19 @@ class ReviewStore {
   }
 }
 
-export function useReviewStore(review: MockupReview, endpoint?: string) {
-  const [store] = useState(() => new ReviewStore(review, endpoint));
+export function useReviewStore(
+  review: MockupReview,
+  endpoint: string | undefined,
+  embedded: boolean,
+) {
+  const [store] = useState(() => {
+    const local =
+      !embedded &&
+      endpoint === undefined &&
+      location.hostname === '127.0.0.1' &&
+      !!document.querySelector('meta[name="nkzw-mockup-server"][content="local"]');
+    return new ReviewStore(review, local ? location.origin + '/_nkzw/decisions' : endpoint, local);
+  });
   const [snapshot, setSnapshot] = useState(store.snapshot);
   useEffect(() => store.connect(setSnapshot), [store]);
   return { store, ...snapshot };

@@ -14,6 +14,35 @@ import { Button } from './react.js';
 import { useAction } from './useAction.js';
 import { usePortal } from './usePortal.js';
 
+// Base UI knows about React descendants, but sibling portals can stack too.
+// Keep the top backdrop through the popup's exit, until its ref detaches.
+const stacks = new WeakMap<Element, Array<HTMLElement>>();
+
+function trackBackdrop(backdrop: HTMLDivElement | null) {
+  const portal = backdrop?.parentElement;
+  // Without a theme root, Base UI can put a nested portal inside its parent portal.
+  const container = portal?.parentElement?.closest(':not(.nkzw-portal)');
+  if (!portal || !container) {
+    return;
+  }
+
+  const stack = stacks.get(container) ?? [];
+  stacks.set(container, stack);
+  const update = () => {
+    stack.forEach((entry, index) => {
+      const depth = stack.length - index - 1;
+      entry.dataset.nkzwStack = depth ? 'covered' : stack.length > 1 ? 'top' : 'single';
+      entry.style.setProperty('--nkzw-dialog-depth', String(depth));
+    });
+  };
+  stack.push(portal);
+  update();
+  return () => {
+    stack.splice(stack.indexOf(portal), 1);
+    update();
+  };
+}
+
 export type ModalProps = {
   className?: string;
   closeLabel?: string;
@@ -62,7 +91,7 @@ export function Modal({
     >
       <span hidden ref={trigger} />
       <Base.Portal className="nkzw-portal" container={container}>
-        <Base.Backdrop className="nkzw-backdrop" />
+        <Base.Backdrop className="nkzw-backdrop" forceRender ref={trackBackdrop} />
         <Base.Popup
           aria-busy={busy || undefined}
           aria-modal="true"

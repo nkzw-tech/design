@@ -10,10 +10,6 @@
   white-space: pre-wrap;
 }
 
-.nkzw-markdown-content ::selection {
-  background: var(--nkzw-nav-selected);
-}
-
 .nkzw-markdown-content :is(ul, ol) {
   margin-block: 0.375em;
 }
@@ -45,6 +41,10 @@
 
 .nkzw-markdown-content :is(ul, ol) {
   padding-inline-start: 22px;
+}
+
+.nkzw-markdown-content ul:not([data-type='taskList']) > li + li {
+  margin-block-start: var(--nkzw-space-4);
 }
 
 .nkzw-markdown-content li > p {
@@ -265,23 +265,4 @@
   .nkzw-markdown-tools button {
     width: 20%;
   }
-}
-
-.nkzw-link-popup {
-  display: flex;
-  align-items: center;
-  width: min(352px, calc(100vw - 20px));
-  gap: var(--nkzw-space-4);
-  padding: 8px;
-}
-.nkzw-link-popup .nkzw-input {
-  min-width: 0;
-  flex: 1;
-}
-.nkzw-link-popup .nkzw-input:focus-visible {
-  outline: 2px solid var(--nkzw-border);
-  outline-offset: 1px;
-}
-.nkzw-link-popup .nkzw-button {
-  white-space: nowrap;
 }

@@ -1,14 +1,6 @@
 import { SortableTable } from '@nkzw/design';
 
-export function Demo({
-  descending,
-  label,
-  sort,
-}: {
-  descending: boolean;
-  label: string;
-  sort: 'name' | 'size';
-}) {
+export function Demo({ descending, sort }: { descending: boolean; sort: 'name' | 'size' }) {
   const data = [
     { id: 'a', name: 'Cover.png', size: 320 },
     { id: 'b', name: 'Icon.svg', size: 8 },
@@ -31,7 +23,7 @@ export function Demo({
       getId={(item) => item.id}
       items={data}
       key={sort + descending}
-      label={label}
+      label="Files"
     />
   );
 }

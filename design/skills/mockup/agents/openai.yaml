@@ -1,4 +1,4 @@
 interface:
   display_name: 'mockup'
-  short_description: 'Build interactive design reviews with Apollo'
-  default_prompt: 'Use $mockup to build a workspace where I can compare these designs and record my choices.'
+  short_description: 'Compare lettered options with a recommendation for each decision'
+  default_prompt: 'Use $mockup to compare lettered variants, recommend one per decision with a reason and let me record my own choices.'

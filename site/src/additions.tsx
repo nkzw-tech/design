@@ -1,3 +1,7 @@
+import { DataTable, Disclosure, Holo, Image } from '@nkzw/design';
+import { CodeBlock } from '@nkzw/design/code-block';
+import { Header, Footer } from '@nkzw/design/site';
+import { Demo as AdaptiveSelectDemo } from './demos/AdaptiveSelect.js';
 import { Demo as AnimatedNumberDemo } from './demos/AnimatedNumber.js';
 import { Demo as BreadcrumbsDemo } from './demos/Breadcrumbs.js';
 import { Demo as CardStackDemo } from './demos/CardStack.js';
@@ -50,25 +54,56 @@ import { Demo as TabsDemo } from './demos/Tabs.js';
 import { Demo as ToolbarDemo } from './demos/Toolbar.js';
 import { Demo as TreeDemo } from './demos/Tree.js';
 import { Demo as ValidationSummaryDemo } from './demos/ValidationSummary.js';
-import { example, pick } from './example.js';
+import { example, pick, scrub } from './example.js';
+import {
+  ChannelTabs,
+  DeliveryButton,
+  FormattingToolbar,
+  Quantity,
+  AnimatedReading,
+  ReleaseTabs,
+  Resolution,
+  Reviewers,
+  SharingToolbar,
+  ViewTabs,
+} from './Gallery.js';
+import { ChangedFiles, Notebook } from './PathPreview.js';
+import { prints } from './prints.js';
 export const additions = {
+  AdaptiveSelect: example(
+    'AdaptiveSelect',
+    { disabled: false, overflow: pick('promote', 'order', 'menu'), wide: true },
+    (props) => <AdaptiveSelectDemo {...props} />,
+    [
+      ['Promote selection', {}],
+      [
+        'Keep order',
+        () => <AdaptiveSelectDemo disabled={false} initialFinish="aurora" overflow="order" wide />,
+      ],
+      [
+        'Single menu',
+        () => <AdaptiveSelectDemo disabled={false} initialFinish="prism" overflow="menu" wide />,
+      ],
+    ],
+    { minWidth: 128, previewWidth: 320 },
+  ),
   AnimatedNumber: example(
     'AnimatedNumber',
     { duration: pick('auto', 0, 160, 320, 640), variant: pick('count', 'slide', 'fade') },
     (props) => <AnimatedNumberDemo {...props} />,
     [
       ['Count', { variant: 'count' }],
-      ['Slide', { variant: 'slide' }],
-      ['Fade', { variant: 'fade' }],
+      ['Slide', () => <AnimatedReading />],
+      ['Fade', () => <AnimatedReading temperature />],
     ],
   ),
   Breadcrumbs: example(
     'Breadcrumbs',
-    { label: 'Breadcrumbs', nested: true, project: 'Studio' },
+    { nested: true, project: 'Studio' },
     (props) => <BreadcrumbsDemo {...props} />,
     [
-      ['Project', { label: 'Project path', nested: false }],
-      ['Section', { label: 'Section path' }],
+      ['Project', { nested: false, project: 'Atlas' }],
+      ['Section', {}],
     ],
   ),
   CardStack: example(
@@ -77,8 +112,8 @@ export const additions = {
     (props) => <CardStackDemo {...props} />,
     [
       ['Fan', { arrangement: 'fan' }],
-      ['Deck', { arrangement: 'deck' }],
-      ['Row', { arrangement: 'row' }],
+      ['Deck', () => <CardStackDemo arrangement="deck" controls initialIndex={5} />],
+      ['Row', () => <CardStackDemo arrangement="row" controls initialIndex={2} rowPreview />],
     ],
   ),
   ChangeChart: example(
@@ -100,14 +135,20 @@ export const additions = {
     { files: pick('multiple', 'single', 'plain'), ligatures: true },
     (props) => <CodeBlockDemo {...props} />,
     [
-      ['Single file', { files: 'single' }],
+      [
+        'Single file',
+        () => <CodeBlock code={'export const double = (n: number) => n * 2;'} name="math.ts" />,
+      ],
       ['File tabs', {}],
     ],
   ),
 
   ComparisonLens: example(
     'ComparisonLens',
-    { size: pick(40, 24, 60), variant: pick('circle', 'squircle', 'split') },
+    {
+      size: scrub(40, { max: 60, min: 24, unit: '%' }),
+      variant: pick('circle', 'squircle', 'split'),
+    },
     (props) => <ComparisonLensDemo {...props} />,
     [
       ['Circle', { variant: 'circle' }],
@@ -123,7 +164,6 @@ export const additions = {
       draggable: true,
       editable: true,
       filterPlacement: pick('toolbar', 'header', 'none'),
-      label: 'Files',
       selectable: true,
     },
     (props) => <DataGridDemo {...props} />,
@@ -141,15 +181,24 @@ export const additions = {
       ],
     ],
   ),
-  DataTable: example(
-    'DataTable',
-    { download: true, label: 'Build times' },
-    (props) => <DataTableDemo {...props} />,
+  DataTable: example('DataTable', { download: true }, (props) => <DataTableDemo {...props} />, [
+    ['With download', {}],
     [
-      ['With download', {}],
-      ['Table only', { download: false }],
+      'Table only',
+      () => (
+        <DataTable
+          columns={['Format', 'Size', 'Savings', 'Encode']}
+          label="Image sizes"
+          rows={[
+            ['PNG', '205 KB', '—', '12 ms'],
+            ['JPEG', '123 KB', '40%', '8 ms'],
+            ['WebP', '82 KB', '60%', '24 ms'],
+            ['AVIF', '64 KB', '69%', '76 ms'],
+          ]}
+        />
+      ),
     ],
-  ),
+  ]),
   DatePicker: example(
     'DatePicker',
     { disabled: false, label: 'Start date', range: true },
@@ -161,7 +210,11 @@ export const additions = {
   ),
   DirectManipulation: example(
     'DirectManipulation',
-    { disabled: false, step: pick(1, 5, 15), variant: pick('handle', 'filmstrip') },
+    {
+      disabled: false,
+      step: scrub(1, { max: 15, min: 1, unit: ' min' }),
+      variant: pick('handle', 'filmstrip'),
+    },
     (props) => <DirectManipulationDemo {...props} />,
     [
       ['Move the sun', {}],
@@ -174,8 +227,15 @@ export const additions = {
     (props) => <DisclosureDemo {...props} />,
     [
       ['Leading', {}],
-      ['Trailing', { caret: 'end', defaultOpen: false }],
-      ['Accordion', { accordion: true }],
+      [
+        'Trailing',
+        () => (
+          <Disclosure caret="end" detail="18 MB" title="Download options">
+            Includes the original images and a PDF.
+          </Disclosure>
+        ),
+      ],
+      ['Accordion', { accordion: true, title: 'Team members' }],
     ],
   ),
   ElasticBudget: example(
@@ -223,8 +283,8 @@ export const additions = {
     'ExplodedView',
     {
       controls: true,
-      defaultSeparation: pick(100, 75, 50, 25, 0),
-      duration: pick(1350, 600, 2400, 0),
+      defaultSeparation: scrub(100, { max: 100, pixelsPerStep: 2, unit: '%' }),
+      duration: scrub(1350, { max: 2400, step: 50, unit: ' ms' }),
       variant: pick('depth', 'spread'),
     },
     (props) => <ExplodedViewDemo {...props} />,
@@ -257,18 +317,52 @@ export const additions = {
     (props) => <FooterDemo {...props} />,
     [
       ['Inline', {}],
-      ['Centered', { layout: 'center' }],
-      ['Columns', { layout: 'columns' }],
+      [
+        'Centered',
+        () => (
+          <Footer brand={<a href="https://cpojer.net">Christoph Nakazawa</a>} layout="center">
+            <a href="https://cpojer.net">Writing</a>
+            <a href="https://nakazawa.tech">Nakazawa Tech</a>
+          </Footer>
+        ),
+      ],
+      [
+        'Columns',
+        () => (
+          <Footer
+            brand={
+              <a href="https://nakazawa.tech" style={{ whiteSpace: 'nowrap' }}>
+                <Holo>Nakazawa Tech</Holo>
+              </a>
+            }
+            github="https://github.com/nkzw-tech"
+            layout="columns"
+            secondary={
+              <>
+                <a href="https://fbtee.dev">fbtee</a>
+                <a href="https://fate.technology">fate</a>
+              </>
+            }
+          >
+            <a href="https://design.nakazawa.tech">Apollo</a>
+            <a href="https://cpojer.net">Writing</a>
+          </Footer>
+        ),
+      ],
     ],
   ),
   GenerativeMark: example(
     'GenerativeMark',
-    { seed: 'Blue hour', size: pick(128, 80, 176), variant: pick('engraved', 'orbit', 'petals') },
+    {
+      seed: 'Blue hour',
+      size: scrub(128, { max: 176, min: 80, step: 4, unit: 'px' }),
+      variant: pick('engraved', 'orbit', 'petals'),
+    },
     (props) => <GenerativeMarkDemo {...props} />,
     [
       ['Engraved', { variant: 'engraved' }],
-      ['Orbit', { variant: 'orbit' }],
-      ['Petals', { variant: 'petals' }],
+      ['Orbit', { seed: 'Nightfall', variant: 'orbit' }],
+      ['Petals', { seed: 'Orchard', variant: 'petals' }],
     ],
   ),
   Header: example(
@@ -277,14 +371,47 @@ export const additions = {
     (props) => <HeaderDemo {...props} />,
     [
       ['Centered', {}],
-      ['Right aligned', { align: 'end' }],
-      ['Beside the logo', { align: 'start' }],
+      [
+        'Right aligned',
+        () => (
+          <Header
+            align="end"
+            brand={
+              <a href="https://fbtee.dev" style={{ whiteSpace: 'nowrap' }}>
+                <Holo>fbtee</Holo>
+              </a>
+            }
+            github="https://github.com/nkzw-tech/fbtee"
+          >
+            <a href="https://fbtee.dev/#example">Example</a>
+            <a href="https://fbtee.dev/#getting-started">Get started</a>
+            <a href="https://fbtee.dev/#app-setup">Usage guide</a>
+          </Header>
+        ),
+      ],
+      [
+        'Beside the logo',
+        () => (
+          <Header
+            align="start"
+            brand={
+              <a href="https://nakazawa.tech" style={{ whiteSpace: 'nowrap' }}>
+                <Holo>Nakazawa Tech</Holo>
+              </a>
+            }
+          >
+            <a href="https://design.nakazawa.tech">Apollo</a>
+            <a href="https://fate.technology">fate</a>
+            <a href="https://fbtee.dev">fbtee</a>
+          </Header>
+        ),
+      ],
     ],
   ),
   Histogram: example(
     'Histogram',
     {
-      bins: pick(12, 6, 8, 16),
+      bins: scrub(12, { max: 16, min: 6 }),
       dataTable: pick('disclosure', 'inline', 'none'),
 
       title: 'Response time',
@@ -308,18 +435,29 @@ export const additions = {
     (props) => <ImageDemo {...props} />,
     [
       ['Cover', {}],
-      ['Contained', { fit: 'contain' }],
-      ['Fallback', { missing: true }],
+      [
+        'Contained',
+        () => (
+          <Image
+            alt="Nightfall"
+            aspectRatio="16 / 9"
+            caption="Nightfall"
+            fit="contain"
+            src={prints[0].src}
+          />
+        ),
+      ],
+      ['Fallback', { alt: 'Winter collection', missing: true }],
     ],
   ),
   ImageAccent: example(
     'ImageAccent',
-    { fallback: pick('blue', 'pink', 'green'), strategy: pick('dominant', 'vibrant', 'center') },
+    { strategy: pick('dominant', 'vibrant', 'center') },
     (props) => <ImageAccentDemo {...props} />,
     [
       ['Dominant', { strategy: 'dominant' }],
-      ['Vibrant', { strategy: 'vibrant' }],
-      ['Center', { strategy: 'center' }],
+      ['Vibrant', () => <ImageAccentDemo initialIndex={2} strategy="vibrant" />],
+      ['Center', () => <ImageAccentDemo initialIndex={5} strategy="center" />],
     ],
   ),
   ImageAtmosphere: example(
@@ -328,12 +466,12 @@ export const additions = {
     (props) => <ImageAtmosphereDemo {...props} />,
     [
       ['Pigment wash', {}],
-      ['Light spill', { variant: 'light' }],
+      ['Light spill', () => <ImageAtmosphereDemo initialIndex={0} swatches variant="light" />],
     ],
   ),
   InteractiveEquation: example(
     'InteractiveEquation',
-    { target: pick(20, 10, 30, 40), variant: pick('inline', 'curve') },
+    { target: scrub(20, { max: 40, min: 10, unit: ' s' }), variant: pick('inline', 'curve') },
     (props) => <InteractiveEquationDemo {...props} />,
     [
       ['Inline', {}],
@@ -378,7 +516,7 @@ export const additions = {
     (props) => <MultiSelectDemo {...props} />,
     [
       ['List', {}],
-      ['Filterable', { searchable: true }],
+      ['Filterable', () => <Reviewers />],
     ],
   ),
   Notice: example(
@@ -413,12 +551,29 @@ export const additions = {
   ),
   Pagination: example(
     'Pagination',
-    { disabled: false, label: 'Projects', mode: pick('pages', 'load-more') },
+    { disabled: false, mode: pick('pages', 'load-more'), scrubbable: true },
     (props) => <PaginationDemo {...props} />,
     [
-      ['Pages', { label: 'Project pages' }],
+      ['Pages', {}],
       ['Load more', { mode: 'load-more' }],
     ],
+  ),
+  Path: example(
+    'Path',
+    {
+      abbreviateHome: true,
+      path: '~/Projects/studio/packages/editor/src/CommandMenu.tsx',
+      reveal: pick('inline', 'above'),
+      shortening: pick('parent-first', 'fish', 'middle-ellipsis'),
+    },
+    (props, _, live) =>
+      live ? <ChangedFiles {...props} /> : <Notebook shortening={props.shortening} />,
+    [
+      ['Parent first', { shortening: 'parent-first' }],
+      ['Fish', { shortening: 'fish' }],
+      ['Middle ellipsis', { shortening: 'middle-ellipsis' }],
+    ],
+    { previewWidth: 472 },
   ),
   Popover: example(
     'Popover',
@@ -432,18 +587,23 @@ export const additions = {
     (props) => <PopoverDemo {...props} />,
     [
       ['Below', {}],
-      ['Above', { label: 'Options', side: 'top' }],
-      ['Disabled', { disabled: true }],
+      ['Above', { label: 'View options', side: 'top', title: 'Visible projects' }],
+      ['Disabled', { disabled: true, label: 'Sort' }],
     ],
   ),
   Progress: example(
     'Progress',
-    { indeterminate: false, label: 'Export', showValue: true, value: pick(65, 0, 25, 50, 100) },
+    {
+      indeterminate: false,
+      label: 'Export',
+      showValue: true,
+      value: scrub(65, { max: 100, pixelsPerStep: 2, unit: '%' }),
+    },
     (props) => <ProgressDemo {...props} />,
     [
       ['Determinate', {}],
-      ['Indeterminate', { indeterminate: true }],
-      ['Complete', { value: 100 }],
+      ['Indeterminate', { indeterminate: true, label: 'Syncing files' }],
+      ['Complete', { label: 'Import complete', value: 100 }],
     ],
   ),
   RadioGroup: example(
@@ -452,7 +612,7 @@ export const additions = {
     (props) => <RadioGroupDemo {...props} />,
     [
       ['With descriptions', {}],
-      ['Compact', { descriptions: false }],
+      ['Compact', () => <Resolution />],
     ],
   ),
   RankedBars: example(
@@ -473,8 +633,7 @@ export const additions = {
     'ScatterPlot',
     {
       dataTable: pick('disclosure', 'inline', 'none'),
-      limit: pick(64, 96, 48, 80),
-
+      limit: scrub(64, { max: 96, min: 48 }),
       title: 'Peak memory',
       unit: 'MB',
     },
@@ -488,15 +647,15 @@ export const additions = {
     'Scrubber',
     {
       disabled: false,
-      step: pick(1, 4, 8),
+      step: scrub(1, { max: 8, min: 1 }),
       unit: 'px',
       variant: pick('chip', 'underline', 'stepper'),
     },
     (props) => <ScrubberDemo {...props} />,
     [
       ['Chip', { variant: 'chip' }],
-      ['Underline', { variant: 'underline' }],
-      ['Stepper', { variant: 'stepper' }],
+      ['Underline', () => <Quantity />],
+      ['Stepper', () => <Quantity seats />],
     ],
   ),
   Search: example(
@@ -519,7 +678,10 @@ export const additions = {
     (props) => <SearchFieldDemo {...props} />,
     [
       ['With icon', {}],
-      ['Plain', { icon: false }],
+      [
+        'Plain',
+        () => <SearchFieldDemo disabled={false} icon={false} label="Find a reviewer" people />,
+      ],
     ],
   ),
   SelectiveUndo: example(
@@ -551,17 +713,24 @@ export const additions = {
   ),
   Slider: example(
     'Slider',
-    { disabled: false, inline: false, label: 'Spacing', numberField: true, step: pick(4, 1, 8) },
+    {
+      disabled: false,
+      inline: false,
+      label: 'Spacing',
+      numberField: pick('default', 'number', 'scrubber'),
+      step: scrub(4, { max: 8, min: 1, unit: 'px' }),
+    },
     (props) => <SliderDemo {...props} />,
     [
-      ['Number field', {}],
-      ['Value', { numberField: false }],
+      ['Default', {}],
+      ['Number field', { label: 'Corner radius', numberField: 'number' }],
+      ['Scrubber', { label: 'Blur', numberField: 'scrubber' }],
       ['Inline', { inline: true }],
     ],
   ),
   SortableTable: example(
     'SortableTable',
-    { descending: false, label: 'Files', sort: pick('name', 'size') },
+    { descending: false, sort: pick('name', 'size') },
     (props) => <SortableTableDemo {...props} />,
     [
       ['Alphabetical', {}],
@@ -570,11 +739,12 @@ export const additions = {
   ),
   SplitButton: example(
     'SplitButton',
-    { disabled: false, label: 'Export PDF', menuLabel: 'Other formats' },
+    { disabled: false, label: 'Export PDF' },
     (props) => <SplitButtonDemo {...props} />,
     [
       ['Export', {}],
-      ['Disabled', { disabled: true }],
+      ['Delivery', () => <DeliveryButton />],
+      ['Disabled', { disabled: true, label: 'Publish' }],
     ],
   ),
   StackedArea: example(
@@ -593,40 +763,44 @@ export const additions = {
   ),
   TabList: example(
     'TabList',
-    { label: 'Calendar view', variant: pick('segmented', 'underline'), wide: false },
+    { variant: pick('segmented', 'underline'), wide: true },
     (props) => <TabListDemo {...props} />,
     [
-      ['Compact', {}],
-      ['Full width', { wide: true }],
-      ['Underline', { variant: 'underline' }],
+      ['Compact', () => <ViewTabs label="Message list" views={['Inbox', 'Sent', 'Drafts']} />],
+      [
+        'Full width',
+        () => <ViewTabs label="Project sections" views={['Overview', 'Activity', 'Files']} wide />,
+      ],
+      ['Underline', { variant: 'underline', wide: false }],
     ],
   ),
   Tabs: example(
     'Tabs',
-    { label: 'Workspace', variant: pick('segmented', 'underline'), wide: true },
+    { variant: pick('segmented', 'underline'), wide: true },
     (props) => <TabsDemo {...props} />,
     [
       ['Equal width', {}],
-      ['Underline', { variant: 'underline' }],
-      ['Narrow', { wide: false }],
+      ['Underline', () => <ChannelTabs />],
+      ['Narrow', () => <ReleaseTabs />],
     ],
   ),
   Toolbar: example(
     'Toolbar',
-    { align: pick('between', 'start', 'center', 'end'), label: 'Zoom controls' },
+    { align: pick('between', 'start', 'center', 'end') },
     (props) => <ToolbarDemo {...props} />,
     [
-      ['Spread', {}],
-      ['Grouped', { align: 'start' }],
+      ['Formatting', () => <FormattingToolbar />],
+      ['Zoom', { align: 'center' }],
+      ['Sharing', () => <SharingToolbar />],
     ],
   ),
   Tree: example(
     'Tree',
-    { counts: true, expanded: true, rootLabel: 'Studio' },
+    { counts: true, expanded: true, rootLabel: 'Studio', selectBranches: true },
     (props) => <TreeDemo {...props} />,
     [
       ['Expanded', {}],
-      ['Collapsed', { expanded: false }],
+      ['Collapsed', { counts: false, expanded: false, rootLabel: 'Downloads' }],
     ],
   ),
   ValidationSummary: example(
@@ -635,7 +809,7 @@ export const additions = {
     (props) => <ValidationSummaryDemo {...props} />,
     [
       ['Two fields', {}],
-      ['Name only', { requiredEmail: false }],
+      ['Name only', { requiredEmail: false, title: 'Add a display name' }],
     ],
   ),
 };

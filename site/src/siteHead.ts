@@ -4,7 +4,7 @@ const origin = 'https://design.nakazawa.tech';
 const image = origin + '/og.png';
 const alt = 'Apollo · A design system for every app, interactive report and mockup.';
 
-export function siteHead(title: string, description: string) {
+export function siteHead(title: string, description: string, beforePaint?: string) {
   return defineHead((c) => ({
     meta: [
       { content: description, name: 'description' },
@@ -22,6 +22,7 @@ export function siteHead(title: string, description: string) {
       { content: image, name: 'twitter:image' },
       { content: alt, name: 'twitter:image:alt' },
     ],
+    script: beforePaint ? [{ innerHTML: beforePaint }] : undefined,
     title,
   }));
 }

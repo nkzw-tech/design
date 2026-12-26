@@ -1,4 +1,4 @@
-import { Button, DataTable, Disclosure, Shimmer, Slider } from '@nkzw/design';
+import { Button, DataTable, Shimmer, Slider } from '@nkzw/design';
 import { RankedBars } from '@nkzw/design/charts';
 import { LinkedExploration } from '@nkzw/design/linked-exploration';
 import { Scrubber } from '@nkzw/design/scrubber';
@@ -83,14 +83,15 @@ const delays = Array.from({ length: 40 }, (_, i) => (i + 1) * 50);
 const model = delays.map(simulate);
 function Explore() {
   return (
-    <div className="traceModel">
+    <section className="traceModel">
+      <h3>When does streaming help?</h3>
       <p>
         Pin a simulated delay to compare when the first three panels appear and when the last one
         arrives.
       </p>
       <LinkedExploration
         defaultIndex={23}
-        labels={delays.map((delay) => ms(delay) + ' delay')}
+        labels={delays.map(ms)}
         series={[
           { format: ms, name: 'One JSON response', values: model.map((item) => item.json) },
           {
@@ -114,7 +115,7 @@ function Explore() {
         This model holds the first render at 302 ms and ignores network overhead. React can group
         updates differently on another device.
       </p>
-    </div>
+    </section>
   );
 }
 
@@ -199,10 +200,9 @@ export default function Report() {
             : 'The first three panels appear ' + ms(json - first) + ' earlier.'}
         </p>
       </div>
-      <Disclosure title="When does streaming help?">
-        <Explore />
-      </Disclosure>
+      <Explore />
       <section className="streamEvidence">
+        <h3>Measured render times</h3>
         <RankedBars
           items={[
             { label: 'Streaming', value: runs[0].first },
@@ -211,28 +211,24 @@ export default function Report() {
           title="Time to show three panels with a 900 ms delay"
           unit="ms"
         />
-        <Disclosure title="Measurements and method">
-          <div className="traceModel">
-            <p>
-              The fate 3.3.1 native HTTP prototype made one POST for four independent reads. Times
-              are medians of five local Chromium runs per mode with production React 19.3.1,
-              measured from the fallback to the visible DOM update.
-            </p>
-            <DataTable
-              columns={['Delay', 'Response', 'First three', 'All four']}
-              download="fate-streaming.csv"
-              label="Measured render times"
-              rows={runs.flatMap((run) => [
-                [ms(run.delay), 'Streaming', ms(run.first), ms(run.last)],
-                [ms(run.delay), 'JSON', ms(run.json), ms(run.json)],
-              ])}
-            />
-            <p>
-              The music dashboard replays those timings. The full page took about as long either
-              way. A shared lookup or a buffering proxy can eliminate the benefit.
-            </p>
-          </div>
-        </Disclosure>
+        <p>
+          The fate 3.3.1 native HTTP prototype made one POST for four independent reads. Times are
+          medians of five local Chromium runs per mode with production React 19.3.1, measured from
+          the fallback to the visible DOM update.
+        </p>
+        <DataTable
+          columns={['Delay', 'Response', 'First three', 'All four']}
+          download="fate-streaming.csv"
+          label="Measured render times"
+          rows={runs.flatMap((run) => [
+            [ms(run.delay), 'Streaming', ms(run.first), ms(run.last)],
+            [ms(run.delay), 'JSON', ms(run.json), ms(run.json)],
+          ])}
+        />
+        <p>
+          The music dashboard replays those timings. The full page took about as long either way. A
+          shared lookup or a buffering proxy can eliminate the benefit.
+        </p>
       </section>
     </article>
   );

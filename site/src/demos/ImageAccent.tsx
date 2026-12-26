@@ -2,14 +2,17 @@ import { Button } from '@nkzw/design';
 import { ImageAccent } from '@nkzw/design/image-accent';
 import { useState } from 'react';
 import { prints } from '../prints.js';
-export function Demo(props: {
-  fallback: 'blue' | 'pink' | 'green';
+export function Demo({
+  initialIndex = 1,
+  strategy,
+}: {
+  initialIndex?: number;
   strategy: 'dominant' | 'vibrant' | 'center';
 }) {
-  const [index, setIndex] = useState(1);
+  const [index, setIndex] = useState(initialIndex);
   const print = prints[index];
   return (
-    <ImageAccent src={print.src} {...props}>
+    <ImageAccent src={print.src} strategy={strategy}>
       {(accent) => (
         <div
           data-nkzw-accent={accent}

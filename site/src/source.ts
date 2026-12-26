@@ -36,6 +36,7 @@ const optional: Partial<Record<ExampleName, string>> = {
   InteractiveEquation: '@nkzw/design/interactive-equation',
   LinkedExploration: '@nkzw/design/linked-exploration',
   Markdown: '@nkzw/design/markdown',
+  Path: '@nkzw/design/path',
   Scrubber: '@nkzw/design/scrubber',
   SelectiveUndo: '@nkzw/design/selective-undo',
   SharedFraming: '@nkzw/design/shared-framing',
@@ -228,7 +229,10 @@ export function source(
         return element(props, text(children));
       }
       case 'CopyButton':
-        return element(attrs('text', 'variant', 'size', 'iconOnly'), text(children));
+        return element(
+          ['text="vp add @nkzw/design"', ...attrs('variant', 'size', 'iconOnly')],
+          text(children),
+        );
       case 'StableLabel':
         components.push('Button');
         state('alternate', 'false');
@@ -245,7 +249,8 @@ export function source(
         state('checked', quote(values.checked));
         return element([
           'checked={checked}',
-          ...attrs('label', 'disabled', 'required'),
+          ...attrs('label', 'disabled'),
+          ...(values.shape === 'inherit' ? [] : attrs('shape')),
           asyncAction
             ? 'action={async next => {\n  ' + wait + '\n  setChecked(next);\n}}'
             : 'onChange={setChecked}',
@@ -290,7 +295,6 @@ export function source(
             'onChange={setMarkdown}',
             ...attrs('placeholder', 'variant', 'readOnly'),
             ...(values.ligatures ? [] : ['ligatures={false}']),
-            ...(values.spellCheck ? [] : ['spellCheck={false}']),
           ];
           const control = element(
             [
@@ -349,9 +353,7 @@ export function source(
         components.push('TextField');
         return element(
           attrs('label', 'description', 'error', 'layout', 'labelAlign'),
-          '{input => <TextField {...input} defaultValue="Hana Ito"' +
-            (values.required ? ' required' : '') +
-            ' />}',
+          '{input => <TextField {...input} defaultValue="Hana Ito" />}',
         );
       case 'Fieldset':
         components.push('Field', 'TextField');
@@ -399,7 +401,7 @@ export function source(
         ]);
       }
       case 'Box':
-        return element(attrs('as'), text(children));
+        return element([], text(children));
       case 'Page':
         components.push('Box');
         return element(attrs('width'), '<Box>Page content</Box>');
@@ -442,7 +444,7 @@ export function source(
           [
             'href="#card"',
             'title=' + literal(values.title),
-            ...attrs('titleAs', 'motion', 'surface'),
+            ...attrs('motion', 'surface'),
             ...(icon ? ['icon={<SwatchesIcon size={24} color="var(--nkzw-accent)" />}'] : []),
           ],
           text(children),
@@ -560,7 +562,7 @@ export function source(
         );
         const content = element(
           [
-            ...attrs('label'),
+            'label="Settings"',
             'value={section}',
             'onChange={setSection}',
             'sections={[\n' + sections.join('\n') + '\n]}',

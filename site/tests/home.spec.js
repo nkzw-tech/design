@@ -47,6 +47,30 @@ test('the component guide renders on the server', async ({ request }) => {
   expect(image.status()).toBe(200);
   expect(image.headers()['content-type']).toContain('image/png');
 });
+test('component deep links never paint the default overview', async ({ page }) => {
+  const scripts = Promise.withResolvers();
+  await page.route('**/*', async (route) => {
+    if (route.request().resourceType() === 'script') {
+      await scripts.promise;
+    }
+    await route.continue();
+  });
+  await page.goto(url + 'components#pagination', { waitUntil: 'commit' });
+  const overview = page.locator('.catalog .overview');
+  try {
+    await overview.waitFor({ state: 'attached' });
+    await expect(page.locator('.apolloHeader')).toBeVisible();
+    await expect(overview).toBeHidden();
+  } finally {
+    scripts.resolve();
+  }
+  await page.getByRole('heading', { name: 'Pagination and load more' }).waitFor();
+  await page
+    .locator('.apolloHeader')
+    .getByRole('link', { exact: true, name: 'Components' })
+    .click();
+  await expect(overview).toBeVisible();
+});
 test('first paint, hydration and prefetch', async ({ page }) => {
   // Capture the pending layout synchronously when hydration requests the font.
   // Neither the measurement nor the assertion needs a WebKit animation frame.
@@ -326,7 +350,8 @@ test('report playback and scroll restoration', async ({ page }) => {
   await expect(elapsed).toHaveValue('302');
   await control('History delay').press('ArrowRight');
   await page.getByText('Simulation at half speed', { exact: false }).waitFor();
-  await page.getByText('When does streaming help?').click();
+  await expect(page.getByRole('heading', { name: 'When does streaming help?' })).toBeVisible();
+  await expect(page.locator('.streamEvidence table')).toBeVisible();
   await button('Try a 300 ms delay').click();
   await expect(page.locator('.traceReadout strong')).toHaveText('0 ms');
   const expand = page.getByRole('link', { exact: true, name: 'Expand' });
@@ -369,13 +394,13 @@ test('mockup choices, expansion and reload', async ({ page }) => {
   await page.getByRole('radio', { name: 'Design review' }).check();
   await button('Copy example prompt').click();
   await page.waitForFunction(() => window.copied?.startsWith('$mockup'));
-  await button('Open Viewfinder').click();
-  await button('Choose Viewfinder').click();
+  await button('Open B · Viewfinder').click();
+  await button('Choose B · Viewfinder').click();
   await button('Next').click();
   const speech = page.locator('.nkzw-direct-scene .portSpeech');
   await speech.click();
   await expect(speech.locator('b')).toHaveText('Sam');
-  await choice('Bottom');
+  await choice('B · Bottom');
   assert.ok(
     await speech.evaluate(
       (node) =>
@@ -384,10 +409,10 @@ test('mockup choices, expansion and reload', async ({ page }) => {
         ) < 1,
     ),
   );
-  await choice('Compact');
+  await choice('C · Compact');
   await expect(speech.locator('img')).toHaveCount(0);
-  await choice('Inline');
-  await button('Choose Inline').click();
+  await choice('A · Inline');
+  await button('Choose A · Inline').click();
   await button('Next').click();
   await page.locator('.nkzw-direct-scene .portCommander').waitFor();
   await button('Layers').click();
@@ -396,12 +421,12 @@ test('mockup choices, expansion and reload', async ({ page }) => {
   await button('Framing').click();
   await page.locator('.portPlayer .nkzw-frame-source').waitFor();
   await button('Framing').click();
-  await button('Choose Cut-in').click();
+  await button('Choose A · Cut-in').click();
   await button('Next').click();
-  await button('Choose Field receipt').click();
+  await button('Choose A · Field receipt').click();
   assert.equal(new URL(page.url()).hash, '#examples/mockup');
   await expand.click();
-  await button('Clear Field receipt').waitFor();
+  await button('Clear A · Field receipt').waitFor();
   await button('Combined preview').click();
   await button('Play opening').click();
   await button('Pause').click();

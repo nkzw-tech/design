@@ -4,7 +4,11 @@
   .nkzw-holo {
     display: inline-block;
     position: relative;
+    box-sizing: border-box;
     max-width: 100%;
+    /* Tight tracking can leave the final glyph outside the gradient's paint box. */
+    padding-inline-end: 0.1em;
+    margin-inline-end: -0.1em;
     overflow-wrap: anywhere;
   }
   .nkzw-holo > span {

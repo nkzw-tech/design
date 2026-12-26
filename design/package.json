@@ -19,6 +19,7 @@
     "dist",
     "docs",
     "scripts/cli.js",
+    "scripts/mockup.js",
     "scripts/report.js",
     "skills",
     "scripts/setup.js"
@@ -38,6 +39,7 @@
     "./dist/cards.js",
     "./dist/emoji.js",
     "./dist/CardStack.js",
+    "./dist/Path.js",
     "./dist/Scrubber.js",
     "./dist/AnimatedNumber.js",
     "./dist/ComparisonLens.js",
@@ -175,6 +177,10 @@
     "./card-stack": {
       "types": "./dist/CardStack.d.ts",
       "default": "./dist/CardStack.js"
+    },
+    "./path": {
+      "types": "./dist/Path.d.ts",
+      "default": "./dist/Path.js"
     },
     "./scrubber": {
       "types": "./dist/Scrubber.d.ts",

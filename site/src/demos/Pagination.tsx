@@ -3,12 +3,12 @@ import { useState } from 'react';
 
 export function Demo({
   disabled,
-  label,
   mode,
+  scrubbable,
 }: {
   disabled: boolean;
-  label: string;
   mode: 'pages' | 'load-more';
+  scrubbable: boolean;
 }) {
   const [page, setPage] = useState(1);
   const names = ['Studio', 'Atlas', 'Orbit', 'Prism', 'Canvas', 'Library'];
@@ -22,14 +22,22 @@ export function Demo({
         ))}
       </div>
       {mode === 'pages' ? (
-        <Pagination disabled={disabled} label={label} onChange={setPage} page={page} pages={3} />
+        <Pagination
+          disabled={disabled}
+          label="Project pages"
+          onChange={setPage}
+          page={page}
+          pages={3}
+          scrubbable={scrubbable}
+        />
       ) : (
-        <div className="nkzw-row nkzw-between">
-          <Button action={() => setPage(page + 1)} disabled={disabled || page === 3}>
-            Load more
-          </Button>
-          <output>{page * 2} of 6</output>
-        </div>
+        <Button
+          action={() => setPage(page + 1)}
+          disabled={disabled || page === 3}
+          style={{ alignSelf: 'center' }}
+        >
+          Load more
+        </Button>
       )}
     </div>
   );

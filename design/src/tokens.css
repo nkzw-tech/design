@@ -97,6 +97,8 @@
         var(--nkzw-accent-fill-dark, var(--nkzw-accent-dark, var(--nkzw-base-accent-fill-dark)))
       );
       --nkzw-focus: var(--nkzw-accent);
+      --nkzw-selection: color-mix(in srgb, var(--nkzw-accent-fill) 36%, var(--nkzw-surface));
+      --nkzw-selection-text: var(--nkzw-text);
       --nkzw-selected: color-mix(in srgb, var(--nkzw-accent) 10%, var(--nkzw-surface));
       --nkzw-nav-selected: light-dark(
         color-mix(in srgb, var(--nkzw-accent) 10%, white),

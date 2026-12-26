@@ -169,7 +169,6 @@ test('worker comparison, navigation and responsive layout', async ({ button, fit
   await expect(curve).toHaveAttribute('aria-valuetext', '7, 12.4 s');
   await page.getByRole('spinbutton', { name: 'Memory budget' }).press('ArrowRight');
   await page.locator('.nkzw-number-text').getByText('160', { exact: true }).waitFor();
-  await page.getByText('What happens at peak memory?').click();
   const memory = page.getByRole('slider', { name: 'Memory' });
   const cpu = page.getByRole('slider', { name: 'CPU' });
   await memory.press('ArrowRight');
@@ -337,7 +336,7 @@ test('manual steps and sorted measurements', async ({ button, fits, open, page }
       '100%',
     );
   }
-  await page.getByText('Measurements and method').click();
+  await expect(page.locator('#times')).toBeVisible();
   await page.getByText('Show the filter').click();
   for (const width of [320, 390, 1024]) {
     await fits(width);
@@ -387,4 +386,28 @@ test('timed playback and reduced motion', async ({ button, page }) => {
   await expect(active).toHaveAttribute('data-nkzw-step', 'First round');
   await button('Restart').click();
   await expect(active).toHaveAttribute('data-nkzw-step', 'Ready');
+});
+
+test('the report starter lets readers find the cache break-even point', async ({ fits, page }) => {
+  const body = await readFile(
+    new URL('../../design/skills/report/assets/comparison.html', import.meta.url),
+    'utf8',
+  );
+  await page.setContent(await renderReport({ body, title: 'Search latency' }));
+  const hits = page.getByRole('spinbutton', { name: 'Cache hits per 100 searches' });
+  await expect(page.locator('#times')).toBeVisible();
+  const answer = page.locator('#decision');
+  const first = page.locator('#ranking li').first();
+  await expect(answer).toContainText('save 40 ms');
+  await hits.press('Home');
+  await expect(first).toContainText('Direct');
+  await expect(answer).toContainText('Search directly to save 20 ms');
+  await hits.press('PageUp');
+  await hits.press('PageUp');
+  await expect(answer).toContainText('Both take 120 ms');
+  await hits.press('End');
+  await expect(first).toContainText('With cache');
+  await expect(first).toContainText('40 ms');
+  await expect(answer).toContainText('save 80 ms');
+  await fits(390);
 });

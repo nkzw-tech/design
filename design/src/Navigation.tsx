@@ -4,6 +4,7 @@ import { useState, type ComponentProps, type ReactNode } from 'react';
 import { DisclosureCaret } from './DisclosureCaret.js';
 import { useMessages } from './locale.js';
 import { Button } from './react.js';
+import { Scrubber } from './Scrubber.js';
 import { type Action, type ChangeHandler, useSelection } from './useAction.js';
 
 type TabItem<T extends string> = {
@@ -47,6 +48,7 @@ function TabRoot<T extends string>({
     <BaseTabs.Root
       aria-busy={pending || undefined}
       className={className}
+      data-nkzw-tab-list={children ? undefined : wide ? 'wide' : 'compact'}
       onValueChange={(next) => {
         const selected = items.find((item) => item.value === next);
         if (selected) {
@@ -254,6 +256,7 @@ export type PaginationProps = {
   label?: string;
   page: number;
   pages: number;
+  scrubbable?: boolean;
 } & (
   | { action?: never; href: (page: number) => string; onChange?: never }
   | ({ href?: never } & ChangeHandler<number>)
@@ -266,10 +269,18 @@ export function Pagination({
   onChange,
   page,
   pages,
+  scrubbable = true,
 }: PaginationProps) {
   const m = useMessages();
   const label = labelProp === undefined ? m.pages : labelProp;
-  const { pending, select } = useSelection(page, action, onChange);
+  const canScrub = scrubbable && pages > 1;
+  const { pending, select, value: current } = useSelection(page, action, onChange);
+  // A drag can preview many pages, but should only request the final destination.
+  const scrub = href
+    ? { action: (next: number) => window.location.assign(href(next)) }
+    : action
+      ? { action: select }
+      : { onChange: select };
   const link = (next: number, title: string) => {
     const off = disabled || pending || next < 1 || next > pages;
     return href && !off ? (
@@ -285,8 +296,22 @@ export function Pagination({
   return (
     <nav aria-busy={pending || undefined} aria-label={label} className="nkzw-pagination">
       {link(page - 1, m.previous)}
-      <span aria-live="polite">
-        {page} / {pages}
+      <span aria-live="polite" className="nkzw-page-count">
+        {canScrub ? (
+          <Scrubber
+            {...scrub}
+            disabled={disabled || pending}
+            label={m.currentPage}
+            max={pages}
+            min={1}
+            value={current}
+            variant="underline"
+          />
+        ) : (
+          current
+        )}
+        {canScrub ? '/ ' : ' / '}
+        {pages}
       </span>
       {link(page + 1, m.next)}
     </nav>

@@ -233,6 +233,7 @@ const optional = {
   ImageAtmosphere: 'image-atmosphere',
   InteractiveEquation: 'interactive-equation',
   LinkedExploration: 'linked-exploration',
+  Path: 'path',
   Scrubber: 'scrubber',
   SelectiveUndo: 'selective-undo',
   SharedFraming: 'shared-framing',

@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
 import { checkControls } from './controls.js';
-import { test, openGuide, slugs } from './guide.js';
+import { test, openGuide, slugs, property, chooseProperty } from './guide.js';
 
 // WebKit's gallery starts a fresh document in a reset context. Keep Chromium
 // contexts fresh after observing intermittent Intl.Segmenter failures on reuse.
@@ -53,6 +53,12 @@ const assertHanging = ({ body, first, h1, h6, last }) => {
   assert.ok(Math.abs(h1 - body) < 1 && Math.abs(h6 - body) < 1);
 };
 
+const selection = (target) =>
+  target.evaluate((node) => {
+    const { backgroundColor, color } = getComputedStyle(node, '::selection');
+    return { backgroundColor, color };
+  });
+
 const dimensions = (target) =>
   target.evaluate((node) => {
     const style = getComputedStyle(node);
@@ -93,7 +99,7 @@ for (const route of slugs) {
           const caption = example.querySelector('.variant-caption');
           // Measure the visible content, including notifications inside their wrapper.
           const children = example.querySelectorAll(
-            '.preview > :not(.notification-preview), .notification-preview > *',
+            '.preview.nkzw-panel, .preview:not(.nkzw-panel) > :not(.notification-preview), .notification-preview > *',
           );
           const bottom = Math.max(
             ...Array.from(children)
@@ -178,11 +184,13 @@ for (const route of slugs) {
           const save = demo.getByRole('button', { name: 'Save changes' });
           await save.waitFor();
           await gallery.getByRole('button', { name: 'Approve' }).click();
-          await expect(props.getByLabel('Tone')).toHaveValue('default');
+          await expect(
+            property(props, 'Tone').getByRole('radio', { name: 'Default' }),
+          ).toBeChecked();
           await expect(demo.getByRole('button')).toHaveText('Save changes');
-          await props.getByLabel('Appearance').selectOption('raised');
+          await chooseProperty(props, 'Appearance', 'raised');
           await expect(save).toHaveAttribute('data-appearance', 'raised');
-          await props.getByLabel('Tone').selectOption('success');
+          await chooseProperty(props, 'Tone', 'success');
           await props.getByLabel('Children').fill('Accept changes');
           await code.waitFor();
           assert.match(await code.textContent(), /Accept changes/);
@@ -190,13 +198,12 @@ for (const route of slugs) {
           await expect(gallery.getByRole('button', { name: 'Approve' })).toBeVisible();
           await button('Reset').click();
           await save.waitFor();
-          const icon = props.getByLabel('Icon', { exact: true });
-          await icon.selectOption('start');
+          await chooseProperty(props, 'Icon', 'start');
           assert.deepEqual(await dimensions(save), [16, '6px', '8px', '12px']);
-          await icon.selectOption('end');
+          await chooseProperty(props, 'Icon', 'end');
           assert.deepEqual(await dimensions(save), [16, '6px', '12px', '8px']);
           assert.equal(await save.evaluate((node) => node.lastChild.className), 'nkzw-button-icon');
-          await icon.selectOption('icon-only');
+          await chooseProperty(props, 'Icon', 'icon-only');
           assert.deepEqual(
             await save.evaluate((node) => [node.offsetWidth, node.offsetHeight, node.textContent]),
             [32, 32, ''],
@@ -206,7 +213,9 @@ for (const route of slugs) {
           assert.match(await code.textContent(), /action=\{save\}/);
           await button('Copy code').click();
           assert.equal(await page.evaluate(() => window.copied), await code.textContent());
-          await expect(icon).toHaveValue('icon-only');
+          await expect(
+            property(props, 'Icon').getByRole('radio', { name: 'Icon only' }),
+          ).toBeChecked();
           break;
         }
         case 'segmented-control': {
@@ -224,11 +233,17 @@ for (const route of slugs) {
           await wide.getByRole('radio', { name: 'Month' }).check();
           await expect(group.getByRole('radio', { name: 'Week' })).toBeChecked();
           await expect(props.getByLabel('Wide')).not.toBeChecked();
-          await expect(props.getByLabel('Value')).toHaveValue('Week');
+          await expect(property(props, 'Value').getByRole('radio', { name: 'Week' })).toBeChecked();
           await props.getByLabel('Wide').check();
           await group.getByRole('radio', { name: 'Month' }).check();
           assert.ok(
-            await group.evaluate((node) => node.offsetWidth === node.parentElement.clientWidth),
+            await group.evaluate((node) => {
+              const box = node.parentElement;
+              const style = getComputedStyle(box);
+              const padding =
+                Number.parseFloat(style.paddingLeft) + Number.parseFloat(style.paddingRight);
+              return node.offsetWidth === box.clientWidth - padding;
+            }),
           );
           const fitted = await widths();
           assert.equal(new Set(fitted).size, 1);
@@ -239,7 +254,7 @@ for (const route of slugs) {
           await expect(group.getByRole('radio', { name: 'Week' })).toBeChecked();
           await expect(wide.getByRole('radio', { name: 'Month' })).toBeChecked();
           for (const variant of ['bordered', 'accent', 'inset']) {
-            await props.getByLabel('Variant').selectOption(variant);
+            await chooseProperty(props, 'Variant', variant);
             assert.deepEqual(await widths(), fitted);
           }
           await group.evaluate((node) =>
@@ -304,7 +319,7 @@ for (const route of slugs) {
               ];
             });
           assert.deepEqual(await offsets(), [0, 0, 11]);
-          await props.getByLabel('Label alignment').selectOption('text');
+          await chooseProperty(props, 'Label alignment', 'text');
           assert.deepEqual(await offsets(), [0, 11, 11]);
           await props.getByLabel('Disabled').check();
           await expect(demo.getByLabel('Email')).toBeDisabled();
@@ -314,28 +329,44 @@ for (const route of slugs) {
           const holo = demo.locator('.nkzw-holo');
           await expect(holo).toHaveAttribute('data-nkzw-holo', 'spectrum');
           await expect(holo).toHaveAttribute('data-mode', 'hover');
+          // Negative tracking shortens the last advance, but the ink still needs the full width.
+          const coverage = await holo.evaluate((node) => {
+            const range = document.createRange();
+            range.selectNodeContents(node.firstChild);
+            const text = range.getBoundingClientRect();
+            const finish = node.querySelector('[aria-hidden]');
+            range.selectNodeContents(finish);
+            return {
+              aligned: range.getBoundingClientRect().left === text.left,
+              end: finish.getBoundingClientRect().right,
+              lines: text.height / Number.parseFloat(getComputedStyle(node).lineHeight),
+              required: text.right - Number.parseFloat(getComputedStyle(node).letterSpacing),
+            };
+          });
+          assert.ok(coverage.aligned && coverage.end >= coverage.required);
+          assert.ok(coverage.lines < 1.5);
           await props.getByLabel('Children').fill('Sample title');
           await holo.hover({ position: { x: 16, y: 16 } });
           assert.ok(
             await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x').endsWith('%')),
           );
-          await props.getByLabel('Mode').selectOption('always');
+          await chooseProperty(props, 'Mode', 'always');
           const gradients = new Set();
           for (const option of ['spectrum', 'opal', 'prism', 'aurora', 'gold-leaf', 'titanium']) {
-            await props.getByLabel('Variant').selectOption(option);
+            await chooseProperty(props, 'Variant', option);
             gradients.add(
               await holo.locator('span').evaluate((el) => getComputedStyle(el).backgroundImage),
             );
           }
           assert.equal(gradients.size, 6);
           assert.ok(!gradients.has('none'));
-          await props.getByLabel('Mode').selectOption('static');
+          await chooseProperty(props, 'Mode', 'static');
           await holo.hover();
           assert.equal(await holo.evaluate((el) => el.style.getPropertyValue('--nkzw-holo-x')), '');
           break;
         }
         case 'shimmer': {
-          await props.getByLabel('Example', { exact: true }).selectOption('custom');
+          await chooseProperty(props, 'Example', 'custom');
           const skeleton = demo.locator('.nkzw-shimmer');
           const details = demo.locator('.nkzw-disclosure');
           await expect(skeleton).toHaveAttribute('data-nkzw-shimmer', 'silver');
@@ -352,12 +383,12 @@ for (const route of slugs) {
           break;
         }
         case 'badge': {
-          const badgeVariant = props.getByLabel('Variant');
-          assert.deepEqual(await badgeVariant.locator('option').allTextContents(), [
+          const badgeVariant = property(props, 'Variant');
+          assert.deepEqual(await badgeVariant.locator('label').allTextContents(), [
             'Soft',
             'Outline',
           ]);
-          await badgeVariant.selectOption('outline');
+          await chooseProperty(props, 'Variant', 'outline');
           await expect(demo.locator('.nkzw-badge')).toHaveAttribute('data-variant', 'outline');
           break;
         }
@@ -369,8 +400,8 @@ for (const route of slugs) {
           await expect(initials).toHaveText('CN');
           await props.getByLabel('Name').fill('Hana Ito');
           await expect(initials).toHaveText('HI');
-          await props.getByLabel('Size').selectOption('large');
-          await props.getByLabel('Variant').selectOption('circle');
+          await chooseProperty(props, 'Size', 'large');
+          await chooseProperty(props, 'Variant', 'circle');
           await expect(demo.locator('.nkzw-avatar.nkzw-round[data-size=large]')).toHaveCount(2);
           break;
         }
@@ -379,10 +410,14 @@ for (const route of slugs) {
           await expect(notification).toHaveAttribute('data-tone', 'neutral');
           await demo.getByRole('button', { name: 'Dismiss notification' }).click();
           await demo.getByRole('button', { name: 'Show notification' }).click();
-          await props.getByLabel('Tone').selectOption('success');
+          await chooseProperty(props, 'Tone', 'success');
           await props.getByLabel('Action label').fill('Refresh');
           await expect(notification).toHaveAttribute('data-tone', 'success');
-          await demo.getByRole('button', { name: 'Refresh' }).click();
+          const refresh = demo.getByRole('button', { name: 'Refresh' });
+          const border = await refresh.evaluate((node) => getComputedStyle(node).borderColor);
+          await refresh.click();
+          await expect(refresh).toHaveAttribute('aria-busy', 'true');
+          await expect(refresh).toHaveCSS('border-color', border);
           await demo.getByRole('button', { name: 'Show notification' }).waitFor();
           break;
         }
@@ -424,10 +459,10 @@ for (const route of slugs) {
           break;
         }
         case 'dialog': {
-          await props.getByLabel('Tone').selectOption('danger');
+          await chooseProperty(props, 'Tone', 'danger');
           await checkDialogCenter();
           const triggerLayout = await previewLayout();
-          await gallery.getByRole('button', { name: 'Open dialog' }).first().click();
+          await gallery.getByRole('button', { name: 'Publish…' }).click();
           await dialog.getByRole('button', { exact: true, name: 'Publish' }).click();
           await dialog.waitFor({ state: 'hidden' });
           await checkDialogCenter();
@@ -612,17 +647,19 @@ for (const route of slugs) {
         assert.deepEqual(await input.locator('.cm-line').allTextContents(), lines);
         await page.getByRole('switch', { exact: true, name: 'Read only' }).uncheck();
         await expect(input).toHaveAttribute('contenteditable', 'true');
-        const markers = props.getByLabel('Heading markers');
-        await expect(markers).toHaveValue('auto');
-        await markers.selectOption('hanging');
+        const markers = property(props, 'Heading markers');
+        await expect(markers.getByRole('button')).toHaveText('Auto');
+        await chooseProperty(props, 'Heading markers', 'hanging');
         assertHanging(await headingPositions(input));
         await code.filter({ hasText: 'headingMarkers="hanging"' }).waitFor();
-        await markers.selectOption('auto');
+        await chooseProperty(props, 'Heading markers', 'auto');
         assert.deepEqual(await headingPositions(input), narrow);
+        await expect(demo.locator('.cm-scroller')).toHaveCSS('overscroll-behavior-y', 'contain');
         const dialog = page.getByRole('dialog', { name: 'Markdown source' });
         const expanded = dialog.getByRole('textbox');
         await button('Expand editor').click();
         await expanded.locator('.nkzw-md-heading').last().waitFor();
+        await expect(dialog.locator('.cm-scroller')).toHaveCSS('overscroll-behavior-y', 'auto');
         const wide = await headingPositions(expanded);
         assertHanging(wide);
         assert.equal(wide.width, 640);
@@ -631,13 +668,13 @@ for (const route of slugs) {
         await page.setViewportSize({ height: 850, width: 1180 });
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'hidden' });
-        await markers.selectOption('inline');
+        await chooseProperty(props, 'Heading markers', 'inline');
         await button('Expand editor').click();
         await expanded.locator('.nkzw-md-heading').last().waitFor();
         assertInline(await headingPositions(expanded));
         await page.keyboard.press('Escape');
         await dialog.waitFor({ state: 'hidden' });
-        await markers.selectOption('auto');
+        await chooseProperty(props, 'Heading markers', 'auto');
         assert.deepEqual(await input.locator('.cm-line').allTextContents(), lines);
         // The body must not reflow as an author adds or removes heading markers.
         await page.setViewportSize({ height: 780, width: 375 });
@@ -682,25 +719,30 @@ for (const route of slugs) {
       if (slug === 'text-editing') {
         await page.locator('.reference .layout-guide').getByText('MarkdownEditor').waitFor();
         const editor = demo.getByRole('textbox');
-        const catalog = props.getByLabel('Catalog', { exact: true });
+        const catalog = property(props, 'Catalog');
         const view = (name) => demo.getByRole('radio', { exact: true, name }).check();
         const frame = () => stage.evaluate((node) => [node.offsetWidth, node.offsetHeight]);
         const before = await frame();
-        await expect(props.getByLabel('Heading markers')).toBeDisabled();
+        await expect(property(props, 'Heading markers')).toHaveAttribute('aria-disabled', 'true');
         const toolbar = props.getByRole('switch', { name: 'Toolbar' });
         await view('Markdown');
-        await expect(catalog).toBeDisabled();
+        await expect(catalog).toHaveAttribute('aria-disabled', 'true');
         await expect(toolbar).toBeDisabled();
         const markdown = demo.getByRole('textbox', { name: 'Markdown source' });
         await markdown.locator('.nkzw-md-fence span').first().waitFor();
         await markdown.focus();
         await page.keyboard.press('ControlOrMeta+a');
-        await page.keyboard.insertText('## Changes\n\nReview **desktop**.');
-        await markdown.locator('.nkzw-md-strong').waitFor();
+        await page.keyboard.insertText('## Changes\n\n- Mobile\n- Desktop\n\nReview **desktop**.');
+        const sourceSelection = await selection(markdown.locator('.nkzw-md-strong').first());
+        assert.deepEqual(sourceSelection, await selection(demo));
         await view('Document');
         assert.deepEqual(await frame(), before);
-        await expect(catalog).toBeEnabled();
+        await expect(catalog).not.toHaveAttribute('aria-disabled', 'true');
         await expect(editor.locator('strong')).toHaveText('desktop');
+        await expect(editor.locator('ul > li + li')).toHaveCSS('margin-block-start', '4px');
+        await expect(editor.locator('li > p').first()).toHaveCSS('margin-block-start', '0px');
+        assert.deepEqual(await selection(editor.locator('strong')), sourceSelection);
+        assert.deepEqual(await selection(code.locator('span').first()), sourceSelection);
         const documentEnd = process.platform === 'darwin' ? 'Meta+ArrowDown' : 'Control+End';
         await editor.focus();
         await page.keyboard.press(documentEnd);
@@ -716,7 +758,7 @@ for (const route of slugs) {
         assert.equal(snippet.match(/onChange=\{setMarkdown\}/g)?.length, 2);
         await button('Reset').click();
         await editor.getByText('Release notes').waitFor();
-        await catalog.selectOption('Custom');
+        await chooseProperty(props, 'Catalog', 'Custom');
         await editor.focus();
         await page.keyboard.press(documentEnd);
         await page.keyboard.type(' :app');
@@ -725,7 +767,7 @@ for (const route of slugs) {
         await expect(menu.getByRole('option')).toHaveCount(1);
         await page.keyboard.press('Enter');
         assert.match(await editor.innerText(), /✅/);
-        await catalog.selectOption('Off');
+        await chooseProperty(props, 'Catalog', 'Off');
         await demo
           .locator('.nkzw-markdown-tools')
           .getByRole('button', { name: 'Insert emoji' })
@@ -742,7 +784,7 @@ for (const route of slugs) {
         await expect(editor).toHaveAttribute('contenteditable', 'false');
         await page.getByRole('switch', { exact: true, name: 'Read only' }).uncheck();
         await expect(editor).toHaveAttribute('contenteditable', 'true');
-        await catalog.selectOption('GitHub');
+        await chooseProperty(props, 'Catalog', 'GitHub');
         await demo.getByRole('button', { name: 'Insert emoji' }).waitFor();
         await editor.locator('p').filter({ hasText: /😄/ }).waitFor();
       }
@@ -782,12 +824,16 @@ for (const route of slugs) {
           }),
           horizontal ? ['row', '8px'] : ['column', '12px'],
         );
-        await props.getByLabel('Gap').selectOption('24');
+        const gap = props.getByRole('spinbutton', { name: 'Gap' });
+        await gap.press('Enter');
+        const input = props.getByRole('textbox', { name: 'Gap' });
+        await input.fill('23');
+        await input.press('Enter');
         assert.equal(await layout.evaluate((node) => getComputedStyle(node).gap), '24px');
       } else {
         assert.ok(statement.includes('{ ' + name + ' }'));
       }
-      assert.ok((await props.locator('select,input').count()) > 0, slug);
+      assert.ok((await props.locator('input,[role=spinbutton],.nkzw-adaptive').count()) > 0, slug);
       await code.waitFor();
       assert.ok((await code.textContent()).includes('<' + name), slug);
       if (slug === 'button' || slug === 'dialog') {

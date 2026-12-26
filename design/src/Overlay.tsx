@@ -82,7 +82,6 @@ type MenuOptions = {
   trigger?: ReactElement;
 };
 export type DropdownMenuProps<T extends string> = MenuOptions & {
-  action: Action<T>;
   items: ReadonlyArray<{
     disabled?: boolean;
     /** Add an icon when it helps identify an action or scan a long menu. */
@@ -94,9 +93,10 @@ export type DropdownMenuProps<T extends string> = MenuOptions & {
     tone?: 'danger';
     value: T;
   }>;
-  /** A selected value turns the actions into a radio group. */
-  value?: T;
-};
+} & (
+    | { action: Action<T>; onChange?: never; value?: T }
+    | { action?: never; onChange: (value: T) => void; value: T }
+  );
 
 type ControlledMenuProps = MenuOptions & {
   children: ReactNode;
@@ -154,7 +154,7 @@ function DropdownMenuRoot<T extends string>(
     'children' in props ? (
       props.children
     ) : menu?.value !== undefined ? (
-      <Menu.RadioGroup onValueChange={run} value={menu.value}>
+      <Menu.RadioGroup onValueChange={menu.onChange ?? run} value={menu.value}>
         {menu.items.map((item) => (
           <Menu.RadioItem
             className="nkzw-menu-item"

@@ -4,13 +4,21 @@
     inset: 0;
     z-index: 90;
   }
+  [data-nkzw-stack='covered'] > .nkzw-backdrop {
+    visibility: hidden;
+  }
+  /* The workspace is already dimmed. Only animate the new popup. */
+  .nkzw-portal[data-nkzw-stack='top'] > .nkzw-backdrop {
+    opacity: 1;
+    transition: none;
+  }
   .nkzw-dialog {
     box-sizing: border-box;
     position: fixed;
     inset-block-start: 50%;
     left: 50%;
     translate: -50% -50%;
-    z-index: 91;
+    z-index: calc(91 - 2 * var(--nkzw-dialog-depth, 0));
     display: flex;
     flex-direction: column;
     width: min(528px, 100% - 24px);

@@ -5,10 +5,12 @@ export function Demo({
   counts,
   expanded,
   rootLabel,
+  selectBranches,
 }: {
   counts: boolean;
   expanded: boolean;
   rootLabel: string;
+  selectBranches?: boolean;
 }) {
   const [folder, setFolder] = useState('root');
   return (
@@ -33,6 +35,7 @@ export function Demo({
       key={String(expanded)}
       label="Folders"
       onChange={setFolder}
+      selectBranches={selectBranches}
       value={folder}
     />
   );

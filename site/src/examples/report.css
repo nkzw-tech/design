@@ -169,8 +169,16 @@
   letter-spacing: -0.05em;
   line-height: 1;
 }
-.traceModel {
-  padding-block: 12px;
+.streamReport h3 {
+  margin: 0;
+  font-size: 1.25rem;
+  line-height: 1.25;
+  letter-spacing: -0.025em;
+}
+.streamReport > section {
+  gap: var(--nkzw-space-12);
+  padding-block-start: var(--nkzw-space-24);
+  border-top: 1px solid var(--nkzw-border);
 }
 @container report (width<560px) {
   .streamLab {

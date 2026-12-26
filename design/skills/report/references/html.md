@@ -57,34 +57,34 @@ Keep `nkzw-report` when you need more space. Use `data-nkzw-width="wide"` for a 
 ```html
 <main class="nkzw-page nkzw-report" data-nkzw-width="wide">
   <header>
-    <h1 class="nkzw-title">Cache repeated searches</h1>
-    <p>In this simulation the second search takes half as long.</p>
+    <h1 class="nkzw-title">Cache searches above a 20% hit rate</h1>
+    <p>In this simulation, a 60% hit rate saves 40 ms per search.</p>
   </header>
   <section id="search">
-    <h2 class="nkzw-heading">Compare the same query</h2>
+    <h2 class="nkzw-heading">Change the hit rate</h2>
     <div class="nkzw-report-demo">
       <figure class="nkzw-report-stage">
-        <figcaption>Step through the first and second requests.</figcaption>
-        <div data-nkzw-steps>
-          <div data-nkzw-step="First request">120 ms with or without a cache</div>
-          <div data-nkzw-step="Second request">60 ms cached, 120 ms uncached</div>
-        </div>
+        <figcaption>
+          At a
+          <span id="hits" data-nkzw-scrubber data-min="0" data-max="100" aria-label="Hit rate"
+            >60</span
+          >% hit rate, a cached search averages
+          <span data-nkzw-animated-number="hits" data-scale="-1" data-offset="140" data-reserve="3"
+            >80</span
+          >
+          ms.
+        </figcaption>
       </figure>
-      <div>
-        <div class="nkzw-panel nkzw-stack">
-          <p>The cache helps only after the first request.</p>
-        </div>
-        <details>
-          <summary>What stays fixed?</summary>
-          <p>Both requests use the same query and the same index.</p>
-        </details>
+      <div class="nkzw-panel nkzw-stack">
+        <p>Without caching, every search takes 120 ms.</p>
+        <p>A cache hit takes 40 ms and a miss takes 140 ms.</p>
       </div>
     </div>
   </section>
 </main>
 ```
 
-Use native details with a summary as the first child in a fragment passed to `renderReport`. It adds Apollo’s disclosure surface, SVG caret and body spacing, including when scripts are disabled. Keep `open` for initially visible content. Omit extra panel wrappers, triangle characters and custom marker CSS. In React, use `Disclosure` from `@nkzw/design`.
+Keep assumptions, controls and evidence visible together. Use `<details><summary>Raw logs</summary>…</details>` only for optional material. `renderReport` adds the Apollo disclosure styling and caret without scripts. In React, use `Disclosure` from `@nkzw/design` for the same purpose.
 
 ## Add interactions
 
@@ -96,10 +96,10 @@ Use `<code>` for inline code. For a block, put escaped source inside `<pre><code
 
 To copy a recommendation or code sample, put an ID on the text and place `<div data-nkzw-copy="summary" data-label="Copy summary"></div>` beside the element with `id="summary"`. The button includes a manual fallback.
 
-Wrap a reader-paced walkthrough in `data-nkzw-steps`. Give each direct child a descriptive `data-nkzw-step` label and a complete view. The controls provide previous, next, restart and a slider with no timer. See the [comparison example](../assets/comparison.html).
+Wrap a reader-paced walkthrough in `data-nkzw-steps`. Give each direct child a descriptive `data-nkzw-step` label and a complete view. The controls provide previous, next, restart and a slider with no timer. Use steps for a sequence whose order matters.
 
 Reserve `data-nkzw-player` for visual frames of the same process, as in the [queue simulation](../assets/playback.html). Each `data-nkzw-step` should update the same diagram in place, such as the current cell and visited path in a grid search. Play advances immediately, then every 600 ms until the final frame. Pause or seek to inspect a frame. This fixed cadence illustrates a sequence. Use a custom timeline for actual event intervals or continuous motion.
 
 Animate a shared diagram with `--nkzw-step-index`, the zero-based position on the wrapper. Keep its layout stable, respect reduced motion and put explanations outside it. Both modes show every step in print and without JavaScript.
 
-For discrete comparisons, point `data-nkzw-bars` at an accessible table. The first column names each approach. Put one nonnegative number per remaining cell and use the same unit for every metric. Readers can switch between the columns. The chart sorts largest first by default. Set `data-order="ascending"` when less is better. Keep the table available for exact values. See the [working example](../assets/comparison.html).
+For discrete comparisons, point `data-nkzw-bars` at an accessible table. The first column names each approach. Put one nonnegative number per remaining cell and use the same unit for every metric. Readers can switch between the columns. The chart sorts largest first by default. Set `data-order="ascending"` when less is better. Keep the table available for exact values. For a live comparison, follow the [cache example](../assets/comparison.html) to update the chart, order and recommendation from one input.

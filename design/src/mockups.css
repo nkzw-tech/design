@@ -213,6 +213,16 @@
   gap: var(--nkzw-space-tight);
   font-size: 13px;
 }
+.mock-recommendation {
+  margin: 0;
+  color: var(--nkzw-muted);
+  line-height: 1.45;
+  overflow-wrap: anywhere;
+}
+.mock-recommendation b {
+  color: var(--nkzw-accent);
+  font-weight: 580;
+}
 .mock-caption strong {
   font-weight: 580;
 }

@@ -24,6 +24,7 @@ import {
 } from './unstyled.js';
 
 export { accents, shapes };
+export { AdaptiveSelect, type AdaptiveSelectProps } from './AdaptiveSelect.js';
 export { FilterInput, type FilterInputProps } from './FilterInput.js';
 export { Search, type SearchProps } from './Search.js';
 export type { FilterOptions, FilterField, FilterToken, SearchQuery } from './filters.js';
@@ -179,9 +180,9 @@ export {
   type RadioGroupProps,
   SearchField,
   type SearchFieldProps,
-  Slider,
-  type SliderProps,
 } from './Inputs.js';
+
+export { Slider, type SliderProps } from './SliderField.js';
 export {
   KeyboardShortcuts,
   type KeyboardShortcutsProps,

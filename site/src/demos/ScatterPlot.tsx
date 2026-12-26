@@ -8,7 +8,7 @@ export function Demo({
   unit,
 }: {
   dataTable: 'none' | 'disclosure' | 'inline';
-  limit: 64 | 96 | 48 | 80;
+  limit: number;
   title: string;
   unit: string;
 }) {

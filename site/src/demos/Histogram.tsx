@@ -7,7 +7,7 @@ export function Demo({
   title,
   unit,
 }: {
-  bins: 12 | 6 | 8 | 16;
+  bins: number;
   dataTable: 'none' | 'disclosure' | 'inline';
   title: string;
   unit: string;

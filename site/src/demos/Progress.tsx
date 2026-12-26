@@ -9,7 +9,7 @@ export function Demo({
   indeterminate: boolean;
   label: string;
   showValue: boolean;
-  value: 65 | 0 | 25 | 50 | 100;
+  value: number;
 }) {
   return <Progress label={label} showValue={showValue} value={indeterminate ? undefined : value} />;
 }

@@ -4,8 +4,13 @@ import { useEffect, useRef, useState, type KeyboardEvent } from 'react';
 import { groups } from './catalog.js';
 
 const sections = groups.map(({ Icon, items, title }) => {
-  const links: Array<{ name: string; slug: string; title: string }> = items.map(
-    ({ name, slug, title }) => ({ name, slug, title }),
+  const links: Array<{ name: string; pageTitle?: string; slug: string; title: string }> = items.map(
+    ({ name, sidebarTitle, slug, title }) => ({
+      name,
+      pageTitle: title,
+      slug,
+      title: sidebarTitle,
+    }),
   );
   if (title === 'Text & code') {
     links.unshift({ name: 'Typography font code', slug: 'text', title: 'Text styles' });
@@ -25,6 +30,9 @@ function searchSections(filter: string) {
     const names = [item.name.toLowerCase(), item.title.toLowerCase(), item.slug];
     if (names.includes(filter)) {
       return 3;
+    }
+    if (item.pageTitle && item.pageTitle !== item.title) {
+      names.push(item.pageTitle.toLowerCase());
     }
     if (item.name === 'MarkdownEditor') {
       names.push('rich text editor', 'markdown source');

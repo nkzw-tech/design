@@ -22,4 +22,6 @@ export function Save({ save }: { save: () => Promise<void> }) {
 
 Use `renderReport` from `@nkzw/design/reports` to generate standalone HTML in Node.js. Install `@nkzw/design-editor` alongside `@nkzw/design` for rich text, Markdown editing or interactive design reviews with `@nkzw/design/mockups`.
 
+Serve a standalone mockup locally with `pnpx @nkzw/design mockup review.html`. Feedback is saved to `review.decisions.json` beside the HTML.
+
 Use Node 24 or newer for the CLI. Run `pnpx @nkzw/design install` to install the [design](skills/design/SKILL.md), [report](skills/report/SKILL.md) and [mockup](skills/mockup/SKILL.md) skills.

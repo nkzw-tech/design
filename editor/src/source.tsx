@@ -2,8 +2,10 @@ import { defaultKeymap, history, historyKeymap } from '@codemirror/commands';
 import { Compartment, EditorState, Transaction } from '@codemirror/state';
 import { EditorView, keymap, placeholder as hint } from '@codemirror/view';
 import { useMessages } from '@nkzw/design/locale';
-import { useImperativeHandle, useLayoutEffect, useRef, useTransition } from 'react';
+import { useImperativeHandle, useLayoutEffect, useRef, useState, useTransition } from 'react';
 import type { MarkdownEditorProps } from './index.js';
+import { LinkPopup, type LinkTarget } from './LinkPopup.js';
+import { sourceCommands } from './sourceCommands.js';
 import { sourceFormatting } from './sourceFormatting.js';
 import '#styles/source';
 
@@ -70,6 +72,7 @@ export function MarkdownSource(input: MarkdownSourceProps) {
     value,
     variant = 'embedded',
   } = props;
+  const [link, setLink] = useState<LinkTarget | null>(null);
   const host = useRef<HTMLDivElement>(null);
   const view = useRef<EditorView | null>(null);
   const current = useRef(props);
@@ -99,6 +102,7 @@ export function MarkdownSource(input: MarkdownSourceProps) {
         EditorView.lineWrapping,
         sourceFormatting,
         history(),
+        sourceCommands(setLink),
         keymap.of([...historyKeymap, ...defaultKeymap]),
         EditorView.updateListener.of((update) => {
           if (
@@ -182,6 +186,8 @@ export function MarkdownSource(input: MarkdownSourceProps) {
         }
       }}
       ref={host}
-    />
+    >
+      {link && !readOnly && <LinkPopup close={() => setLink(null)} target={link} />}
+    </div>
   );
 }

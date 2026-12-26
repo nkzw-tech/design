@@ -7,7 +7,6 @@ export function Demo({
   draggable,
   editable,
   filterPlacement,
-  label,
   selectable,
 }: {
   customizeColumns: boolean;
@@ -15,7 +14,6 @@ export function Demo({
   draggable: boolean;
   editable: boolean;
   filterPlacement: 'toolbar' | 'header' | 'none';
-  label: string;
   selectable: boolean;
 }) {
   const data = [
@@ -49,7 +47,7 @@ export function Demo({
       filterPlacement={filterPlacement === 'none' ? undefined : filterPlacement}
       getId={(item) => item.id}
       items={files}
-      label={label}
+      label="Files"
       onRename={
         editable
           ? (file, name) =>

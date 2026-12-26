@@ -75,7 +75,7 @@ For `Tabs`, supply either `onChange` or `action`. Other tabs stay disabled durin
 
 Apollo runs actions in a React transition. Return the promise so React can track the work. Most controls guard repeat activation during their own request. The host owns persistence, cancellation and errors. A button action receives no argument and a selection action receives the next value. Use a native form action when the callback needs `FormData`.
 
-`Switch`, `Checkbox`, `Select`, `SegmentedControl` and `TagInput` use `useOptimistic` while the action is pending. Use the synchronous change prop instead for immediate edits. When a state update after an `await` should itself be a transition, wrap that update in `startTransition`.
+`Switch`, `Checkbox`, `Select`, `AdaptiveSelect`, `SegmentedControl` and `TagInput` use `useOptimistic` while the action is pending. Use the synchronous change prop instead for immediate edits. When a state update after an `await` should itself be a transition, wrap that update in `startTransition`.
 
 In this example, clicking Week selects it immediately. The parent commits Week when the request succeeds. If the parent keeps the previous value, React restores that selection when the action finishes.
 
@@ -210,6 +210,8 @@ The accent follows the nearest light or dark appearance. It colors checkboxes, s
 
 Apollo’s Vivid palette uses `--nkzw-accent` for text, selected navigation and focus rings. Use `--nkzw-accent-fill` for solid controls such as checked boxes, switches and slider tracks. Keep text on `--nkzw-accent` because the fill can have lower contrast.
 
+Text selection uses the same tint across prose, fields, code blocks and both Markdown editors. Apollo blends 36% of the local accent fill into the surface and keeps the normal text color. Override `--nkzw-selection` and `--nkzw-selection-text` together to customize the highlight without changing selected rows or navigation.
+
 A custom light and dark pair applies to both roles. To tune control fills separately, add `--nkzw-accent-fill-light` and `--nkzw-accent-fill-dark` on the same theme root.
 
 ```css
@@ -254,6 +256,8 @@ Set `data-nkzw-shape` on `<html>` for the whole app or on a section to change ju
 | Rectangular      | `rectangular`     | Square corners                                           |
 
 Browsers without `corner-shape: superellipse(1.74)` use `rounded` for all three curves. A 36 px radius becomes 12 px. Rectangular corners stay square. Use `nkzw-round` for true circles, which keep their shape in every mode.
+
+A `Switch` uses the surrounding shape for its track and thumb. Pass `shape="rounded"` for a pill switch or `shape="default"` for an Apollo squircle inside a rounded section.
 
 For a custom curve, set `--nkzw-shape` to any supported CSS `corner-shape` value. Set the base radii before scaling so the browser fallback still applies.
 
@@ -569,6 +573,19 @@ Use `nkzw-slider` on a labelled native range input. Set `--nkzw-slider-position`
 
 Apollo’s `SegmentedControl` fits its content by default. Set `wide` to span the container. Choices share the available space up to 200 px each and scroll horizontally when space is tight. Set `--nkzw-segment-max-width` on the group or a parent to change the cap. For plain HTML add `nkzw-segments-wide` to `nkzw-segments`.
 
+Use `AdaptiveSelect` when the available width varies. It fits as many complete labels as the row allows, keeps the selected option visible in the last slot and puts the rest in a menu. When two shortcuts no longer fit alongside the menu, it shows a single dropdown. Set `overflow="order"` to keep the shortcuts fixed or `overflow="menu"` to skip partial rows. Set `maxSegments={3}` to always use a menu for longer lists.
+
+```tsx
+import { AdaptiveSelect } from '@nkzw/design';
+
+<AdaptiveSelect
+  label="Range"
+  options={['Day', 'Week', 'Month', 'Quarter', 'Year'].map((value) => ({ label: value, value }))}
+  value={range}
+  onChange={setRange}
+/>;
+```
+
 Use the radio group for a single choice such as a date range. For switching panels, apply `nkzw-segments nkzw-segments-wide` to a tab list and `nkzw-button` to its tabs. Tabs share the full row equally by default. Add `data-narrow` to the tab list to use the 200 px cap. The active style follows `aria-selected`. Use a tabs primitive to handle keyboard navigation and associate each tab with its panel.
 
 ## Dialogs and commands
@@ -597,7 +614,7 @@ export function Archive({ archive }: { archive: () => Promise<void> }) {
 }
 ```
 
-Dialogs and command palettes blur the page behind them by 6 px. Set `--nkzw-backdrop-blur` on the theme to adjust it. Reduced transparency disables the blur.
+Dialogs and command palettes blur the page behind them by 3 px. Stacked dialogs share one visible backdrop. Set `--nkzw-backdrop-blur` on the theme to adjust it. Reduced transparency disables the blur.
 
 A confirmation blocks dismissal and duplicate submissions while its action runs. Return `false` to keep it open for a retry. Otherwise it closes when the action resolves and `busy` is false. Pass `busy={pending}` for a queued dispatch that returns `void`. Use a promise when the result determines whether to close. Rejections propagate to the React error boundary. For inline recovery, supply a custom `footer` and control the `busy` and `open` props in the host. The size options are `small`, `default` and `wide`.
 
@@ -723,7 +740,7 @@ For a fixed reflection in standalone HTML, use `<span class="nkzw-holo" data-nkz
 
 ## Charts and data tables
 
-Import `LineChart`, `RankedBars`, `Histogram`, `ChangeChart`, `StackedArea` or `ScatterPlot` from `@nkzw/design/charts`. Charts render the visualization alone. To make the underlying values available, place a `DataTable` beside the chart or inside a `Disclosure`. Set `download` on the table to offer the same rows as CSV.
+Import `LineChart`, `RankedBars`, `Histogram`, `ChangeChart`, `StackedArea` or `ScatterPlot` from `@nkzw/design/charts`. Charts render the visualization alone. Show a `DataTable` beside the chart when the exact values matter. Reserve `Disclosure` for optional rows that repeat the labeled chart. Set `download` on the table to offer the same rows as CSV.
 
 ```tsx
 import { DataTable, Disclosure } from '@nkzw/design';
@@ -767,6 +784,7 @@ Import each interaction from its own entry point. The root entry leaves these mo
 | `@nkzw/design/interactive-equation` | `InteractiveEquation` links an inline expression or a grid of inputs to a draggable curve.                            |
 | `@nkzw/design/linked-exploration`   | `LinkedExploration` synchronizes a crosshair across charts and related entries.                                       |
 | `@nkzw/design/card-stack`           | `CardStack` lets people browse a fan (default), deck or row by pointer or keyboard.                                   |
+| `@nkzw/design/path`                 | `Path` keeps the filename and nearest folders readable. Use `shortening="middle-ellipsis"` to fold whole folders.     |
 | `@nkzw/design/scrubber`             | `Scrubber` lets people drag a number, type a value or step with the arrow keys.                                       |
 | `@nkzw/design/animated-number`      | `AnimatedNumber` counts, slides or fades to a new value and respects reduced motion.                                  |
 | `@nkzw/design/comparison-lens`      | `ComparisonLens` reveals a second layer through a circle, squircle or split view.                                     |
@@ -844,7 +862,7 @@ In Node, call `await renderReport({ title, body, theme })` from `@nkzw/design/re
 
 Start with `<main class="nkzw-page nkzw-report">` for a reading column. Keep the heading and subtitle on the page and group each explanation with its controls in a `nkzw-panel nkzw-stack` box. For longer reports, wrap the page and a navigation landmark in the [sidebar layout](../design/skills/report/references/html.md#give-readers-a-way-back). In React, use `Page` from `@nkzw/design/layout` and `Box` from `@nkzw/design`.
 
-For a [wide demo with notes](../design/skills/report/references/html.md#frame-a-demo), keep both classes and add `data-nkzw-width="wide"`. Give each independent demo its own section. `renderReport` upgrades native `details` with a leading `summary` to Apollo disclosures with no client script. Use `Disclosure` directly in React.
+For a [wide demo with notes](../design/skills/report/references/html.md#frame-a-demo), keep both classes and add `data-nkzw-width="wide"`. Keep the demo, assumptions, key evidence and limitations visible. Reserve `Disclosure` for material readers can skip entirely, such as raw logs. `renderReport` styles native `details` with a leading `summary` without client scripts.
 
 For editable prose, use `<div data-nkzw-editor="Notes"></div>` with an accessible name and optional escaped Markdown inside. The generator includes the toolbar-free Tiptap editor only for reports that use it. Read `element.dataset.value` on `change` for the current Markdown.
 
@@ -856,13 +874,15 @@ For highlighted code use `<pre><code class="language-tsx">…</code></pre>` with
 
 Use the [offline controls](../design/skills/report/references/interactions.md) to explore tradeoffs and synchronized measurements, adjust inputs, animate results or inspect layered images. The generator includes only the requested entries and their shared dependencies. The [worker example](../design/skills/report/assets/workers.html) combines a curve, an adjustable memory budget and linked charts in a single file.
 
-For [technical reports](../design/skills/report/SKILL.md), lead with the recommendation and tradeoff, demonstrate the decision and finish with measured evidence. Use `data-nkzw-steps` for reader-paced walkthroughs, `data-nkzw-player` for animated visual sequences and `data-nkzw-bars` for sorted comparisons. See the [filtering example](../examples/technical.js) and its [recorded samples](../examples/timings.json).
+For [technical reports](../design/skills/report/SKILL.md), lead with the recommendation and tradeoff, let readers change an assumption or trace an event through the evidence, then finish with the method and data. Use `data-nkzw-steps` for reader-paced walkthroughs, `data-nkzw-player` for animated visual sequences and `data-nkzw-bars` for sorted comparisons. See the [filtering example](../examples/technical.js) and its [recorded samples](../examples/timings.json).
 
 ## Review design alternatives
 
 Install `@nkzw/design-editor` alongside `@nkzw/design` for React mockups. Import `MockupWorkspace` from `@nkzw/design/mockups` in a dedicated React page. The sidebar and dialog use a toolbar-free Tiptap editor and store notes as Markdown in the existing JSON format.
 
-Each decision has one task and a set of alternatives. A new review opens in Overview when there are multiple decisions and in Preview when there is just one. Choose records a pick. Opening a preview leaves the pick unchanged.
+Each decision has one task and a set of alternatives. The workspace letters each set in order, starting at A. Keep option order stable within a revision. Add a `recommendation` with an option ID and a short reason to show advice in Overview and Preview. Advice never records a choice. JSON keeps the semantic choice ID and exports the letter and recommendation separately.
+
+A new review opens in Overview when there are multiple decisions and in Preview when there is just one. Choose records a pick. Opening a preview leaves the pick unchanged. When you’re ready, tell your agent “choices made” to have it apply the approved designs locally and verify the result.
 
 Review choices groups the picks in a gallery. Open one to use it, step through the others or choose Compare to revisit alternatives. The Decisions popover holds the summary, notes and JSON transfer. Press `?` to see shortcuts, including `O` for Overview, `C` for Review choices and `N` for the next unresolved decision.
 
@@ -877,6 +897,10 @@ const review: MockupReview = {
       id: 'results',
       title: 'Results',
       task: 'Find the most recent article.',
+      recommendation: {
+        option: 'rows',
+        reason: 'Aligned dates make the newest article easier to spot.',
+      },
       revision: 'dates',
       options: [
         { id: 'rows', label: 'Rows', description: 'Scan dates in one column.' },
@@ -896,6 +920,14 @@ By default, the overview scales each 960 × 618 preview to fit its tile and unmo
 The renderer receives `decision`, `variant`, `choices` and `thumbnail`. Use the same starting state for each variant. Keep keyboard handlers and side effects out of thumbnails. Pass `renderChoices` to offer **Combined preview** when multiple decisions form a distinct flow. Omit it if the regular preview already covers that flow. The workspace hides the control for a single decision. Unresolved decisions use the first option for previews only.
 
 Use letters, digits, underscores and hyphens in IDs and revisions. Keep IDs stable across builds. Change a decision’s revision when its design or task changes. Its previous choice and notes remain available while the other decisions stay settled. The workspace owns the `#mockups/` URL fragment and stores drafts by review ID in the browser. Pass `embedded` to leave the page URL alone and handle shortcuts only inside the workspace. Use Decisions to copy a summary or transfer JSON between browsers.
+
+To collect decisions locally, build a self-contained HTML file with one top-level workspace and run the following command.
+
+```sh
+pnpx @nkzw/design mockup review.html
+```
+
+Share the printed loopback URL with the reviewer on this machine. The first edit writes `review.decisions.json` beside the HTML in the same format as **Export JSON**. Read the file directly to see choices, notes, recommendations and unresolved decisions. Keep it out of version control. Reuse the same filenames across builds. Add `--port 4196` to reuse a URL after restarting. Opening the HTML directly still saves only in the browser.
 
 For a shared review, pass an `endpoint` managed by the host. GET returns an ETag and either JSON `null` or the saved `{ schema: 1, review, records }`. PUT sends that object with `If-Match`. Check the version and write atomically, returning a new ETag on success or HTTP 412 on a conflict. The reviewer can export the local draft before reloading shared decisions.
 

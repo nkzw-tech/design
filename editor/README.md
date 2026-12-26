@@ -30,6 +30,22 @@ The editor reads Markdown and emits normalized Markdown on edits. It supports he
 - Supply `onUploadAsset(file)` to return an image URL when someone pastes a file.
 - Pass a ref typed as `MarkdownEditorHandle` to call `getMarkdown()` or `focus({ defaultSelection: 'rootEnd' })`.
 
+## Formatting shortcuts
+
+Use Command on macOS and Ctrl on Windows or Linux in both editors. Paste a web URL over selected text to keep the text as the link label. A blank or whitespace-only selection uses ordinary paste.
+
+| Keys with Command or Ctrl  | Action                               |
+| -------------------------- | ------------------------------------ |
+| B, I, E                    | Bold, italic, inline code            |
+| Shift + S                  | Strikethrough                        |
+| Shift + B                  | Blockquote                           |
+| Shift + 7, 8, 9            | Ordered list, bullet list, checklist |
+| Alt + 1 through 6, Alt + 0 | Heading level, normal paragraph      |
+| Alt + C                    | Fenced code block                    |
+| K                          | Add or edit a link                   |
+
+If the host reserves Command or Ctrl + K for a command palette, handle it before the editor only when the selection is empty. Let the editor handle the shortcut for selected text.
+
 ## Emoji
 
 Type `:` in prose to search GitHub shortcodes. Use the arrow keys to navigate, Enter or Tab to insert and Escape to dismiss. Code and links keep literal shortcodes.

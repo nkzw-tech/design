@@ -98,7 +98,7 @@ test('token imports preserve the host layout and appearance', async ({ page, sty
 
 async function complete(page, expected) {
   await page.evaluate(() => window.completeAction());
-  await page.locator('#controls [aria-busy=true]').waitFor({ state: 'hidden' });
+  await expect(page.locator('#controls [aria-busy=true]')).toHaveCount(0);
   if (expected) {
     await page.locator('#result').getByText(expected, { exact: true }).waitFor();
   }
@@ -181,11 +181,24 @@ test.describe('async controls', () => {
     await complete(page, 'Cancelled');
 
     const pages = page.getByRole('navigation', { name: 'Pages' });
+    const currentPage = pages.getByRole('spinbutton', { name: 'Current page' });
     await pages.getByRole('button', { name: 'Next' }).click();
     await page.locator('.nkzw-pagination[aria-busy=true]').waitFor();
     await expect(pages.locator('button:disabled')).toHaveCount(2);
+    await expect(currentPage).toBeDisabled();
+    await expect(currentPage).toHaveAttribute('aria-valuenow', '3');
     await complete(page);
     await expect(pages.getByRole('button', { name: 'Previous' })).toBeEnabled();
+    await expect(currentPage).toHaveAttribute('aria-valuenow', '2');
+    await currentPage.hover();
+    const box = await currentPage.boundingBox();
+    await page.mouse.down();
+    await page.mouse.move(box.x - 20, box.y + box.height / 2);
+    await expect(currentPage).toHaveAttribute('aria-valuenow', '1');
+    await expect(pages).not.toHaveAttribute('aria-busy', 'true');
+    await page.mouse.up();
+    await expect(pages).toHaveAttribute('aria-busy', 'true');
+    await complete(page);
 
     await button('Open confirmation').click();
     const confirmation = page.getByRole('dialog', { name: 'Confirmation' });
@@ -384,6 +397,13 @@ test('layout, corner fallbacks and scoped accents', async ({ page, style }) => {
     page
       .locator('.nkzw-panel,.nkzw-card,.nkzw-segments,.nkzw-button,input,.nkzw-avatar,.nkzw-round')
       .evaluateAll((nodes) => nodes.map((node) => getComputedStyle(node).borderTopLeftRadius));
+  const switchCurves = () =>
+    page
+      .locator('.nkzw-switch input')
+      .evaluate((node) => [
+        getComputedStyle(node).cornerShape,
+        getComputedStyle(node, '::before').cornerShape,
+      ]);
   const thumbRadius = () =>
     page
       .locator('.nkzw-switch input')
@@ -391,10 +411,12 @@ test('layout, corner fallbacks and scoped accents', async ({ page, style }) => {
   await page.setContent(corners('default'));
   assert.equal(await thumbRadius(), '8px');
   assert.equal(await style('button', 'cornerShape'), 'superellipse(1.74)');
+  assert.deepEqual(await switchCurves(), ['superellipse(1.74)', 'superellipse(1.74)']);
   await page.setContent(corners('rounded'));
   const rounded = await radii();
   assert.deepEqual(rounded.slice(0, 3), ['12px', '12px', '6px']);
   assert.equal(await style('button', 'cornerShape'), 'superellipse(1)');
+  assert.deepEqual(await switchCurves(), ['superellipse(1)', 'superellipse(1)']);
   // Exercise the unsupported branch even on engines that implement superellipse().
   await page.setContent(
     corners('default').replaceAll(
@@ -410,6 +432,7 @@ test('layout, corner fallbacks and scoped accents', async ({ page, style }) => {
   await page.locator('main').evaluate((node) => node.setAttribute('data-nkzw-shape', 'tighter'));
   assert.equal(await style('.nkzw-panel', 'borderTopLeftRadius'), '36px');
   assert.equal(await style('button', 'cornerShape'), 'superellipse(2.4)');
+  assert.deepEqual(await switchCurves(), ['superellipse(2.4)', 'superellipse(2.4)']);
   await page.setContent(
     renderDocument({
       accent: 'green',

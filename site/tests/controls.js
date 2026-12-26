@@ -1,5 +1,25 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
+import { chooseProperty } from './guide.js';
+
+async function checkWideTabList(strip) {
+  const { available, overflow, tabs, width } = await strip.evaluate((node) => {
+    const panel = node.closest('.preview');
+    const style = getComputedStyle(panel);
+    return {
+      available:
+        panel.clientWidth -
+        Number.parseFloat(style.paddingLeft) -
+        Number.parseFloat(style.paddingRight),
+      overflow: node.scrollWidth - node.clientWidth,
+      tabs: Array.from(node.querySelectorAll('[role="tab"]'), (tab) => tab.offsetWidth),
+      width: node.offsetWidth,
+    };
+  });
+  assert.ok(Math.abs(width - available) <= 1);
+  assert.equal(overflow, 0);
+  assert.ok(Math.max(...tabs) - Math.min(...tabs) <= 1);
+}
 
 export async function checkControls(page, slug) {
   const demo = page.locator('.demo');
@@ -21,10 +41,10 @@ export async function checkControls(page, slug) {
     assert.ok(rows > 1);
     const data = await demo.locator('a[download]').getAttribute('href');
     assert.equal(decodeURIComponent(data).split('\r\n').length, rows);
-    await props.getByLabel('Data table').selectOption('inline');
+    await chooseProperty(props, 'Data table', 'inline');
     await expect(summary).toHaveCount(0);
     await expect(table).toBeVisible();
-    await props.getByLabel('Data table').selectOption('none');
+    await chooseProperty(props, 'Data table', 'none');
     await expect(table).toHaveCount(0);
     await expect(chart).toBeVisible();
     const plot = chart.locator('.nkzw-plot svg');
@@ -39,6 +59,35 @@ export async function checkControls(page, slug) {
     }
   }
   switch (slug) {
+    case 'split-button': {
+      const primary = demo.getByRole('button', { name: 'Export PDF' });
+      const menu = demo.getByRole('button', { name: 'Other formats' });
+      const left = await primary.boundingBox();
+      const right = await menu.boundingBox();
+      assert.equal(left.x + left.width, right.x);
+      await primary.click();
+      await expect(demo.getByRole('status')).toHaveText('PDF selected');
+      await menu.press('Enter');
+      await page.getByRole('menuitem', { name: 'PNG' }).click();
+      await expect(demo.getByRole('status')).toHaveText('PNG selected');
+      await props.getByRole('switch', { name: 'Disabled' }).check();
+      await expect(primary).toBeDisabled();
+      await expect(menu).toBeDisabled();
+      break;
+    }
+    case 'toolbar': {
+      const gallery = page.locator('.gallery');
+      const format = gallery.getByRole('group', { name: 'Text formatting' });
+      await format.getByRole('button', { name: 'Italic' }).click();
+      await expect(format.getByText('Studio')).toHaveCSS('font-style', 'italic');
+      await gallery.getByRole('button', { name: 'Zoom in' }).click();
+      await expect(gallery.getByRole('status')).toHaveText('125%');
+      await expect(demo.getByRole('status')).toHaveText('100%');
+      await gallery.getByRole('combobox').selectOption('report');
+      await gallery.getByRole('button', { name: 'Copy link' }).click();
+      assert.equal(await page.evaluate(() => window.copied), 'https://design.nakazawa.tech/report');
+      break;
+    }
     case 'header': {
       const header = demo.locator('.nkzw-header');
       await header.evaluate((node) => (node.style.width = '320px'));
@@ -60,7 +109,7 @@ export async function checkControls(page, slug) {
     }
     case 'footer': {
       const footer = demo.locator('.nkzw-footer');
-      await props.getByLabel('Layout').selectOption('columns');
+      await chooseProperty(props, 'Layout', 'columns');
       await expect(footer).toHaveAttribute('data-nkzw-layout', 'columns');
       await expect(footer.getByRole('navigation').getByRole('link')).toHaveCount(4);
       assert.equal(
@@ -73,7 +122,7 @@ export async function checkControls(page, slug) {
       const slider = demo.getByRole('slider', { name: 'Time of day' });
       await slider.press('Shift+ArrowRight');
       await expect(slider).toHaveAttribute('aria-valuetext', '17:58');
-      await props.getByLabel('Variant').selectOption('filmstrip');
+      await chooseProperty(props, 'Variant', 'filmstrip');
       await slider.press('End');
       await expect(slider).toHaveAttribute('aria-valuetext', '20:00');
       await demo.getByRole('button', { name: '18:00' }).click();
@@ -87,7 +136,7 @@ export async function checkControls(page, slug) {
       assert.match(await scene.getAttribute('aria-label'), /sailboat/);
       await boat.click();
       await demo.getByRole('button', { name: 'Hide birds' }).click();
-      await props.getByLabel('Variant').selectOption('stack');
+      await chooseProperty(props, 'Variant', 'stack');
       await expect(demo.getByRole('status')).toHaveText('2 of 4 edits applied');
       await demo.getByRole('button', { name: 'Add birds' }).press('Enter');
       assert.match(await scene.getAttribute('aria-label'), /sailboat/);
@@ -101,7 +150,7 @@ export async function checkControls(page, slug) {
       await demo.getByRole('slider').press('Shift+ArrowRight');
       assert.match(await status.textContent(), /Sun, Boat/);
       await demo.getByRole('button', { name: 'Recenter' }).click();
-      await props.getByLabel('Variant').selectOption('pins');
+      await chooseProperty(props, 'Variant', 'pins');
       for (const name of ['Sun', 'Boat']) {
         await demo.getByRole('button', { name }).click();
       }
@@ -119,7 +168,7 @@ export async function checkControls(page, slug) {
       await demo.getByRole('button', { name: 'Lock Desktop' }).click();
       await phone.press('ArrowRight');
       assert.deepEqual(await values(), [start[0], start[1] - 1, start[2] + 1]);
-      await props.getByLabel('Variant').selectOption('mix');
+      await chooseProperty(props, 'Variant', 'mix');
       await demo.getByRole('button', { name: 'Favor Phone' }).click();
       const amounts = await values();
       assert.ok(amounts[2] > start[2]);
@@ -176,7 +225,7 @@ export async function checkControls(page, slug) {
       await dialog.waitFor({ state: 'hidden' });
       await back.waitFor();
       await demo.getByRole('button', { name: 'Save' }).click();
-      await props.getByLabel('Variant').selectOption('panorama');
+      await chooseProperty(props, 'Variant', 'panorama');
       await demo.locator('[data-layout=panorama]').waitFor();
       await back.press('Escape');
       await cover.waitFor();
@@ -212,13 +261,13 @@ export async function checkControls(page, slug) {
       const sun = demo.getByRole('button', { name: 'Sun' });
       await sun.click();
       await expect(sun).toHaveAttribute('aria-pressed', 'false');
-      await props.getByLabel('Duration').selectOption('0');
+      await props.getByRole('spinbutton', { name: 'Duration' }).press('Home');
       await demo.getByRole('button', { name: 'Assemble' }).click();
       const range = demo.getByRole('slider');
       await expect(range).toHaveValue('0');
       await range.press('End');
       await expect(range).toHaveValue('100');
-      await props.getByLabel('Variant').selectOption('spread');
+      await chooseProperty(props, 'Variant', 'spread');
       assert.match(
         await demo
           .locator('.nkzw-plane')
@@ -236,7 +285,7 @@ export async function checkControls(page, slug) {
       await demo.getByRole('button', { name: 'Red valley', pressed: true }).waitFor();
       await palette.nth(3).waitFor();
       assert.notEqual(await palette.first().getAttribute('title'), initial);
-      await props.getByLabel('Variant').selectOption('light');
+      await chooseProperty(props, 'Variant', 'light');
       await demo.locator('.nkzw-bleed').waitFor();
       break;
     }
@@ -244,7 +293,7 @@ export async function checkControls(page, slug) {
       const curve = demo.locator('.nkzw-plot-area');
       await curve.press('ArrowRight');
       await expect(curve).toHaveAttribute('aria-valuetext', '5, 22.1 s');
-      await props.getByLabel('Variant').selectOption('curve');
+      await chooseProperty(props, 'Variant', 'curve');
       await curve.press('End');
       await expect(curve).toHaveAttribute('aria-valuenow', '15');
       await demo.getByRole('button', { name: 'Reset' }).click();
@@ -268,7 +317,6 @@ export async function checkControls(page, slug) {
     case 'card-stack': {
       const track = demo.getByRole('slider');
       const stack = demo.locator('.nkzw-card-stack');
-      const arrangement = props.getByLabel('Arrangement');
       await expect(stack).toHaveAttribute('data-arrangement', 'fan');
       await expect(demo.locator('img')).toHaveCount(7);
       assert.ok(
@@ -284,9 +332,9 @@ export async function checkControls(page, slug) {
         await page.locator('.gallery [role=slider]').first().getAttribute('aria-valuetext'),
         'Blue hour',
       );
-      await arrangement.selectOption('deck');
+      await chooseProperty(props, 'Arrangement', 'deck');
       await expect(stack).toHaveAttribute('data-arrangement', 'deck');
-      await arrangement.selectOption('row');
+      await chooseProperty(props, 'Arrangement', 'row');
       const preview = stack.locator('.nkzw-stack-preview img');
       await preview.waitFor();
       await track.press('ArrowRight');
@@ -298,7 +346,111 @@ export async function checkControls(page, slug) {
       );
       await props.getByRole('switch', { name: 'Row preview' }).uncheck();
       await expect(preview).toHaveCount(0);
-      await arrangement.selectOption('fan');
+      await chooseProperty(props, 'Arrangement', 'fan');
+      break;
+    }
+    case 'adaptive-select': {
+      const control = demo.getByRole('group', { name: 'Finish' });
+      const trigger = control.getByRole('button');
+      const width = props.getByRole('spinbutton', { name: 'Preview width' });
+      const gold = control.getByRole('radio', { name: 'Gold leaf' });
+      await expect(gold).toBeChecked();
+      await trigger.scrollIntoViewIfNeeded();
+      const frame = await trigger.boundingBox();
+      await trigger.press('Enter');
+      await page.getByRole('menuitemradio', { name: 'Titanium' }).click();
+      await expect(control.getByRole('radio', { name: 'Titanium' })).toBeChecked();
+      await expect(gold).toHaveCount(0);
+      assert.deepEqual(await trigger.boundingBox(), frame);
+      await width.press('Home');
+      await expect(trigger).toHaveText('Titanium');
+      await expect(control.getByRole('radio')).toHaveCount(0);
+      await trigger.click();
+      await page.getByRole('menuitemradio', { name: 'Gold leaf' }).click();
+      await expect(trigger).toHaveText('Gold leaf');
+      await page.setViewportSize({ height: 850, width: 1440 });
+      await expect
+        .poll(async () => Number(await width.getAttribute('aria-valuemax')))
+        .toBeGreaterThan(450);
+      await width.press('End');
+      await expect(control.getByRole('radio')).toHaveCount(6);
+      await expect(gold).toBeChecked();
+      await expect(trigger).toHaveCount(0);
+      await page.getByRole('button', { exact: true, name: 'Reset' }).click();
+      await chooseProperty(props, 'Overflow', 'order');
+      await expect(trigger).toHaveText('Gold leaf');
+      await chooseProperty(props, 'Overflow', 'menu');
+      await expect(control.getByRole('radio')).toHaveCount(0);
+      await props.getByLabel('Disabled').check();
+      await expect(trigger).toBeDisabled();
+      break;
+    }
+    case 'pagination': {
+      const current = demo.getByRole('spinbutton', { name: 'Current page' });
+      await current.press('End');
+      await expect(demo.getByText('Library', { exact: true })).toBeVisible();
+      await expect(demo.getByRole('button', { name: 'Next' })).toBeDisabled();
+      await current.click();
+      const input = demo.getByRole('textbox', { name: 'Current page' });
+      await input.fill('2');
+      await input.press('Enter');
+      await expect(demo.getByText('Orbit')).toBeVisible();
+      await props.getByRole('switch', { name: 'Scrubbable' }).uncheck();
+      await expect(current).toHaveCount(0);
+      await expect(demo.getByText('2 / 3')).toBeVisible();
+      await chooseProperty(props, 'Mode', 'load-more');
+      await demo.getByRole('button', { name: 'Load more' }).click();
+      await expect(demo.getByText('Library', { exact: true })).toBeAttached();
+      await expect(demo.locator('output')).toHaveCount(0);
+      break;
+    }
+    case 'path': {
+      const row = demo.locator('.nkzw-path').first();
+      await expect(page.locator('.gallery .nkzw-panel .nkzw-path')).toHaveCount(3);
+      await expect(demo.locator('.nkzw-panel .nkzw-path')).toHaveCount(3);
+      const active = row.locator('[data-nkzw-active] .nkzw-path-name');
+      const folder = row.getByText('Projects', { exact: true });
+      await chooseProperty(props, 'Shortening', 'fish');
+      const bounds = await row.boundingBox();
+      await folder.hover();
+      await expect(active).toHaveText('Projects');
+      await expect.poll(() => folder.evaluate((el) => el.clientWidth >= el.scrollWidth)).toBe(true);
+      assert.deepEqual(await row.boundingBox(), bounds);
+      await page.mouse.move(0, 0);
+      await row.press('Home');
+      await row.press('ArrowRight');
+      await expect(active).toHaveText('Projects');
+      await row.press('Escape');
+      await expect(active).toHaveCount(0);
+      await chooseProperty(props, 'Reveal', 'above');
+      await row.press('End');
+      await expect(row.locator('.nkzw-path-peek')).toHaveText('CommandMenu.tsx');
+      await row.press('Escape');
+      await expect(row.locator('.nkzw-path-peek')).toHaveCount(0);
+      await chooseProperty(props, 'Reveal', 'inline');
+      await chooseProperty(props, 'Shortening', 'middle-ellipsis');
+      const path = 'Projects/studio/engine/lib/MapData.tsx';
+      await props.getByLabel('Path', { exact: true }).fill(path);
+      const width = props.getByRole('spinbutton', { name: 'Preview width' });
+      await width.click();
+      const input = props.getByRole('textbox', { name: 'Preview width' });
+      await input.fill('320');
+      await input.press('Enter');
+      await expect(demo).toHaveCSS('width', '320px');
+      await expect(row.locator('.nkzw-path-line')).toHaveText('Projects/…/lib/MapData.tsx');
+      await row.getByText('…', { exact: true }).hover();
+      await expect(row.locator('.nkzw-path-peek')).toHaveText('studio/engine');
+      await expect(row).toHaveAttribute('aria-label', path);
+      const viewport = page.viewportSize();
+      await page.setViewportSize({ ...viewport, width: 1440 });
+      await expect
+        .poll(async () => Number(await width.getAttribute('aria-valuemax')))
+        .toBeGreaterThan(472);
+      await width.press('End');
+      await expect(row.locator('.nkzw-path-line')).toHaveText(path);
+      await page.getByRole('button', { exact: true, name: 'Reset' }).click();
+      await expect(demo).toHaveCSS('width', '472px');
+      await page.setViewportSize(viewport);
       break;
     }
     case 'scrubber': {
@@ -363,6 +515,39 @@ export async function checkControls(page, slug) {
       await demo.locator('[data-nkzw-accent="red"]').waitFor();
       break;
     }
+    case 'switch': {
+      const input = demo.getByRole('switch');
+      await demo.evaluate((node) => node.setAttribute('data-nkzw-shape', 'rectangular'));
+      await expect(input).toHaveCSS('border-top-left-radius', '0px');
+      await chooseProperty(props, 'Shape', 'rounded');
+      await expect(input).toHaveCSS('border-top-left-radius', '10px');
+      await expect(page.locator('.usage pre.highlights code')).toContainText('shape="rounded"');
+      await chooseProperty(props, 'Shape', 'inherit');
+      await expect(input).toHaveCSS('border-top-left-radius', '0px');
+      await expect(page.locator('.usage pre.highlights code')).not.toContainText('shape=');
+      await demo.evaluate((node) => node.removeAttribute('data-nkzw-shape'));
+      break;
+    }
+    case 'tab-list': {
+      const wide = props.getByRole('switch', { name: 'Wide' });
+      const list = demo.getByRole('tablist');
+      await checkWideTabList(page.locator('.gallery .nkzw-segments-wide'));
+      await expect(wide).toBeChecked();
+      await wide.uncheck();
+      const compact = await list.boundingBox();
+      await wide.check();
+      assert.ok((await list.boundingBox()).width > compact.width);
+      await checkWideTabList(list);
+      await chooseProperty(props, 'Variant', 'underline');
+      await checkWideTabList(list);
+      for (const preview of [page.locator('.gallery .nkzw-tab-strip'), list]) {
+        const week = preview.getByRole('tab', { name: 'Week' });
+        await expect(week).toHaveCSS('white-space', 'nowrap');
+        await expect(week).toHaveCSS('text-overflow', 'ellipsis');
+        assert.ok(await week.evaluate((tab) => tab.scrollWidth <= tab.clientWidth));
+      }
+      break;
+    }
     case 'tabs': {
       const workspace = demo.getByLabel('Workspace', { exact: true }).and(demo.locator('input'));
       await workspace.fill('Design');
@@ -395,9 +580,12 @@ export async function checkControls(page, slug) {
       assert.equal(await height(), expanded);
       await input.clear();
       assert.equal(await height(), initial);
-      await props.getByLabel('Rows').selectOption('2');
+      const rows = props.getByRole('spinbutton', { name: 'Rows' });
+      await rows.press('Home');
       assert.ok((await height()) < initial);
-      await props.getByLabel('Rows').selectOption('4');
+      await rows.press('ArrowUp');
+      await rows.press('ArrowUp');
+      assert.equal(await height(), initial);
       break;
     }
     case 'search-field': {
@@ -417,7 +605,7 @@ export async function checkControls(page, slug) {
       await expect(note.locator('.nkzw-note-title')).toHaveCount(0);
       const inline = props.getByRole('switch', { name: 'Inline title' });
       await expect(inline).toBeDisabled();
-      await props.getByLabel('Tone').selectOption('warning');
+      await chooseProperty(props, 'Tone', 'warning');
       await expect(note).toHaveAttribute('aria-label', 'Warning');
       await props.getByLabel('Title', { exact: true }).fill('Check the target');
       await inline.check();
@@ -425,12 +613,12 @@ export async function checkControls(page, slug) {
         await note.locator('.nkzw-note-title').evaluate((el) => getComputedStyle(el).display),
         'inline',
       );
-      await props.getByLabel('Variant').selectOption('rule');
+      await chooseProperty(props, 'Variant', 'rule');
       assert.equal(
         await note.evaluate((el) => getComputedStyle(el, '::before').position),
         'absolute',
       );
-      await props.getByLabel('Variant').selectOption('border');
+      await chooseProperty(props, 'Variant', 'border');
       assert.notEqual(await note.evaluate((el) => getComputedStyle(el).boxShadow), 'none');
       break;
     }
@@ -468,10 +656,9 @@ export async function checkControls(page, slug) {
       await demo.getByRole('tab', { name: 'save.ts' }).click();
       await demo.getByRole('button', { name: 'Copy code' }).click();
       assert.equal(await page.evaluate(() => window.copied), 'export const save = () => true;');
-      const files = props.getByLabel('Files');
-      await files.selectOption('single');
+      await chooseProperty(props, 'Files', 'single');
       await demo.locator('.nkzw-file-label').waitFor();
-      await files.selectOption('plain');
+      await chooseProperty(props, 'Files', 'plain');
       const block = demo.locator('.nkzw-code-block');
       const [top, bottom, gap] = await block.evaluate((node) => {
         const outer = node.getBoundingClientRect();
@@ -508,8 +695,18 @@ export async function checkControls(page, slug) {
       assert.equal(await field.evaluate((node) => node.validity.valid), true);
       break;
     }
+    case 'progress': {
+      const bar = demo.getByRole('progressbar', { name: 'Export' });
+      await expect(bar).toHaveAttribute('value', '65');
+      await props.getByLabel('Indeterminate').check();
+      await expect(bar).not.toHaveAttribute('value');
+      await expect(demo.getByText('65 / 100')).toHaveCount(0);
+      break;
+    }
     case 'slider': {
       const slider = demo.getByRole('slider');
+      await expect(demo.locator('output')).toHaveText('16px');
+      await chooseProperty(props, 'Number field', 'number');
       const input = demo.getByRole('textbox', { name: 'Spacing value' });
       await expect(demo.getByRole('spinbutton')).toHaveCount(0);
       await expect(input).toHaveAttribute('inputmode', 'numeric');
@@ -529,6 +726,14 @@ export async function checkControls(page, slug) {
       await input.blur();
       await expect(input).toHaveValue('48');
       assert.equal(await input.evaluate((node) => node.offsetWidth), width);
+      await chooseProperty(props, 'Number field', 'scrubber');
+      const scrubber = demo.getByRole('spinbutton', { name: 'Spacing value' });
+      await scrubber.press('ArrowLeft');
+      await expect(slider).toHaveValue('44');
+      await slider.press('Home');
+      await expect(scrubber).toHaveAttribute('aria-valuenow', '0');
+      await props.getByLabel('Disabled').check();
+      await expect(scrubber).toBeDisabled();
       break;
     }
     case 'tree': {
@@ -536,13 +741,26 @@ export async function checkControls(page, slug) {
       const root = tree.getByRole('treeitem').first();
       await props.getByLabel('Root label').fill('Projects');
       assert.match(await root.textContent(), /Projects/);
-      await expect(page.locator('.gallery').getByText('Studio')).toHaveCount(2);
+      await expect(page.locator('.gallery').getByText('Studio')).toHaveCount(1);
+      await expect(page.locator('.gallery').getByText('Downloads')).toHaveCount(1);
       assert.match(
         await page.locator('.usage pre.highlights code').textContent(),
         /rootLabel="Projects"/,
       );
       await root.press('ArrowDown');
       assert.match(await demo.locator('[aria-selected=true]').textContent(), /Assets/);
+      await props.getByRole('switch', { name: 'Select branches' }).uncheck();
+      const icons = tree.getByRole('treeitem', { name: 'Icons' });
+      await icons.click();
+      await icons.press('ArrowLeft');
+      const assets = tree.getByRole('treeitem', { name: /Assets/ });
+      await expect(assets).toBeFocused();
+      await expect(icons).toHaveAttribute('aria-selected', 'true');
+      await assets.click();
+      await expect(icons).toHaveCount(0);
+      await expect(tree.locator('[aria-selected=true]')).toHaveCount(0);
+      await assets.click();
+      await expect(icons).toHaveAttribute('aria-selected', 'true');
       break;
     }
     case 'search': {
@@ -610,7 +828,7 @@ export async function checkControls(page, slug) {
       await lines.fill('80');
       await expect(rows).toHaveCount(2);
       await page.keyboard.press('Escape');
-      await props.getByLabel('Apply on').selectOption('done');
+      await chooseProperty(props, 'Apply on', 'done');
       await editLines.click();
       await lines.fill('100');
       await expect(rows).toHaveCount(2);
@@ -661,7 +879,7 @@ export async function checkControls(page, slug) {
       await control('Columns').click();
       await menu.getByRole('button', { name: 'Reset' }).click();
       await page.keyboard.press('Escape');
-      await props.getByLabel('Filter placement').selectOption('header');
+      await chooseProperty(props, 'Filter placement', 'header');
       await expect(demo.locator('thead .nkzw-filter-trigger')).toHaveCount(2);
 
       await demo.getByRole('button', { exact: true, name: 'Size' }).click();
@@ -696,7 +914,7 @@ export async function checkControls(page, slug) {
       await page.getByRole('dialog').getByRole('switch').check();
       await page.keyboard.press('Escape');
       await page.getByRole('dialog').waitFor({ state: 'hidden' });
-      await props.getByLabel('Mode').selectOption('docked');
+      await chooseProperty(props, 'Mode', 'docked');
       await demo.getByText('Inspect', { exact: true }).click();
       await expect(demo.getByRole('switch')).toBeChecked();
       break;

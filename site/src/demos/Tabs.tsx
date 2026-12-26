@@ -1,15 +1,7 @@
 import { Tabs, Field, TextField, Checkbox } from '@nkzw/design';
 import { useState } from 'react';
 
-export function Demo({
-  label,
-  variant,
-  wide,
-}: {
-  label: string;
-  variant: 'segmented' | 'underline';
-  wide: boolean;
-}) {
+export function Demo({ variant, wide }: { variant: 'segmented' | 'underline'; wide: boolean }) {
   const [invite, setInvite] = useState(true);
   return (
     <Tabs
@@ -30,7 +22,7 @@ export function Demo({
         },
         { content: 'Hana Ito and Jun Park', label: 'Team', value: 'team' },
       ]}
-      label={label}
+      label="Workspace"
       variant={variant}
       wide={wide}
     />

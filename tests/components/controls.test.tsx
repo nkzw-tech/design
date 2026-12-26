@@ -1,6 +1,8 @@
 import {
+  AdaptiveSelect,
   Button,
   CopyButton,
+  Dialog,
   Image,
   Notice,
   Notification,
@@ -115,6 +117,42 @@ test('a filmstrip keeps the final drag sample after release', async ({ onTestFin
   (slider.element() as HTMLElement).focus();
   await userEvent.keyboard('{End}');
   await expect.element(slider).toHaveAttribute('aria-valuenow', '240');
+});
+
+test('the overflow menu promotes a pending selection and rolls back without a commit', async ({
+  onTestFinished,
+}) => {
+  const request = Promise.withResolvers<void>();
+  const action = vi.fn(() => request.promise);
+  onTestFinished(
+    mount(
+      <div style={{ width: 210 }}>
+        <AdaptiveSelect
+          action={action}
+          label="Range"
+          options={['Day', 'Week', 'Month', 'Quarter', 'Year'].map((value) => ({
+            label: value,
+            value,
+          }))}
+          value="Day"
+        />
+      </div>,
+    ),
+  );
+  const trigger = page.getByRole('button', { name: 'Range, More' });
+  const day = page.getByRole('radio', { name: 'Day' });
+  const year = page.getByRole('radio', { name: 'Year' });
+  await expect.element(day).toBeChecked();
+  await trigger.click();
+  await page.getByRole('menuitemradio', { name: 'Year' }).click();
+  await expect.element(year).toBeChecked();
+  await expect.element(trigger).toBeDisabled();
+  await expect.element(day).toBeDisabled();
+  expect(action).toHaveBeenCalledExactlyOnceWith('Year');
+  request.resolve();
+  await expect.element(day).toBeChecked();
+  await expect.element(year).not.toBeInTheDocument();
+  await expect.element(trigger).toBeEnabled();
 });
 
 test('a drag previews locally, submits once on release and rolls back an uncommitted value', async ({
@@ -371,5 +409,98 @@ test('canonical and legacy props agree for tags, copy controls and image sizing'
   for (const name of ['New image', 'Old image']) {
     const frame = page.getByRole('img', { name }).element().parentElement!;
     expect(frame.clientWidth / frame.clientHeight).toBeCloseTo(2, 1);
+  }
+});
+
+function Dialogs({ nested }: { nested: boolean }) {
+  const [depth, setDepth] = useState(0);
+  const layer = (level: number) => ({
+    onOpenChange: (open: boolean) => setDepth(open ? level : level - 1),
+    open: depth >= level,
+    title: 'Dialog ' + level,
+  });
+  const last = <Dialog {...layer(3)}>Confirmation</Dialog>;
+  const middle = (
+    <Dialog {...layer(2)}>
+      <button onClick={() => setDepth(3)} type="button">
+        Confirm
+      </button>
+      {nested && last}
+    </Dialog>
+  );
+  return (
+    <>
+      <button onClick={() => setDepth(1)} type="button">
+        Start
+      </button>
+      {!nested && last}
+      {!nested && middle}
+      <Dialog {...layer(1)} size="wide">
+        <button onClick={() => setDepth(2)} type="button">
+          Continue
+        </button>
+        {nested && middle}
+      </Dialog>
+    </>
+  );
+}
+
+const button = (name: string) => page.getByRole('button', { exact: true, name });
+const checkStack = async (count: number) => {
+  await expect.poll(() => document.querySelectorAll('.nkzw-dialog').length).toBe(count);
+  const backdrops = [...document.querySelectorAll('.nkzw-backdrop')].filter(
+    (node) => getComputedStyle(node).visibility === 'visible',
+  );
+  expect(backdrops).toHaveLength(1);
+  const backdrop = backdrops[0]!;
+  const style = getComputedStyle(backdrop);
+  if (count > 1) {
+    expect(style.opacity).toBe('1');
+    expect(style.transitionDuration).toBe('0s');
+  }
+  const front = page.getByRole('dialog', { name: 'Dialog ' + count }).element();
+  for (const popup of document.querySelectorAll('.nkzw-dialog')) {
+    const above = Number(getComputedStyle(popup).zIndex) > Number(style.zIndex);
+    expect(above).toBe(popup === front);
+  }
+  expect(document.elementFromPoint(10, 10)).toBe(backdrop);
+  return backdrop;
+};
+
+test.for([false, true])(
+  'one backdrop separates three dialogs (nested: %s)',
+  async (nested, { onTestFinished }) => {
+    onTestFinished(mount(<Dialogs nested={nested} />));
+    for (const [index, label] of ['Start', 'Continue', 'Confirm'].entries()) {
+      (button(label).element() as HTMLElement).focus();
+      await userEvent.keyboard('{Enter}');
+      await checkStack(index + 1);
+    }
+    await userEvent.keyboard('{Escape}');
+    const backdrop = await checkStack(2);
+    await expect.element(button('Confirm')).toHaveFocus();
+    await userEvent.click(backdrop, { position: { x: 10, y: 10 } });
+    await checkStack(1);
+    await userEvent.keyboard('{Escape}');
+    await expect.poll(() => document.querySelectorAll('.nkzw-backdrop').length).toBe(0);
+  },
+);
+
+test('each theme container owns its own backdrop', async ({ onTestFinished }) => {
+  onTestFinished(
+    mount(
+      <>
+        <div data-nkzw="light">
+          <Dialog onOpenChange={() => {}} open title="Light" />
+        </div>
+        <div data-nkzw="dark">
+          <Dialog onOpenChange={() => {}} open title="Dark" />
+        </div>
+      </>,
+    ),
+  );
+  await expect.poll(() => document.querySelectorAll('.nkzw-backdrop').length).toBe(2);
+  for (const backdrop of document.querySelectorAll('.nkzw-backdrop')) {
+    expect(getComputedStyle(backdrop).visibility).toBe('visible');
   }
 });

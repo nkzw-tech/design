@@ -26,12 +26,14 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
       await page.setViewportSize(original);
     }
   }
+  await expect(page.locator('.mock-tile .mock-recommendation')).toHaveCount(2);
+  await expect(page.locator('.mock-tile[data-picked="true"]')).toHaveCount(0);
   await page.keyboard.press('?');
   await page.getByRole('dialog', { name: 'Keyboard shortcuts' }).waitFor();
   await page.keyboard.press('Escape');
-  await button('Open Cards').first().press('ArrowDown');
+  await button('Open B · Cards').first().press('ArrowDown');
   assert.ok(
-    await button('Open Cards')
+    await button('Open B · Cards')
       .last()
       .evaluate((node) => node === document.activeElement),
   );
@@ -39,6 +41,9 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   await page.keyboard.press('ArrowLeft');
   await page.keyboard.press('Enter');
   await button('Next').waitFor();
+  await expect(page.locator('.mock-footer .mock-recommendation')).toHaveText(
+    'Recommended · B · Cards — Cover art makes a familiar book easier to spot.',
+  );
   const note = page.getByRole('textbox', { name: 'Notes on search' });
   await note.fill('Keep this');
   // Match ProseMirror's modifier to the browser platform, not the test host.
@@ -59,7 +64,7 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
   const saved = page.getByRole('dialog').getByRole('textbox', { name: 'Notes on saved' });
   await saved.fill('Other note');
   await page.keyboard.press('Escape');
-  await button('Open Rows').first().click();
+  await button('Open A · Rows').first().click();
   await note.locator('strong').getByText('Keep this').waitFor();
   await button('Decisions').click();
   await page.locator('.mock-record .nkzw-markdown strong').getByText('Keep this').waitFor();
@@ -71,37 +76,37 @@ test('mockup choices, annotations and combined preview', async ({ button, fits, 
     ['0px', '1px'],
   );
   await page.keyboard.press('Escape');
-  await button('Choose Rows').click();
-  await page.getByRole('radio', { name: 'Cards' }).check();
+  await button('Choose A · Rows').click();
+  await page.getByRole('radio', { name: 'B · Cards' }).check();
   await combined.click();
   await page.locator('.mock-canvas').getByText('rows and rows').waitFor();
   await button('Preview').click();
-  await button('Choose Cards').click();
+  await button('Choose B · Cards').click();
   await page.keyboard.press('c');
-  await button('Open Search · Cards').waitFor();
+  await button('Open Search · B · Cards').waitFor();
   await expect(page.locator('.mock-tile')).toHaveCount(1);
   await page.keyboard.press('n');
-  await button('Choose Rows').click();
+  await button('Choose A · Rows').click();
   await page.locator('.mock-footer').getByRole('button', { name: 'Review choices' }).click();
-  await button('Open Search · Cards').click();
+  await button('Open Search · B · Cards').click();
   await button('Next').click();
   await page.locator('.mock-canvas').getByText('rows').waitFor();
   await page.keyboard.press('ArrowLeft');
   await page.locator('.mock-canvas').getByText('cards').waitFor();
   await page.keyboard.press('Escape');
   assert.ok(
-    await button('Open Search · Cards').evaluate((node) => node === document.activeElement),
+    await button('Open Search · B · Cards').evaluate((node) => node === document.activeElement),
   );
   await page.keyboard.press('ArrowRight');
   await page.keyboard.press('Enter');
   await button('Compare').click();
-  await button('Clear Rows').click();
+  await button('Clear A · Rows').click();
   await page.keyboard.press('k');
-  await button('Clear Cards').waitFor();
+  await button('Clear B · Cards').waitFor();
   await fits(390);
   await button('More').click();
   await page.getByRole('menuitem', { name: 'Combined preview' }).click();
   await page.locator('.mock-canvas').getByText('cards and rows').waitFor();
   await button('Preview').click();
-  await button('Clear Cards').waitFor();
+  await button('Clear B · Cards').waitFor();
 });

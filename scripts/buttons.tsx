@@ -104,7 +104,15 @@ function Controls() {
         value="Day"
       />
       <TextField action={record} aria-label="Name" />
-      <Slider label="Offset" max={1} min={-1} onChange={setOffset} step={0.25} value={offset} />
+      <Slider
+        label="Offset"
+        max={1}
+        min={-1}
+        numberField="number"
+        onChange={setOffset}
+        step={0.25}
+        value={offset}
+      />
       <Typeahead
         action={(entry) => record(entry.value)}
         dataSource={source}

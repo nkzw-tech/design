@@ -1,6 +1,6 @@
 import { expect } from 'playwright/test';
 import { test as base } from '../../tests/page.js';
-import { componentInfo } from '../src/componentInfo.ts';
+import { componentInfo, label } from '../src/componentInfo.ts';
 import { reference } from '../src/reference.ts';
 
 export const test = base.extend({
@@ -20,7 +20,7 @@ export const test = base.extend({
     const dialog = page.getByRole('dialog');
     const code = page.locator('.usage pre.highlights code:visible');
     const checkBackdrop = async () => {
-      await expect(page.locator('.nkzw-backdrop')).toHaveCSS('backdrop-filter', 'blur(6px)');
+      await expect(page.locator('.nkzw-backdrop')).toHaveCSS('backdrop-filter', 'blur(3px)');
     };
     const go = async (slug) => {
       await page.locator('.catalog-nav a[href="#' + slug + '"]').click();
@@ -62,3 +62,21 @@ export const slugs = [
     .map((name) => componentInfo(name).slug),
   'motion',
 ];
+
+export function property(props, name) {
+  return props.getByRole('group', { exact: true, name });
+}
+
+export async function chooseProperty(props, name, value) {
+  const group = property(props, name);
+  const item = { exact: true, name: label(value.replaceAll('-', ' ')) };
+  const radio = group.getByRole('radio', item);
+  if (await radio.count()) {
+    await radio.check();
+  } else {
+    await group.getByRole('button').click();
+    const menu = props.page().getByRole('menu', { exact: true, name });
+    await menu.getByRole('menuitemradio', item).click();
+    await expect(menu).toBeHidden();
+  }
+}

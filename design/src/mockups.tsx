@@ -32,7 +32,6 @@ import {
   summarize,
   validate,
   type MockupReview,
-  type MockupOption,
   type Records,
   type Entry,
 } from './mockup-model.js';
@@ -44,6 +43,7 @@ export type { MockupReview, MockupDecision, MockupOption } from './mockup-model.
 type Mode = 'preview' | 'overview' | 'together' | 'choices' | 'chosen';
 type View = { mode: Mode; screen: string; variant: string };
 type Row = ReturnType<typeof summarize>['rows'][number];
+type Option = Row['decision']['options'][number];
 export type MockupWorkspaceProps = {
   /** Leave the host page’s URL and global keyboard shortcuts alone. */
   embedded?: boolean;
@@ -177,7 +177,9 @@ export function MockupWorkspace(props: MockupWorkspaceProps) {
   if (!browser) {
     return null;
   }
-  return <Workspace key={JSON.stringify([props.review.id, props.endpoint])} {...props} />;
+  return (
+    <Workspace key={JSON.stringify([props.review.id, props.endpoint, props.embedded])} {...props} />
+  );
 }
 
 function useReviewKeys(
@@ -239,7 +241,7 @@ function Workspace({
     { keys: 'Esc', label: m.gridOrPreview },
     { keys: '?', label: m.keyboardShortcuts },
   ];
-  const { loading, problem, records, store, warning } = useReviewStore(review, endpoint);
+  const { loading, problem, records, store, warning } = useReviewStore(review, endpoint, embedded);
   const { choices, exportData, rows, summary } = summarize(review, records, m);
   const [view, setView] = useState(() => readView(review, embedded));
   const [panel, dialog] = useState<'' | 'shortcuts' | 'decisions' | 'notes' | 'discard'>('');
@@ -281,7 +283,7 @@ function Workspace({
     }
   }, [overview, gallery]);
 
-  function navigate(row: Row, item?: MockupOption, mode: Mode = 'preview') {
+  function navigate(row: Row, item?: Option, mode: Mode = 'preview') {
     const selected = item ?? row.selected ?? row.decision.options[0];
     const value = { mode, screen: row.decision.id, variant: selected.id };
     setView(value);
@@ -397,11 +399,11 @@ function Workspace({
     }
     store.edit(updated);
   }
-  function pick(row: Row, item: MockupOption) {
+  function pick(row: Row, item: Option) {
     const chosen = row.selected === item;
     return (
       <Button
-        aria-label={chosen ? m.clearOption(item.label) : m.chooseOption(item.label)}
+        aria-label={chosen ? m.clearOption(item.name) : m.chooseOption(item.name)}
         aria-pressed={chosen}
         className="mock-pick"
         icon={chosen ? <CheckIcon weight="bold" /> : undefined}
@@ -412,7 +414,7 @@ function Workspace({
       </Button>
     );
   }
-  function preview(row: Row, item: MockupOption, thumbnail: boolean) {
+  function preview(row: Row, item: Option, thumbnail: boolean) {
     const id = row.decision.id;
     return render({
       choices: { ...choices, [id]: item.id },
@@ -513,7 +515,22 @@ function Workspace({
       {chosen ? m.choices : overview || together ? m.preview : m.overview}
     </Button>
   );
-  function tile(row: Row, item: MockupOption) {
+  function recommendation(row: Row, item?: Option) {
+    const advice = row.data.recommendation;
+    if (!advice || (item && advice.option !== item.id)) {
+      return null;
+    }
+    return (
+      <p className="mock-recommendation">
+        <b>
+          {m.recommended}
+          {!item && ' · ' + advice.letter + ' · ' + advice.label}
+        </b>
+        {' — ' + advice.reason}
+      </p>
+    );
+  }
+  function tile(row: Row, item: Option) {
     return (
       <div
         className="mock-tile"
@@ -529,21 +546,22 @@ function Workspace({
             <Snapshot>{() => preview(row, item, true)}</Snapshot>
           )}
           <button
-            aria-label={m.openOption((gallery ? row.decision.title + ' · ' : '') + item.label)}
+            aria-label={m.openOption((gallery ? row.decision.title + ' · ' : '') + item.name)}
             data-current={(current === row && (gallery || option === item)) || undefined}
             onClick={() => navigate(row, item, gallery ? 'chosen' : 'preview')}
             type="button"
           />
         </div>
         <div className="mock-line">
-          <strong>{gallery ? row.decision.title : item.label}</strong>
+          <strong>{gallery ? row.decision.title : item.name}</strong>
           {gallery ? (
             <Button onClick={() => navigate(row, item)}>{m.compare}</Button>
           ) : (
             pick(row, item)
           )}
         </div>
-        {gallery ? <p>{item.label}</p> : item.description && <p>{item.description}</p>}
+        {gallery ? <p>{item.name}</p> : item.description && <p>{item.description}</p>}
+        {!gallery && recommendation(row, item)}
       </div>
     );
   }
@@ -622,7 +640,7 @@ function Workspace({
               <strong>{m.reviewChoices}</strong>
             ) : chosen ? (
               <strong>
-                {decision.title} · {option.label}
+                {decision.title} · {option.name}
               </strong>
             ) : overview ? (
               <strong>{m.overview}</strong>
@@ -665,7 +683,7 @@ function Workspace({
                         )
                       }
                       options={decision.options.map((item) => ({
-                        label: item.label,
+                        label: item.name,
                         value: item.id,
                       }))}
                       value={option.id}
@@ -815,7 +833,7 @@ function Workspace({
                       <Button key={row.key} onClick={() => navigate(row)} variant="quiet">
                         {row.decision.title +
                           ' · ' +
-                          (row.selected?.label ?? m.defaultOption(row.decision.options[0].label))}
+                          (row.selected?.name ?? m.defaultOption(row.decision.options[0].name))}
                       </Button>
                     ))}
                   </div>
@@ -823,7 +841,9 @@ function Workspace({
                   <>
                     <div className="mock-caption">
                       <strong>{decision.task}</strong>
-                      <span>{option.description}</span>
+                      {decision.options.length === 1 && <span>{option.name}</span>}
+                      {option.description && <span>{option.description}</span>}
+                      {recommendation(current)}
                     </div>
                     <div className="mock-tools">
                       {pick(current, option)}

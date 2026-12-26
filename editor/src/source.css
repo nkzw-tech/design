@@ -31,8 +31,12 @@
   font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
   letter-spacing: normal;
   overflow: auto;
-  overscroll-behavior: contain;
+  overscroll-behavior-x: contain;
   -webkit-font-smoothing: antialiased;
+}
+/* A plain editor can grow with its content inside a scrolling document. */
+.nkzw-markdown-source-editor[data-variant='embedded'] .cm-scroller {
+  overscroll-behavior-y: contain;
 }
 .nkzw-markdown-source-editor .cm-scroller .cm-content {
   --nkzw-source-margin: max(var(--nkzw-space-16, 16px), 50% - min(32ch, 320px));
@@ -44,10 +48,6 @@
 }
 .nkzw-markdown-source-editor .cm-content .cm-line {
   padding: 0;
-}
-.nkzw-markdown-source-editor .cm-content ::selection,
-.nkzw-markdown-source-editor .cm-content::selection {
-  background: color-mix(in srgb, var(--nkzw-source-caret, var(--nkzw-accent)) 22%, transparent);
 }
 .nkzw-markdown-source-editor .cm-placeholder,
 .nkzw-markdown-source-editor .nkzw-md-muted {

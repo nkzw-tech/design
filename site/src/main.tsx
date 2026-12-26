@@ -3,6 +3,7 @@ import { GearIcon } from '@phosphor-icons/react/Gear';
 import {
   useState,
   useEffect,
+  useLayoutEffect,
   useSyncExternalStore,
   type ComponentType,
   type ReactNode,
@@ -46,8 +47,13 @@ export default function Library({
     subscribe,
     // Void can mount the library before committing the destination to history.
     () => (destinationHash ?? location.hash).slice(1),
-    () => '',
+    () => null,
   );
+  useLayoutEffect(() => {
+    if (hash !== null) {
+      document.documentElement.classList.remove('opening-component');
+    }
+  }, [hash]);
   const route =
     hash === 'markdown-source' || hash === 'markdown-editor'
       ? 'text-editing'

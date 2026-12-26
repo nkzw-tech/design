@@ -1,0 +1,82 @@
+@layer nkzw {
+  .nkzw-path {
+    display: block;
+    position: relative;
+    min-width: 0;
+    width: 100%;
+    font: 400 13px/2 var(--nkzw-mono);
+    font-variant-ligatures: none;
+    letter-spacing: 0;
+    white-space: pre;
+    color: var(--nkzw-muted);
+    outline-offset: 2px;
+    border-radius: var(--nkzw-radius);
+  }
+  .nkzw-path:focus-visible {
+    outline: 2px solid var(--nkzw-focus);
+  }
+  .nkzw-path-unit,
+  .nkzw-path-announcement {
+    position: absolute;
+    width: 1ch;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(100%);
+    pointer-events: none;
+  }
+  .nkzw-path-line,
+  .nkzw-path-part {
+    display: flex;
+    align-items: center;
+    height: 2em;
+    color: color-mix(in srgb, var(--nkzw-muted) 65%, transparent);
+  }
+  .nkzw-path-line {
+    overflow: hidden;
+  }
+  .nkzw-path-part {
+    flex: none;
+    cursor: default;
+    touch-action: manipulation;
+  }
+  .nkzw-path-name {
+    color: var(--nkzw-muted);
+    overflow: hidden;
+    line-height: 1.7;
+  }
+  .nkzw-path-part:last-child .nkzw-path-name {
+    color: var(--nkzw-text);
+    font-weight: 600;
+  }
+  .nkzw-path-part[data-nkzw-active] .nkzw-path-name {
+    background: var(--nkzw-selected);
+    color: var(--nkzw-accent);
+    border-radius: calc(12px * var(--nkzw-radius-scale));
+  }
+  .nkzw-path-peek {
+    position: absolute;
+    bottom: calc(100% + var(--nkzw-space-4));
+    left: 0;
+    background: var(--nkzw-surface);
+    color: var(--nkzw-accent);
+    border: 1px solid var(--nkzw-border);
+    border-radius: var(--nkzw-radius);
+    max-width: 100%;
+    box-sizing: border-box;
+    padding: var(--nkzw-space-4) var(--nkzw-space-8);
+    line-height: 1.6;
+    pointer-events: none;
+    z-index: 2;
+    box-shadow: var(--nkzw-shadow-popup);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    font-weight: 600;
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    .nkzw-path[data-nkzw-revealing] .nkzw-path-name {
+      transition:
+        width var(--nkzw-duration-fast) var(--nkzw-ease-enter),
+        color var(--nkzw-duration-instant);
+    }
+  }
+}

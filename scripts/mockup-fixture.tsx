@@ -33,7 +33,11 @@ createRoot(document.getElementById('root')!).render(
           { id: 'rows', label: 'Rows' },
           { id: 'cards', label: 'Cards' },
         ],
-        revision: 'first',
+        recommendation: {
+          option: 'cards',
+          reason: 'Cover art makes a familiar book easier to spot.',
+        },
+        revision: document.body.dataset.revision ?? 'first',
         task: 'Find a book.',
         title,
       })),

@@ -20,6 +20,7 @@ import {
   Notification,
   NumberInput,
   holoVariants,
+  shapes,
   shimmerVariants,
   Page,
   ProjectCard,
@@ -72,7 +73,8 @@ import { profile } from '../examples/avatar.js';
 import { Loading } from '../examples/Loading.js';
 import { additions } from './additions.js';
 import { data, Tags } from './demos/Tags.js';
-import { example, pick, type ComponentName } from './example.js';
+import { example, pick, scrub, type ComponentName } from './example.js';
+import { ChoiceStrip, MenuChoice } from './Gallery.js';
 import { MarkdownSource } from './MarkdownSource.js';
 
 const reactions = { approved: '✅', idea: '💡', launch: '🚀', thanks: '🙌' };
@@ -93,7 +95,7 @@ function EmojiDemo({
         disabled={disabled}
         emoji={custom ? reactions : undefined}
         iconOnly={iconOnly}
-        label="Add reaction"
+        label={custom ? 'React to review' : 'Add reaction'}
       />
       <output aria-label="Reaction">{reaction}</output>
     </div>
@@ -198,14 +200,15 @@ function DialogDemo(
     asyncAction: boolean;
     confirmLabel: string;
     tone: 'default' | 'success' | 'danger';
+    trigger?: string;
   },
 ) {
   const [open, setOpen] = useState(false);
   const [count, confirm] = useState(0);
-  const { asyncAction, tone, ...dialog } = props;
+  const { asyncAction, tone, trigger, ...dialog } = props;
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open dialog</Button>
+      <Button onClick={() => setOpen(true)}>{trigger ?? 'Open dialog'}</Button>
       {count > 0 && (
         <output>
           Confirmed {count} {count === 1 ? 'time' : 'times'}
@@ -263,16 +266,21 @@ function NotificationDemo({
 function CommandsDemo({
   descriptions,
   shortcuts,
+  trigger,
   ...props
 }: Pick<CommandPaletteProps<string>, 'placeholder' | 'empty' | 'shortcut'> & {
   descriptions: boolean;
   shortcuts: boolean;
+  trigger?: string;
 }) {
   const [open, setOpen] = useState(false);
   const [selected, setSelected] = useState('');
   return (
     <>
-      <Button onClick={() => setOpen(true)}>Open commands{props.shortcut && <kbd>⌘ K</kbd>}</Button>
+      <Button onClick={() => setOpen(true)}>
+        {trigger ?? 'Open commands'}
+        {props.shortcut && <kbd>⌘ K</kbd>}
+      </Button>
       {selected && <output>{selected}</output>}
       <CommandPalette
         {...props}
@@ -291,14 +299,12 @@ function CommandsDemo({
 function Preferences({
   icons,
   inDialog,
-  label,
   onChange,
   section,
   showReset,
 }: {
   icons: boolean;
   inDialog: boolean;
-  label: string;
   onChange: (value: string) => void;
   section: string;
   showReset: boolean;
@@ -332,7 +338,7 @@ function Preferences({
           </Button>
         ) : null
       }
-      label={label}
+      label="Settings"
       onChange={onChange}
       sections={[
         { icon: icons && <GearIcon size={16} />, label: 'General', value: 'general' },
@@ -402,27 +408,31 @@ function PageDemo({ width }: { width: 'wide' | 'standard' | 'reading' }) {
   );
 }
 
-const gapChoices = (initial: (typeof gaps)[number]) =>
-  pick(initial, ...gaps.filter((gap) => gap !== initial));
+const gapControl = (initial: (typeof gaps)[number]) => ({
+  initial,
+  range: { max: Math.max(...gaps), step: 4, unit: 'px' },
+});
 const grid = {
   columns: pick('auto', 1, 2, 3, 4),
-  gap: gapChoices(spacing.grid),
+  gap: gapControl(spacing.grid),
 };
 function Tiles({
   cards,
   columns,
   gap,
+  items = ['Design', 'Engineering', 'Research', 'Writing'],
 }: {
   cards?: boolean;
   columns: GridProps['columns'] | 'auto';
   gap: GridProps['gap'];
+  items?: Array<string>;
 }) {
   const Container = cards ? CardGrid : Grid;
   const Tile = cards ? Card : Box;
   return (
     <LayoutPreview>
       <Container columns={columns === 'auto' ? undefined : columns} gap={gap}>
-        {['Design', 'Engineering', 'Research', 'Writing'].map((item) => (
+        {items.map((item) => (
           <Tile key={item}>{item}</Tile>
         ))}
       </Container>
@@ -439,10 +449,36 @@ function StableDemo({ children, reserve }: { children: string; reserve: string }
   );
 }
 
-const gridVariants = [
-  ['Two columns', { columns: 2, gap: 12 }],
-  ['Four columns', { columns: 4, gap: 24 }],
-] as const;
+function gridVariants(cards = false) {
+  return [
+    [
+      'Two columns',
+      () => (
+        <Tiles
+          cards={cards}
+          columns={2}
+          gap={12}
+          items={
+            cards
+              ? ['Photos', 'Albums', 'Favorites', 'Archive']
+              : ['Design', 'Engineering', 'Research', 'Writing']
+          }
+        />
+      ),
+    ],
+    [
+      'Four columns',
+      () => (
+        <Tiles
+          cards={cards}
+          columns={4}
+          gap={24}
+          items={cards ? ['Sky', 'Sea', 'Sun', 'Ice'] : ['XS', 'S', 'M', 'L']}
+        />
+      ),
+    ],
+  ] as const;
+}
 
 // The sidebar, All index and packaged docs follow this order. Start with the page
 // structure, keep related controls together and lead with the strongest examples among peers.
@@ -460,20 +496,39 @@ const examples = [
           ['Reading', { width: 'reading' }],
         ],
       ),
-      example(
-        'Box',
-        { as: pick('div', 'aside', 'article', 'section'), children: 'Reading list' },
-        (props) => <Box {...props} />,
+      example('Box', { children: 'Reading list' }, (props) => <Box {...props} />, [
         [
-          ['Section', { as: 'section' }],
-          ['Article', { as: 'article', children: 'Release notes' }],
-          ['Aside', { as: 'aside', children: 'Related links' }],
+          'Summary',
+          () => (
+            <Box as="section">
+              <strong>Reading list</strong>
+              <div className="nkzw-hint">5 unread articles</div>
+            </Box>
+          ),
         ],
-      ),
-      example('Grid', grid, (props) => <Tiles {...props} />, gridVariants),
+        [
+          'Account',
+          () => (
+            <Box as="article" className="nkzw-row">
+              <Avatar {...profile} />
+              <strong>{profile.name}</strong>
+            </Box>
+          ),
+        ],
+        [
+          'Related links',
+          () => (
+            <Box as="aside" className="nkzw-stack">
+              <a href="#card">Cards</a>
+              <a href="#grid">Grid</a>
+            </Box>
+          ),
+        ],
+      ]),
+      example('Grid', grid, (props) => <Tiles {...props} />, gridVariants()),
       example(
         'Stack',
-        { alignCenter: true, between: false, gap: gapChoices(spacing.controls), wrap: true },
+        { alignCenter: true, between: false, gap: gapControl(spacing.controls), wrap: true },
         (props) => (
           <Stack {...props}>
             <Avatar {...profile} />
@@ -483,15 +538,23 @@ const examples = [
         ),
         [
           ['Compact', {}],
-          ['Space between', { between: true, gap: 16 }],
+          [
+            'Space between',
+            () => (
+              <Stack alignCenter between gap={16}>
+                <strong>Pull requests</strong>
+                <Badge tone="success">3 merged</Badge>
+              </Stack>
+            ),
+          ],
         ],
       ),
       example(
         'VStack',
         {
           alignCenter: false,
-          gap: gapChoices(spacing.stack),
-          padding: gapChoices(0),
+          gap: gapControl(spacing.stack),
+          padding: gapControl(0),
           reverse: false,
         },
         (props) => (
@@ -503,8 +566,26 @@ const examples = [
         ),
         [
           ['Stretched', {}],
-          ['Centered', { alignCenter: true, gap: 8 }],
-          ['Reversed', { gap: 4, reverse: true }],
+          [
+            'Centered',
+            () => (
+              <VStack alignCenter gap={8}>
+                <Avatar {...profile} />
+                <strong>{profile.name}</strong>
+                <Badge>Owner</Badge>
+              </VStack>
+            ),
+          ],
+          [
+            'Reversed',
+            () => (
+              <VStack gap={4} reverse>
+                <Box>Draft created</Box>
+                <Box>Changes requested</Box>
+                <Box>Approved</Box>
+              </VStack>
+            ),
+          ],
         ],
       ),
       additions.Header,
@@ -519,6 +600,7 @@ const examples = [
       additions.Tabs,
       additions.TabList,
       additions.Breadcrumbs,
+      additions.Path,
       additions.Disclosure,
       additions.Pagination,
       example(
@@ -526,7 +608,6 @@ const examples = [
         {
           icons: true,
           inDialog: false,
-          label: 'Settings',
           section: pick('general', 'notifications'),
           showReset: true,
         },
@@ -537,12 +618,11 @@ const examples = [
           />
         ),
         [
-          ['With icons', { label: 'Settings with icons', showReset: false }],
+          ['With icons', { showReset: false }],
           [
             'Text only',
             {
               icons: false,
-              label: 'Notification settings',
               section: 'notifications',
               showReset: false,
             },
@@ -565,7 +645,7 @@ const examples = [
           ['Lift', { children: 'Saved articles', motion: 'lift' }],
         ],
       ),
-      example('CardGrid', grid, (props) => <Tiles {...props} cards />, gridVariants),
+      example('CardGrid', grid, (props) => <Tiles {...props} cards />, gridVariants(true)),
       example(
         'ProjectCard',
         {
@@ -574,7 +654,6 @@ const examples = [
           motion: pick('lift', 'none', 'subtle', 'playful'),
           surface,
           title: 'Palette',
-          titleAs: pick('h2', 'h3', 'h4', 'h5', 'h6'),
         },
         ({ icon, ...props }) => (
           <ProjectCard
@@ -650,14 +729,20 @@ const examples = [
           children: 'Copy',
           iconOnly: false,
           size: pick('medium', 'small', 'large'),
-          text: 'vp add @nkzw/design',
           variant: pick('primary', 'quiet'),
         },
-        (props) => <CopyButton {...props} />,
+        (props) => <CopyButton {...props} text="vp add @nkzw/design" />,
         [
           ['With label', {}],
           ['Icon only', { iconOnly: true }],
-          ['Quiet', { variant: 'quiet' }],
+          [
+            'Quiet',
+            () => (
+              <CopyButton text="https://design.nakazawa.tech" variant="quiet">
+                Copy link
+              </CopyButton>
+            ),
+          ],
         ],
       ),
       additions.Toolbar,
@@ -670,7 +755,12 @@ const examples = [
           shortcut: false,
           shortcuts: true,
         },
-        (props) => <CommandsDemo {...props} />,
+        (props, _, live) => (
+          <CommandsDemo
+            {...props}
+            trigger={live ? undefined : props.descriptions ? 'Find an action' : 'Quick commands'}
+          />
+        ),
         [
           ['With shortcuts', { shortcut: false }],
           ['Labels only', { descriptions: false, shortcut: false, shortcuts: false }],
@@ -702,12 +792,9 @@ const examples = [
           label: 'Display name',
           labelAlign,
           layout,
-          required: false,
         },
-        ({ required, ...props }) => (
-          <Field {...props}>
-            {(input) => <TextField {...input} defaultValue="Hana Ito" required={required} />}
-          </Field>
+        (props) => (
+          <Field {...props}>{(input) => <TextField {...input} defaultValue="Hana Ito" />}</Field>
         ),
         [
           ['Description', {}],
@@ -729,7 +816,19 @@ const examples = [
         ),
         [
           ['Stacked', {}],
-          ['Inline', { layout: 'inline' }],
+          [
+            'Inline',
+            () => (
+              <Fieldset legend="Project">
+                <Field label="Slug" layout="inline">
+                  {(props) => <TextField {...props} defaultValue="studio" />}
+                </Field>
+                <Field label="Name" layout="inline">
+                  {(input) => <TextField {...input} defaultValue="Studio" />}
+                </Field>
+              </Fieldset>
+            ),
+          ],
         ],
       ),
       example(
@@ -744,8 +843,8 @@ const examples = [
         (props) => <TextField {...props} aria-label="Project name" />,
         [
           ['Outline', {}],
-          ['Filled', { variant: 'filled' }],
-          ['Inset', { variant: 'inset' }],
+          ['Filled', { placeholder: 'you@example.com', type: 'email', variant: 'filled' }],
+          ['Inset', { placeholder: 'Search files…', type: 'search', variant: 'inset' }],
         ],
       ),
       example(
@@ -755,13 +854,16 @@ const examples = [
           disabled,
           placeholder: 'Leave a comment…',
           readOnly: false,
-          rows: pick(4, 2, 6, 8),
+          rows: scrub(4, { max: 8, min: 2 }),
           variant,
         },
         (props) => <Textarea {...props} aria-label="Comment" />,
         [
           ['Auto-grow', {}],
-          ['Fixed height', { autoGrow: false }],
+          [
+            'Fixed height',
+            { autoGrow: false, placeholder: 'Project description…', rows: 3, variant: 'filled' },
+          ],
         ],
       ),
       example(
@@ -772,7 +874,7 @@ const examples = [
           placeholder: '100',
           readOnly: false,
           signed: false,
-          size: pick(3, 5, 8),
+          size: scrub(3, { max: 8, min: 3 }),
           variant,
         },
         (props) => <NumberInput {...props} aria-label="Quantity" />,
@@ -786,14 +888,14 @@ const examples = [
       additions.FileUpload,
       additions.ValidationSummary,
     ],
-    title: 'Fields & forms',
+    title: 'Form fields',
   },
   {
     Icon: ListChecksIcon,
     items: [
       example(
         'Checkbox',
-        { checked: true, disabled, label: 'Include comments', required: false },
+        { checked: true, disabled, label: 'Include comments' },
         (props, set) => <Checkbox {...props} onChange={(v) => set('checked', v)} />,
         [
           ['Checked', {}],
@@ -803,9 +905,16 @@ const examples = [
       ),
       example(
         'Switch',
-        { asyncAction: false, checked: true, disabled, label: 'Wrap long lines' },
-        ({ asyncAction, ...props }, set) =>
-          asyncAction ? (
+        {
+          asyncAction: false,
+          checked: true,
+          disabled,
+          label: 'Wrap long lines',
+          shape: pick('inherit', ...shapes),
+        },
+        ({ asyncAction, shape, ...rest }, set) => {
+          const props = { ...rest, shape: shape === 'inherit' ? undefined : shape };
+          return asyncAction ? (
             <Switch
               {...props}
               action={async (checked) => {
@@ -815,11 +924,14 @@ const examples = [
             />
           ) : (
             <Switch {...props} onChange={(v) => set('checked', v)} />
-          ),
+          );
+        },
         [
           ['On', {}],
           ['Off', { checked: false, label: 'Show line numbers' }],
           ['Disabled', { disabled: true, label: 'Auto save' }],
+          ['Rounded', { label: 'Show guides', shape: 'rounded' }],
+          ['Rectangular', { label: 'Show grid', shape: 'rectangular' }],
         ],
       ),
       additions.RadioGroup,
@@ -840,12 +952,21 @@ const examples = [
           />
         ),
         [
-          ['Inset', {}],
-          ['Bordered', { value: 'Day', variant: 'bordered' }],
-          ['Accent', { value: 'Month', variant: 'accent' }],
+          ['Inset', () => <ChoiceStrip items={['Metric', 'Imperial']} label="Units" />],
+          [
+            'Bordered',
+            () => <ChoiceStrip items={['List', 'Grid']} label="View" variant="bordered" />,
+          ],
+          [
+            'Accent',
+            () => (
+              <ChoiceStrip items={['Low', 'High', 'Urgent']} label="Priority" variant="accent" />
+            ),
+          ],
           ['Wide', { wide: true }],
         ],
       ),
+      additions.AdaptiveSelect,
       example(
         'Select',
         {
@@ -866,8 +987,22 @@ const examples = [
         ),
         [
           ['Outline', {}],
-          ['Filled', { value: 'Week', variant: 'filled' }],
-          ['Quiet', { value: 'Month', variant: 'quiet' }],
+          [
+            'Filled',
+            () => (
+              <MenuChoice items={['PNG', 'JPEG', 'WebP']} label="Image format" variant="filled" />
+            ),
+          ],
+          [
+            'Quiet',
+            () => (
+              <MenuChoice
+                items={['Newest first', 'Oldest first']}
+                label="Sort order"
+                variant="quiet"
+              />
+            ),
+          ],
         ],
       ),
       additions.MultiSelect,
@@ -882,8 +1017,28 @@ const examples = [
         (props) => <Tags {...props} label="Topics" />,
         [
           ['Soft', {}],
-          ['Outline', { variant: 'outline' }],
-          ['Color', { variant: 'color' }],
+          [
+            'Outline',
+            () => (
+              <Tags
+                initial={['Web']}
+                label="Categories"
+                placeholder="Add category…"
+                variant="outline"
+              />
+            ),
+          ],
+          [
+            'Color',
+            () => (
+              <Tags
+                initial={['Icons', 'Testing']}
+                label="Skills"
+                placeholder="Add skill…"
+                variant="color"
+              />
+            ),
+          ],
         ],
       ),
     ],
@@ -914,9 +1069,9 @@ const examples = [
         ),
         [
           ['Outline', {}],
-          ['Filled', { variant: 'filled' }],
-          ['Inset', { icon: false, variant: 'inset' }],
-          ['Quiet', { icon: false, variant: 'quiet' }],
+          ['Filled', { placeholder: 'Assign a reviewer…', variant: 'filled' }],
+          ['Inset', { icon: false, placeholder: 'Invite someone…', variant: 'inset' }],
+          ['Quiet', { icon: false, placeholder: 'Add teammate…', variant: 'quiet' }],
         ],
       ),
     ],
@@ -945,7 +1100,9 @@ const examples = [
           title: 'Archive project?',
           tone,
         },
-        (props) => <DialogDemo {...props} />,
+        (props, _, live) => (
+          <DialogDemo {...props} trigger={live ? undefined : props.confirmLabel + '…'} />
+        ),
         [
           [
             'Small',
@@ -983,7 +1140,7 @@ const examples = [
         ({ shortcuts, ...props }) => <MenuDemo {...props} shortcuts={shortcuts} />,
         [
           ['Text only', { shortcuts: false }],
-          ['With icons', { icons: true, shortcuts: false }],
+          ['With icons', { icons: true, label: 'Files', shortcuts: false }],
           ['With shortcuts', { label: 'Project' }],
           ['End aligned', { align: 'end', label: 'More' }],
         ],
@@ -993,22 +1150,27 @@ const examples = [
         'Tooltip',
         {
           content: 'Duplicate',
-          delay: pick(400, 0, 200, 800),
+          delay: scrub(400, { max: 800, step: 25, unit: ' ms' }),
           description: '',
           shortcut: '⌘ D',
           side: pick('top', 'right', 'bottom', 'left'),
         },
-        (props) => (
+        (props, _, live) => (
           <Tooltip {...props}>
-            <Button>Duplicate</Button>
+            <Button>{live ? 'Duplicate' : props.content}</Button>
           </Tooltip>
         ),
         [
-          ['Label', { shortcut: '' }],
+          ['Label', { content: 'Refresh', shortcut: '' }],
           ['Shortcut', { side: 'bottom' }],
           [
             'Description',
-            { delay: 0, description: 'Create a copy of this project.', shortcut: '' },
+            {
+              content: 'Archive',
+              delay: 0,
+              description: 'Move this project out of the active list.',
+              shortcut: '',
+            },
           ],
         ],
       ),
@@ -1130,7 +1292,6 @@ const examples = [
           ligatures: true,
           placeholder: 'Write a note…',
           readOnly: false,
-          spellCheck: true,
           toolbar: true,
           variant: pick('embedded', 'plain'),
           view: pick('Document', 'Markdown'),
@@ -1175,8 +1336,8 @@ const examples = [
         ),
         [
           ['Squircle', {}],
-          ['Circle', { size: 'large', variant: 'circle' }],
-          ['Color', { variant: 'color' }],
+          ['Circle', { name: 'Jun Park', size: 'large', variant: 'circle' }],
+          ['Color', { name: 'Hana Ito', variant: 'color' }],
         ],
       ),
       additions.ComparisonLens,
@@ -1252,8 +1413,8 @@ const examples = [
           ),
         [
           ['Silver', {}],
-          ['Pearl', { variant: 'pearl' }],
-          ['Pulse', { variant: 'pulse' }],
+          ['Pearl', { example: 'card', variant: 'pearl' }],
+          ['Pulse', { example: 'form', variant: 'pulse' }],
         ],
       ),
       additions.GenerativeMark,

@@ -18,7 +18,7 @@ Keep behavior in unstyled controls and styling in Apollo. Keep app setup in the 
 
 Use `nkzw` consistently for design system names. Prefix CSS classes with `nkzw-`, custom properties with `--nkzw-` and namespaced attributes with `data-nkzw-`. Use `dataset.nkzwAccent` for `data-nkzw-accent` and keep `data-nkzw` as the theme root. Preserve third-party names. Keep [tokens.css](design/src/tokens.css) and its imports free of component styles, font loading and layout rules. Inherit [Apollo’s corner settings](docs/guide.md#size-and-corners). Scale custom radii with `--nkzw-radius-scale` and check rounded and rectangular shapes.
 
-Expose every reviewed variant through the public API when changing a default. Add a working example in `site/src/catalog.tsx` for each public Apollo component. Import through the public package exports, show meaningful props and keep the example, code and API in sync. Center fixed-size previews and top-align changing content in a stable frame.
+Expose every reviewed variant through the public API when changing a default. Add a working example in `site/src/catalog.tsx` for each public Apollo component. Import through the public package exports, show meaningful props and keep the example, code and API in sync. Center fixed-size previews and top-align changing content in a stable frame. Put exposed text on an Apollo `Box` in the gallery and live preview. Register it in `textPreviews` unless the example already provides its own surface.
 
 Keep examples self-contained. Exclude private project names, assets, review notes and site code from the package. Keep shared guidance in `design/skills/design` and link to it from specialized skills. All skill references must resolve after installation.
 

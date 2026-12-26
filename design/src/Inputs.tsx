@@ -1,5 +1,4 @@
 import { FileIcon } from '@phosphor-icons/react/File';
-import { UploadSimpleIcon } from '@phosphor-icons/react/UploadSimple';
 import { XIcon } from '@phosphor-icons/react/X';
 import { useImperativeHandle, useRef, useState, useId, type ReactNode, type Ref } from 'react';
 import { Checkbox, Fieldset, Field } from './Forms.js';
@@ -181,13 +180,12 @@ export function SearchField({
   );
 }
 
-export type SliderProps = {
+export type RangeProps = {
   disabled?: boolean;
   inline?: boolean;
   label: string;
   max?: number;
   min?: number;
-  numberField?: boolean;
   onChange: (value: number) => void;
   step?: number;
   unit?: string;
@@ -207,18 +205,19 @@ function snap(value: number, min: number, max: number, step: number) {
   return Number((min + index * step).toPrecision(14));
 }
 
-export function Slider({
+export function SliderControl({
+  children,
   disabled,
   inline,
   label,
   max = 100,
   min = 0,
-  numberField = true,
+  numberField,
   onChange,
   step = 1,
   unit = '',
   value,
-}: SliderProps) {
+}: RangeProps & { children?: ReactNode; numberField?: boolean }) {
   const m = useMessages();
 
   const [draft, setDraft] = useState<string | null>(null);
@@ -289,10 +288,12 @@ export function Slider({
             {unit}
           </span>
         ) : (
-          <output htmlFor={id}>
-            {value}
-            {unit}
-          </output>
+          (children ?? (
+            <output htmlFor={id}>
+              {value}
+              {unit}
+            </output>
+          ))
         )}
       </div>
       {range}
@@ -394,7 +395,6 @@ export function FileUpload({
 
   const [dragging, setDragging] = useState(false);
   const picker = useRef<HTMLInputElement>(null);
-  const Icon = file ? FileIcon : UploadSimpleIcon;
   return (
     <div
       aria-busy={pending || undefined}
@@ -429,7 +429,21 @@ export function FileUpload({
       }}
     >
       <span className="nkzw-file-icon">
-        <Icon aria-hidden size={26} weight="duotone" />
+        {file ? (
+          <FileIcon aria-hidden size={26} weight="duotone" />
+        ) : (
+          <svg aria-hidden height="26" viewBox="0 0 26 26" width="26">
+            <rect fill="currentColor" height="18" opacity="0.2" rx="2" width="18" x="4" y="3" />
+            <path
+              d="M4 15v6h18v-6M9 10l4-4 4 4M13 6v11"
+              fill="none"
+              stroke="currentColor"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth="1.65"
+            />
+          </svg>
+        )}
       </span>
       <div className="nkzw-file-info" role="status">
         <strong title={file?.name}>{file?.name ?? label}</strong>

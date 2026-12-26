@@ -53,7 +53,7 @@ export const MarkdownImage = Image.configure({ allowBase64: true, inline: true }
 const baseExtensions = [
   StarterKit.configure({
     codeBlock: false,
-    link: { openOnClick: false },
+    link: { linkOnPaste: false, openOnClick: false },
     trailingNode: false,
     underline: false,
   }).extend({

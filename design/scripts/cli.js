@@ -38,6 +38,9 @@ pnpx @nkzw/design setup [--project existing|new] [--accent color] [--shape shape
 pnpx @nkzw/design uninstall [--agent <name>]
   Remove unchanged skills installed by this package.
 
+pnpx @nkzw/design mockup <review.html> [--port <number>]
+  Serve one local review and save feedback beside it as <review>.decisions.json.
+
 pnpx @nkzw/design report <body.html> [title] [theme] [accent] [shape]
   Write a standalone report to stdout.`;
 
@@ -185,6 +188,9 @@ try {
     await configure(args);
   } else if (command === 'install' || command === 'uninstall' || command === 'link') {
     setup(command, args);
+  } else if (command === 'mockup') {
+    const { serveMockup } = await import('./mockup.js');
+    await serveMockup(args);
   } else if (command === 'report' && args.length && args.length <= 5) {
     const { writeReport } = await import('./report.js');
     await writeReport(args);

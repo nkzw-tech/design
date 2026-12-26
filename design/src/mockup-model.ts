@@ -6,6 +6,7 @@ export type MockupDecision = {
   icon?: ReactNode;
   id: string;
   options: ReadonlyArray<MockupOption>;
+  recommendation?: { option: string; reason: string };
   revision: string;
   task: string;
   title: string;
@@ -35,6 +36,14 @@ export function validate(review: MockupReview) {
       throw Error('Use a stable revision ID for ' + decision.title);
     }
     checkIds(decision.options);
+    const { recommendation } = decision;
+    if (
+      recommendation !== undefined &&
+      (!decision.options.some((item) => item.id === recommendation.option) ||
+        !recommendation.reason?.trim())
+    ) {
+      throw Error('Recommend an existing option and give a reason for ' + decision.title);
+    }
   }
 }
 
@@ -85,13 +94,25 @@ export function readExport(review: MockupReview, raw: unknown) {
   return parseRecords(raw.records);
 }
 
+// Letters describe the current presentation. Saved reviews always use semantic IDs.
+function withLetter(option: MockupOption, index: number) {
+  let letter = '';
+  for (let n = index + 1; n > 0; n = Math.floor((n - 1) / 26)) {
+    letter = String.fromCharCode(65 + ((n - 1) % 26)) + letter;
+  }
+  return { ...option, letter, name: letter + ' · ' + option.label };
+}
+
 export function summarize(
   review: MockupReview,
   records: Records,
   m: Record<'changesRequested' | 'updated' | 'open', string> = templates,
 ) {
-  const rows = review.decisions.map((decision) => {
-    const { id, options, revision, title } = decision;
+  const rows = review.decisions.map((source) => {
+    const options = source.options.map(withLetter);
+    const decision = { ...source, options };
+    const { id, recommendation, revision, title } = decision;
+    const recommended = options.find((item) => item.id === recommendation?.option);
     const key = id + '/' + revision;
     const entry = records[key] ?? {};
     const selected = options.find((option) => option.id === entry.choice);
@@ -101,13 +122,18 @@ export function summarize(
     const prior = entry.choice && !selected ? entry : previous ? records[previous] : undefined;
     const status = entry.revise ? 'revise' : selected ? 'chosen' : prior ? 'updated' : 'open';
     const state =
-      selected?.label ?? (entry.revise ? m.changesRequested : prior ? m.updated : m.open);
+      selected?.name ?? (entry.revise ? m.changesRequested : prior ? m.updated : m.open);
     return {
       data: {
         choice: selected?.id ?? null,
         id,
         label: selected?.label ?? null,
+        letter: selected?.letter ?? null,
         note: entry.note ?? '',
+        recommendation:
+          recommended && recommendation
+            ? { ...recommendation, label: recommended.label, letter: recommended.letter }
+            : null,
         revision,
         status,
         title,

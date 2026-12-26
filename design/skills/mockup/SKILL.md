@@ -1,15 +1,39 @@
 ---
 name: mockup
-description: Build an interactive design review with @nkzw/design, compare usable alternatives side by side and collect explicit choices and notes. Use for mockups, component variants and product design decisions.
+description: Build an interactive design review with @nkzw/design, letter the alternatives and recommend one per decision. Use for mockups, component variants and follow-ups like “choices made” to implement the reviewer’s picks.
 ---
 
 Follow the [shared design defaults and installed reference](../design/SKILL.md). Start with what the reviewer needs to decide. For a single requested change, show that change directly. Avoid manufacturing options to fill a grid.
 
+## Label and recommend
+
+Give every variant a short, descriptive name. `MockupWorkspace` assigns A, B, C in option order, starting again for each decision. Keep that order stable within a revision. Use the same letter and name in chat, including when interpreting feedback like “A is good”. Resolve letters against the reviewed decision and revision. Keep semantic IDs for storage and URLs.
+
+For each decision, recommend one option by ID with a one-sentence reason tied to the reviewer’s task. Name the tradeoff that matters. If the evidence is genuinely tied, say what would break the tie. Keep recommendations separate from picks. Only the reviewer chooses.
+
+Check the installed workspace before building. If it lacks `recommendation`, prefix the option labels yourself and put “Recommended” and the reason in that option’s description. Check the rendered review for missing or doubled letters.
+
 ## Apply review feedback
 
-Before changing a design, open **Decisions** in the reviewer’s original browser and review URL, or read every decision in their JSON export. Read the notes on open items and change requests as well as chosen designs. **Review choices** only shows confirmed picks. For an updated decision, check previous notes in its preview.
+**Choose** saves a decision in the review. When the reviewer says “choices made”, “I made my picks” or “done” in response to the review, read the results and implement the approved choices locally. Do not ask for confirmation or require the word “implement”. If they ask only for a summary, another mockup or a pause, follow that instruction instead.
 
-Preserve requested wording exactly and verify it in the rendered result. Leave approvals and notes intact. If the original review is inaccessible, ask for **Copy decisions** or **Export JSON** before inferring preferences from an empty review.
+Read the matching `<name>.decisions.json` beside the review HTML first, even after the server stops. For other reviews, use the supplied export or the host’s decision store. Match the review ID, decision IDs, revisions and option IDs against the source. Read all notes and prior revisions in `records`. Preserve the reviewer’s wording and leave the file untouched.
+
+- Apply each current `status: "chosen"` decision with its notes, verify the result and share it for review.
+- Leave open or outdated decisions unresolved. Treat change requests as feedback to revise the mockup. Never infer approval from a preview, recommendation or previous revision.
+- Continue with independent approved choices. Ask only about missing or conflicting information that blocks the rest. If saved feedback is unavailable, request **Export JSON** or **Copy decisions**. Use the original browser’s **Decisions** panel only when asked.
+
+Choices alone do not authorize pushing, merging, publishing or deploying.
+
+## Serve a local review
+
+Default to a self-contained HTML file with one top-level `MockupWorkspace`. Omit `embedded` and `endpoint`. Run this command on the trusted build and give the reviewer the printed loopback link.
+
+```sh
+pnpx @nkzw/design mockup my-review.html
+```
+
+The first edit creates `my-review.decisions.json` beside the HTML. Keep both in a private working directory outside version control. Remember the absolute file path for follow-up. Use the same filenames when rebuilding and reload the served page. Add `--port` to reuse a link. Opening the file directly keeps feedback in that browser only. Test choices and failure cases on a disposable copy with a different filename.
 
 ## Build a fair comparison
 
@@ -47,6 +71,10 @@ const review: MockupReview = {
       revision: 'dates',
       title: 'Results',
       task: 'Find the newest article.',
+      recommendation: {
+        option: 'rows',
+        reason: 'Aligned dates make the newest article easier to spot.',
+      },
       options: [
         { id: 'rows', label: 'Rows' },
         { id: 'cards', label: 'Cards' },
@@ -66,6 +94,6 @@ Replace `Results` with the real preview. Use `decision` to select the task and `
 
 Offer **Combined preview** only when several decisions form a distinct flow the reviewer can try end to end. For example, let them browse a collection, open details and save an item using their chosen layouts. Pass `renderChoices` for that flow. Omit it when the regular preview already shows the combination or the decisions are unrelated.
 
-Use stable IDs containing letters, digits, hyphens or underscores. Change only the affected `revision` when the task or design changes. Preserve earlier notes. Save silently. Provide export on failure. Keep applying choices to the product a separate, explicit step.
+Use stable IDs containing letters, digits, hyphens or underscores. Change only the affected `revision` when the task or design changes. Preserve earlier notes. Save silently. Provide export on failure.
 
-Run the review locally. Try a thumbnail, switch options, choose one, add a note and reload. Verify the choice survives, untouched items remain open and exported decisions match the review. Verify an updated revision reopens only its own decision and a blocked save still allows export.
+Check the letters and recommendation in Overview and Preview. Choose a different option, add a note and reload. Verify the choice survives, untouched items remain open and exported decisions match the review. Verify an updated revision reopens only its own decision and a blocked save still allows export.

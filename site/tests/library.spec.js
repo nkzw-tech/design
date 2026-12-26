@@ -1,6 +1,6 @@
 import assert from 'node:assert/strict';
 import { expect } from 'playwright/test';
-import { test, openGuide, slugs } from './guide.js';
+import { test, openGuide, slugs, property, chooseProperty } from './guide.js';
 
 // Keep screenshots and call traces without snapshotting the multi-megabyte inline guide at every step.
 test.use({
@@ -228,7 +228,7 @@ test('library accent contrast in both appearances and persistence across preview
   await expect(palette.getByRole('menuitemradio', { name: 'Blue' })).toBeChecked();
   await page.keyboard.press('Escape');
   await palette.waitFor({ state: 'hidden' });
-  await props.getByLabel('Label', { exact: true }).fill('Keep my edits');
+  await props.getByLabel('Text', { exact: true }).fill('Keep my edits');
   const swatchBox = await swatch.boundingBox();
   await page.emulateMedia({ reducedMotion: 'reduce' });
   for (const colorScheme of ['light', 'dark']) {
@@ -238,36 +238,53 @@ test('library accent contrast in both appearances and persistence across preview
     for (const name of names) {
       await chooseAccent(name);
       assert.deepEqual(await swatch.boundingBox(), swatchBox);
-      const { accent, danger, fill, focus, muted, nav, selected, subtle, success, surface, text } =
-        await demo.evaluate((node) => {
-          const probe = document.createElement('span');
-          node.append(probe);
-          function color(name) {
-            probe.style.color = 'var(--nkzw-' + name + ')';
-            return getComputedStyle(probe).color;
-          }
-          const tokens = {
-            accent: color('accent'),
-            danger: color('danger'),
-            fill: color('accent-fill'),
-            focus: color('focus'),
-            muted: color('muted'),
-            nav: color('nav-selected'),
-            selected: color('selected'),
-            subtle: color('subtle'),
-            success: color('success'),
-            surface: color('surface'),
-            text: color('text'),
-          };
-          probe.remove();
-          return tokens;
-        });
+      const {
+        accent,
+        danger,
+        fill,
+        focus,
+        muted,
+        nav,
+        selected,
+        selection,
+        subtle,
+        success,
+        surface,
+        text,
+      } = await demo.evaluate((node) => {
+        const probe = document.createElement('span');
+        node.append(probe);
+        function color(name) {
+          probe.style.color = 'var(--nkzw-' + name + ')';
+          return getComputedStyle(probe).color;
+        }
+        const selection = getComputedStyle(probe, '::selection');
+        const tokens = {
+          accent: color('accent'),
+          danger: color('danger'),
+          fill: color('accent-fill'),
+          focus: color('focus'),
+          muted: color('muted'),
+          nav: color('nav-selected'),
+          selected: color('selected'),
+          selection: { background: selection.backgroundColor, text: selection.color },
+          subtle: color('subtle'),
+          success: color('success'),
+          surface: color('surface'),
+          text: color('text'),
+        };
+        probe.remove();
+        return tokens;
+      });
       if (name === 'Blue') {
         assert.equal(accent, rgb(light ? '#005ecd' : '#93beff'));
         assert.equal(fill, rgb(light ? '#0173f5' : '#79affe'));
       }
       assert.notEqual(accent, fill);
       assert.equal(focus, accent);
+      assert.equal(selection.text, text);
+      assert.ok(contrast(selection.text, selection.background) >= 4.5, name);
+      assert.ok(contrast(selection.background, surface) > contrast(nav, surface), name);
       colors.add(accent);
       const fills = await page
         .locator(
@@ -287,7 +304,7 @@ test('library accent contrast in both appearances and persistence across preview
     assert.equal(colors.size, 7);
   }
   await chooseAccent('Purple');
-  await expect(props.getByLabel('Label', { exact: true })).toHaveValue('Keep my edits');
+  await expect(props.getByLabel('Text', { exact: true })).toHaveValue('Keep my edits');
   assert.match(await code.textContent(), /data-nkzw-accent="purple"/);
   await page.locator('.catalog-nav').getByRole('button', { name: 'Navigation' }).click();
   await go('settings');
@@ -348,8 +365,10 @@ test('library appearance, density and shape across settings and client navigatio
   assert.deepEqual(await previewLayout(), settingsLayout);
   await checkNavigation(demo);
   await demo.getByRole('switch', { name: 'Email updates' }).check();
-  await expect(props.getByLabel('Section')).toHaveValue('notifications');
-  await props.getByLabel('Section').selectOption('general');
+  await expect(
+    property(props, 'Section').getByRole('radio', { name: 'Notifications' }),
+  ).toBeChecked();
+  await chooseProperty(props, 'Section', 'general');
   await expect(demo.getByLabel('Workspace')).toHaveValue('Studio');
   await props.getByLabel('In dialog').check();
   await button('Open settings').click();
@@ -428,6 +447,19 @@ test('library appearance, density and shape across settings and client navigatio
   await button('Clear search').click();
   assert.deepEqual(await links.evaluateAll(hrefs), navigationLinks);
   assert.ok(await finder.evaluate((node) => document.activeElement === node));
+  for (const [term, title] of [
+    ['accordion', 'Disclosure'],
+    ['load more', 'Pagination'],
+    ['links', 'Breadcrumbs'],
+    ['range picker', 'Date picker'],
+    ['fallback', 'Image'],
+    ['divider', 'Page header'],
+    ['sidebar', 'Side sheet'],
+    ['number field', 'Slider'],
+  ]) {
+    await finder.fill(term);
+    await expect(links).toHaveText([title]);
+  }
   for (const term of ['rich text', 'markdown source', 'text editing']) {
     await finder.fill(term);
     assert.deepEqual(await links.allTextContents(), ['Text editing']);
@@ -473,7 +505,7 @@ test('library appearance, density and shape across settings and client navigatio
   const glyph = demo.locator('.nkzw-search-input > svg');
   await expect(icon).toBeChecked();
   for (const variant of ['outline', 'filled', 'inset', 'quiet']) {
-    await props.getByLabel('Variant').selectOption(variant);
+    await chooseProperty(props, 'Variant', variant);
     await icon.check();
     await expect(glyph).toHaveCount(1);
     await icon.uncheck();
@@ -515,7 +547,7 @@ test('library appearance, density and shape across settings and client navigatio
   await expect(toggle).not.toBeChecked();
   await demo.locator('[aria-busy=true]').waitFor({ state: 'hidden' });
   await expect(props.getByLabel('Checked')).not.toBeChecked();
-  await props.getByLabel('Label').fill('Use spaces');
+  await props.getByLabel('Text', { exact: true }).fill('Use spaces');
   await demo.getByRole('switch', { name: 'Use spaces' }).waitFor();
   await code.waitFor();
   assert.match(await code.textContent(), /action=\{async next/);

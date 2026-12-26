@@ -128,6 +128,22 @@ const interaction = (type: string): Array<Row> => [
   disabled,
 ];
 export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
+  AdaptiveSelect: [
+    ['label', 'string · required', 'Name the choice for the group and menu.'],
+    [
+      'options',
+      '{ label: string, value: string, disabled?: boolean }[]',
+      'List the most useful shortcuts first.',
+    ],
+    ...selection,
+    [
+      'overflow',
+      'promote | order | menu',
+      'Promote the selection into the last slot, keep shortcuts in order, or switch the whole row to a menu.',
+    ],
+    ['maxSegments', 'number', 'Use a single menu when the list exceeds this many options.'],
+    ['wide', 'boolean · default false', 'Fill the available width.'],
+  ],
   AnimatedNumber: [
     ['value', 'number', 'Shows the first value immediately and animates subsequent changes.'],
     [
@@ -419,11 +435,9 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       '{ label, value, shortcut?, icon?, tone?, disabled? }[] · required',
       'Shortcuts are display hints.',
     ],
-    [
-      'action',
-      'Action<T> · required',
-      'Receives the chosen value and locks the trigger while pending.',
-    ],
+    ['action', 'Action<T>', 'Receives the chosen value and locks the trigger while pending.'],
+    ['value', 'string', 'Turn the items into a radio group with this selection.'],
+    ['onChange', '(value: T) => void', 'Use with value instead of action to select immediately.'],
     ['align', 'start | center | end', 'Position relative to the trigger.'],
     disabled,
   ],
@@ -804,14 +818,39 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Pagination: [
     ['page, pages', 'number', 'Current page and total pages, starting at one.'],
+    [
+      'scrubbable',
+      'boolean',
+      'Drag, type or use arrow keys to change the current page. Set false for a plain counter.',
+    ],
     ['label', 'string', 'Accessible name for the navigation.'],
     ['href', '(page: number) => string', 'Provide native links for addressable pages.'],
     [
       'onChange, action',
       'Action<number>',
-      'An action marks the navigation busy and locks both buttons while pending.',
+      'Local changes update as you drag. An action runs on release and locks navigation while pending.',
     ],
     ['disabled', 'boolean', 'Prevent navigation.'],
+  ],
+  Path: [
+    [
+      'path',
+      'string',
+      'Use a file or folder path with forward or backslashes. Right-click to copy the original path.',
+    ],
+    [
+      'shortening',
+      'parent-first | fish | middle-ellipsis',
+      'Keep the nearest folders readable first, use initials or replace folders in the middle with an ellipsis.',
+    ],
+    [
+      'reveal',
+      'inline | above',
+      'Hover, tap or use the arrow keys to reveal a name in place or above the path.',
+    ],
+    ['copyValue', 'string', 'Copy this value when the displayed path uses a friendly alias.'],
+    ['abbreviateHome', 'boolean', 'Replace a home directory with ~ by default.'],
+    ['className', 'string', 'Set the available width or override the typography.'],
   ],
   Popover: [
     ['label, title', 'string', 'Trigger and popup labels.'],
@@ -1000,11 +1039,15 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Slider: [
     ['inline', 'boolean', 'Render just the named range when its row already shows the value.'],
-    ['label', 'string', 'Name shared by the range and number input.'],
+    ['label', 'string', 'Name shared by the range and its value.'],
     ['value', 'number', 'Controlled numeric value.'],
     ['onChange', '(value: number) => void', 'Update continuously on input.'],
     ['min, max, step', 'number', 'Bounds and step for both controls.'],
-    ['numberField', 'boolean', 'Show a NumberInput sized to the range and step by default.'],
+    [
+      'numberField',
+      'default | number | scrubber',
+      'Show the value as text by default, a number input, or a draggable value.',
+    ],
     ['unit', 'string', 'Suffix for the current value.'],
     ['disabled', 'boolean', 'Disable both inputs.'],
   ],
@@ -1012,7 +1055,7 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   SplitButton: [
     ['label', 'string', 'Primary button label.'],
     action,
-    ['menuLabel', 'string', 'Name for the alternate actions.'],
+    ['menuLabel', 'string', 'Accessible name for the arrow that opens the menu.'],
     ['items', 'readonly MenuItem[]', 'Each option supplies a label and value.'],
     ['onSelect', 'Action<T>', 'Run the selected alternate action.'],
     ['align', 'start | center | end', 'Dropdown alignment.'],
@@ -1024,7 +1067,14 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
   ],
   Stack: flex,
   StackedArea: trend,
-  Switch: toggle,
+  Switch: [
+    ...toggle,
+    [
+      'shape',
+      "'default' | 'softer' | 'tighter' | 'rounded' | 'rectangular'",
+      'The track and thumb inherit the surrounding shape unless you set a preset here.',
+    ],
+  ],
   TabList: [
     ['label', 'string', 'Name the tab strip when content is rendered elsewhere.'],
     [
@@ -1124,6 +1174,11 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ['value', 'string', 'Selected item identifier.'],
     ['onChange', '(id: string) => void', 'Select a visible item using the keyboard or pointer.'],
     ['defaultExpanded', 'readonly string[]', 'Branches opened on mount.'],
+    [
+      'selectBranches',
+      'boolean',
+      'Set to false so branches only expand or collapse and only leaves can be selected. Defaults to true.',
+    ],
   ],
   Typeahead: [
     ...suggestions,

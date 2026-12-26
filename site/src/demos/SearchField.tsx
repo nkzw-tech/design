@@ -5,15 +5,17 @@ export function Demo({
   disabled,
   icon,
   label,
+  people = false,
 }: {
   disabled: boolean;
   icon: boolean;
   label: string;
+  people?: boolean;
 }) {
   const [query, setQuery] = useState('');
-  const matches = ['Apollo', 'Studio', 'Atlas'].filter((name) =>
-    name.toLowerCase().includes(query.trim().toLowerCase()),
-  );
+  const matches = (
+    people ? ['Mina Park', 'Alex Ito', 'Hana Lee'] : ['Apollo', 'Studio', 'Atlas']
+  ).filter((name) => name.toLowerCase().includes(query.trim().toLowerCase()));
   return (
     <div className="nkzw-stack" style={{ width: '100%' }}>
       <SearchField
@@ -34,7 +36,7 @@ export function Demo({
         ))}
         {!matches.length && (
           <span className="nkzw-hint" role="status">
-            No matching projects
+            {people ? 'No matching reviewers' : 'No matching projects'}
           </span>
         )}
       </div>

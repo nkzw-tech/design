@@ -3,7 +3,7 @@ import { EyeSlashIcon } from '@phosphor-icons/react/EyeSlash';
 import { PauseIcon } from '@phosphor-icons/react/Pause';
 import { PlayIcon } from '@phosphor-icons/react/Play';
 import { useState, useRef, useEffect, type CSSProperties } from 'react';
-import { Slider } from './Inputs.js';
+import { SliderControl } from './Inputs.js';
 import { useMessages } from './locale.js';
 import { Button } from './react.js';
 import '#styles/tokens';
@@ -144,10 +144,11 @@ export function ExplodedView({
       </div>
       {controls && (
         <div className="nkzw-separate">
-          <Slider
+          <SliderControl
             label={m.separation}
             max={100}
             min={0}
+            numberField
             onChange={(v) => {
               setPlaying(false);
               playback.current = { from: v, target: v >= 50 ? 0 : 100 };

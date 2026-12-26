@@ -5,8 +5,11 @@ import { buildMockups } from './mockup-html.js';
 
 const {
   positionals: [input, output, title],
-  values: { check },
-} = parseArgs({ allowPositionals: true, options: { check: { type: 'boolean' } } });
+  values: { check, port, serve },
+} = parseArgs({
+  allowPositionals: true,
+  options: { check: { type: 'boolean' }, port: { type: 'string' }, serve: { type: 'boolean' } },
+});
 if (!input || !output) {
   throw Error('Pass a React entry file and an output HTML path.');
 }
@@ -24,4 +27,8 @@ if (check) {
   } finally {
     await browser.close();
   }
+}
+if (serve) {
+  const { serveMockup } = await import('../design/scripts/mockup.js');
+  await serveMockup(port ? [output, '--port', port] : [output]);
 }

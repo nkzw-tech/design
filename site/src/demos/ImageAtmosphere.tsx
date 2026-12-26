@@ -4,8 +4,16 @@ import { MagnifyingGlassPlusIcon } from '@phosphor-icons/react/MagnifyingGlassPl
 import { useState } from 'react';
 import { prints } from '../prints.js';
 
-export function Demo({ swatches, variant }: { swatches: boolean; variant: 'wash' | 'light' }) {
-  const [index, setIndex] = useState(1);
+export function Demo({
+  initialIndex = 1,
+  swatches,
+  variant,
+}: {
+  initialIndex?: number;
+  swatches: boolean;
+  variant: 'wash' | 'light';
+}) {
+  const [index, setIndex] = useState(initialIndex);
   const [blind, setBlind] = useState(false);
   const [open, setOpen] = useState(false);
   const { src, title } = prints[index];

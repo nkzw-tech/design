@@ -1,6 +1,6 @@
 # Make an offline report interactive
 
-Use a control when the reader can learn something by changing an input or inspecting evidence. Start from the [worker example](../assets/workers.html) and use the [report generator](html.md). Each marker requests its own control. Keep the original tables, initial values, images and explanations readable offline and without scripts.
+Start with a question the reader can test. The [cache comparison](../assets/comparison.html) connects one input to a chart and a recommendation that changes at a threshold. Start from the [worker example](../assets/workers.html) and use the [report generator](html.md). Each marker requests its own control. Keep the original tables, initial values, images and explanations readable offline and without scripts.
 
 ## Explore a table
 

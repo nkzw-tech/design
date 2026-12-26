@@ -8,10 +8,13 @@ export function data(labels: Array<string>) {
   return { dataSource, emptySuggestions };
 }
 const topics = data(['Design', 'Mobile', 'Web', 'Icons', 'Testing', 'Documentation']);
-export function Tags(
-  props: Pick<TagInputProps<string>, 'label' | 'disabled' | 'readOnly' | 'variant' | 'placeholder'>,
-) {
-  const [tags, setTags] = useState<ReadonlyArray<string>>(['Design', 'Mobile']);
+export function Tags({
+  initial = ['Design', 'Mobile'],
+  ...props
+}: Pick<TagInputProps<string>, 'label' | 'disabled' | 'readOnly' | 'variant' | 'placeholder'> & {
+  initial?: ReadonlyArray<string>;
+}) {
+  const [tags, setTags] = useState(initial);
   return (
     <TagInput
       {...topics}

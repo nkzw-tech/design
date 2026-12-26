@@ -11,8 +11,8 @@ export function Demo({
   disabled: boolean;
   inline: boolean;
   label: string;
-  numberField: boolean;
-  step: 4 | 1 | 8;
+  numberField: 'default' | 'number' | 'scrubber';
+  step: number;
 }) {
   const [value, setValue] = useState(16);
   return (

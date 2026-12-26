@@ -5,13 +5,15 @@ import { prints } from '../prints.js';
 export function Demo({
   arrangement,
   controls,
+  initialIndex = 3,
   rowPreview,
 }: {
   arrangement: 'fan' | 'deck' | 'row';
   controls: boolean;
+  initialIndex?: number;
   rowPreview?: boolean;
 }) {
-  const [index, setIndex] = useState(3);
+  const [index, setIndex] = useState(initialIndex);
   return (
     <CardStack
       arrangement={arrangement}

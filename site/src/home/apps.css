@@ -255,24 +255,11 @@
 .binder .nkzw-stack-item .card-scan {
   height: 100%;
 }
+.binder .nkzw-progress {
+  --nkzw-progress-rail: #ffffff24;
+}
 .binder .nkzw-progress progress {
   height: 8px;
-  appearance: none;
-  overflow: clip;
-  border: none;
-  border-radius: var(--nkzw-radius);
-  background: #ffffff24;
-}
-.binder progress::-webkit-progress-bar {
-  background: transparent;
-}
-.binder progress::-webkit-progress-value {
-  background: var(--nkzw-accent-fill);
-  border-radius: inherit;
-}
-.binder progress::-moz-progress-bar {
-  background: var(--nkzw-accent-fill);
-  border-radius: inherit;
 }
 .binderCards[data-full] .nkzw-stack-item > div {
   scale: 1.25;

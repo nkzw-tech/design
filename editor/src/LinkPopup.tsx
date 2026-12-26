@@ -1,32 +1,20 @@
 import { Popover } from '@base-ui/react/popover';
 import { useMessages } from '@nkzw/design/locale';
 import { LinkSimpleBreakIcon } from '@phosphor-icons/react/LinkSimpleBreak';
-import { getMarkRange, posToDOMRect, type Editor } from '@tiptap/core';
 import { useRef, useState } from 'react';
+import '#styles/link';
 
-export function linkTarget(editor: Editor) {
-  const { doc, selection } = editor.state;
-  const { $from } = selection;
-  const existing = getMarkRange($from, editor.schema.marks.link);
-  const range = existing && existing.to >= selection.to ? existing : selection;
-  const { from, to } = range;
-  const link =
-    existing === range ? doc.nodeAt(from)?.marks.find((mark) => mark.type.name === 'link') : null;
-  const element = editor.view.dom;
-  return {
-    anchor: {
-      contextElement: element,
-      getBoundingClientRect: () =>
-        editor.isDestroyed ? element.getBoundingClientRect() : posToDOMRect(editor.view, from, to),
-    },
-    container: element.closest<HTMLElement>(
-      'dialog, [data-nkzw], [data-nkzw-accent], [data-nkzw-shape]',
-    ),
-    doc,
-    editor,
-    href: String(link?.attrs.href ?? ''),
-    range: { from, to },
-  };
+export type LinkTarget = {
+  anchor: { contextElement: HTMLElement; getBoundingClientRect: () => DOMRect };
+  apply: (url: string | null, label: string) => void;
+  container: HTMLElement | null;
+  focus: () => void;
+  href: string;
+};
+
+export function pastedURL(text: string | undefined) {
+  const value = text?.trim();
+  return value && /^(?:https?:\/\/|mailto:|tel:|www\.)/i.test(value) ? destination(value) : null;
 }
 
 function destination(value: string) {
@@ -48,44 +36,22 @@ function destination(value: string) {
   return explicit ? text : 'https://' + text;
 }
 
-export function LinkPopup({
-  close,
-  target,
-}: {
-  close: () => void;
-  target: ReturnType<typeof linkTarget>;
-}) {
+export function LinkPopup({ close, target }: { close: () => void; target: LinkTarget }) {
   const m = useMessages();
 
-  const { editor, href, range } = target;
+  const { href } = target;
   const input = useRef<HTMLInputElement>(null);
   const [value, setValue] = useState(href);
   const url = destination(value);
   const invalid = !!value.trim() && !url;
   function finish(restore: boolean) {
     close();
-    if (restore && !editor.isDestroyed) {
-      editor.view.focus();
+    if (restore) {
+      target.focus();
     }
   }
   function apply(next: string | null) {
-    if (editor.isDestroyed || !editor.isEditable || target.doc !== editor.state.doc) {
-      close();
-      return;
-    }
-    const chain = editor.chain().setTextSelection(range);
-    if (!next) {
-      chain.unsetLink();
-    } else if (range.from === range.to) {
-      chain.insertContent({
-        marks: [{ attrs: { href: next }, type: 'link' }],
-        text: value.trim(),
-        type: 'text',
-      });
-    } else {
-      chain.setLink({ href: next }).setTextSelection(range.to);
-    }
-    chain.unsetMark('link').run();
+    target.apply(next, value.trim());
     finish(true);
   }
   return (

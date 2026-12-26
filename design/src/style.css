@@ -42,6 +42,14 @@
     accent-color: var(--nkzw-accent-fill);
   }
 
+  @media not (forced-colors: active) {
+    :where([data-nkzw], [data-nkzw-remdx])::selection,
+    :where([data-nkzw], [data-nkzw-remdx]) ::selection {
+      background-color: var(--nkzw-selection);
+      color: var(--nkzw-selection-text);
+    }
+  }
+
   [data-nkzw='light'] {
     color-scheme: light;
   }
@@ -133,9 +141,6 @@
     font-weight: var(--hls-light-font-weight, inherit);
     font-style: var(--hls-light-font-style, inherit);
   }
-  :where([data-nkzw]) pre.highlights ::selection {
-    background: color-mix(in srgb, var(--nkzw-accent) 24%, transparent);
-  }
   :where([data-nkzw]) a {
     color: var(--nkzw-accent);
   }
@@ -157,8 +162,8 @@
   .nkzw-backdrop,
   :where([data-nkzw]) dialog::backdrop {
     background: light-dark(#0003, #0007);
-    -webkit-backdrop-filter: blur(var(--nkzw-backdrop-blur, 6px));
-    backdrop-filter: blur(var(--nkzw-backdrop-blur, 6px));
+    -webkit-backdrop-filter: blur(var(--nkzw-backdrop-blur, 3px));
+    backdrop-filter: blur(var(--nkzw-backdrop-blur, 3px));
   }
   @media (prefers-reduced-transparency: reduce) {
     .nkzw-backdrop,
@@ -250,6 +255,9 @@
     opacity: 0.55;
     cursor: default;
   }
+  .nkzw-button[data-variant='quiet']:is(:disabled, [aria-disabled='true']) {
+    border-color: transparent;
+  }
   @media (prefers-reduced-motion: no-preference) {
     .nkzw-button:where(:not([data-nkzw-motion])) {
       transition: transform var(--nkzw-duration-press) var(--nkzw-ease-spring);
@@ -311,6 +319,53 @@
     padding: 3px 10px;
     white-space: nowrap;
     transform: none;
+  }
+  .nkzw-adaptive {
+    overflow: clip;
+    overflow-clip-margin: 4px;
+    position: relative;
+    display: flex;
+    min-width: 0;
+    width: 100%;
+  }
+  .nkzw-adaptive-measure {
+    position: absolute;
+    inset: 0;
+    height: 0;
+    overflow: hidden;
+    visibility: hidden;
+    pointer-events: none;
+  }
+  .nkzw-adaptive-measure > .nkzw-segments {
+    width: max-content;
+  }
+  .nkzw-adaptive-items {
+    display: contents;
+  }
+  .nkzw-adaptive-items > :last-child {
+    width: var(--nkzw-slot, auto);
+  }
+  .nkzw-adaptive-trigger {
+    max-width: 100%;
+    white-space: nowrap;
+  }
+  .nkzw-adaptive-trigger > span {
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .nkzw-adaptive-trigger > svg {
+    flex: none;
+  }
+  .nkzw-segments > .nkzw-adaptive-trigger {
+    padding-inline: var(--nkzw-space-8);
+    gap: var(--nkzw-space-4);
+    flex: none;
+  }
+  .nkzw-adaptive[data-wide] > :is(.nkzw-adaptive-row, .nkzw-adaptive-trigger) {
+    width: 100%;
+  }
+  .nkzw-adaptive[data-wide] .nkzw-adaptive-items > .nkzw-button {
+    flex: 1 0 auto;
   }
   .nkzw-segments-wide {
     display: flex;
@@ -1314,7 +1369,6 @@
     background: rgb(127 127 127 / 42%);
     padding: 2px;
     border-radius: var(--nkzw-switch-radius);
-    corner-shape: round;
     border: 0;
   }
   .nkzw-switch input::before {
@@ -1323,7 +1377,6 @@
     width: 16px;
     height: 16px;
     border-radius: max(0px, var(--nkzw-switch-radius) - 2px);
-    corner-shape: round;
     background: white;
     box-shadow: 0 1px 3px #0003;
   }

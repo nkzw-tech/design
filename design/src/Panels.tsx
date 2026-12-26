@@ -1,4 +1,5 @@
 import { Popover as BasePopover } from '@base-ui/react/popover';
+import { CaretDownIcon } from '@phosphor-icons/react/CaretDown';
 import { XIcon } from '@phosphor-icons/react/X';
 import { useId, useState, type ReactElement, type ReactNode } from 'react';
 import { Dialog, Modal, type ModalProps } from './Dialog.js';
@@ -198,7 +199,10 @@ export function Toolbar({ align = 'start', children, label }: ToolbarProps) {
     </div>
   );
 }
-export type SplitButtonProps<T extends string> = Omit<DropdownMenuProps<T>, 'label' | 'action'> & {
+export type SplitButtonProps<T extends string> = Omit<
+  DropdownMenuProps<T>,
+  'label' | 'action' | 'onChange'
+> & {
   action: Action;
   label: string;
   menuLabel: string;
@@ -209,6 +213,7 @@ export function SplitButton<T extends string>({
   label,
   menuLabel,
   onSelect,
+  trigger,
   ...menu
 }: SplitButtonProps<T>) {
   return (
@@ -216,7 +221,16 @@ export function SplitButton<T extends string>({
       <Button action={action} disabled={menu.disabled}>
         {label}
       </Button>
-      <DropdownMenu {...menu} action={onSelect} label={menuLabel} />
+      <DropdownMenu
+        {...menu}
+        action={onSelect}
+        label={menuLabel}
+        trigger={
+          trigger ?? (
+            <Button aria-label={menuLabel} icon={<CaretDownIcon weight="bold" />} iconOnly />
+          )
+        }
+      />
     </div>
   );
 }

@@ -51,7 +51,7 @@ pnpx @nkzw/design report body.html "Search performance" > report.html
 ```
 
 - [Interactive reports](docs/guide.md#generate-a-report) can include [charts](docs/guide.md#charts-and-data-tables), linked controls and syntax-highlighted code. Use `renderReport` from `@nkzw/design/reports` to generate them in Node.js.
-- [Design reviews](docs/guide.md#review-design-alternatives) let people try alternatives, record choices and leave notes. Install `@nkzw/design-editor` alongside `@nkzw/design` and import `MockupWorkspace` from `@nkzw/design/mockups`.
+- [Design reviews](docs/guide.md#review-design-alternatives) let people try alternatives, record choices and leave notes. Install `@nkzw/design-editor` alongside `@nkzw/design` and import `MockupWorkspace` from `@nkzw/design/mockups`. Serve a standalone build with `pnpx @nkzw/design mockup review.html` to save feedback in `review.decisions.json`.
 - [Text editing](https://design.nakazawa.tech/components#text-editing) uses the same [optional editor package](editor/README.md) for rich text and Markdown source.
 
 ## Use Apollo with an agent

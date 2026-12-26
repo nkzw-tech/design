@@ -1,4 +1,5 @@
 import { useId, useRef, type ComponentProps, type CSSProperties, type ReactNode } from 'react';
+import type { Shape } from './index.js';
 import type { FieldVariant } from './props.js';
 import { type Action, type ChangeHandler, useSelection, useAction } from './useAction.js';
 
@@ -101,9 +102,12 @@ function CheckControl({
     </label>
   );
 }
-export type SwitchProps = CheckProps;
-export function Switch(props: SwitchProps) {
-  return <CheckControl {...props} toggle />;
+export type SwitchProps = CheckProps & {
+  /** Override the surrounding corner preset for the track and thumb. */
+  shape?: Shape;
+};
+export function Switch({ shape, ...props }: SwitchProps) {
+  return <CheckControl data-nkzw-shape={shape} {...props} toggle />;
 }
 export type CheckboxProps = CheckProps;
 export function Checkbox(props: CheckboxProps) {

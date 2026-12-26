@@ -93,6 +93,7 @@ export function ReviewSettings({
                 label="Font size"
                 max={18}
                 min={11}
+                numberField="number"
                 onChange={(size) => change({ size })}
                 unit="px"
                 value={options.size}

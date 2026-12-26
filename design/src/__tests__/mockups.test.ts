@@ -34,7 +34,7 @@ test('revision changes only reopen the affected choice and keep its notes', () =
   expect(next.rows.map((row) => row.data.status)).toEqual(['updated', 'chosen']);
   expect(next.rows[0].prior).toEqual(records['list/first']);
   expect(next.choices).toEqual({ favorites: 'rows', list: 'grid' });
-  expect(next.summary).toContain('Favorites — Rows');
+  expect(next.summary).toContain('Favorites — B · Rows');
   expect(next.exportData.records).toEqual(records);
 });
 test('a retired option cannot remain approved', () => {
@@ -59,4 +59,43 @@ test('catalogs and imports reject ambiguous data', () => {
   ]) {
     expect(() => readExport(review, { ...exportData, records: invalid })).toThrow();
   }
+});
+
+test('letters restart for each decision and recommendations never record votes', () => {
+  const recommendation = { option: 'rows', reason: 'Compare dates in one column.' };
+  const catalog = { ...review, decisions: [{ ...list, recommendation }, review.decisions[1]] };
+  validate(catalog);
+  const { choices, exportData, summary } = summarize(catalog, {});
+  expect(choices.list).toBe('grid');
+  expect(exportData.decisions[0]).toMatchObject({
+    choice: null,
+    letter: null,
+    recommendation: { ...recommendation, label: 'Rows', letter: 'B' },
+    status: 'open',
+  });
+  expect(summary).toContain('Results — Open');
+  const voted = summarize(catalog, {
+    'favorites/first': { choice: 'grid' },
+    'list/first': { choice: 'grid' },
+  });
+  expect(voted.exportData.decisions.map(({ letter }) => letter)).toEqual(['A', 'A']);
+  expect(voted.summary).toContain('Results — A · Grid');
+  expect(readExport(catalog, voted.exportData)['list/first'].choice).toBe('grid');
+  for (const advice of [
+    { ...recommendation, option: 'missing' },
+    { ...recommendation, reason: ' ' },
+  ]) {
+    expect(() =>
+      validate({ ...review, decisions: [{ ...list, recommendation: advice }] }),
+    ).toThrow();
+  }
+});
+
+test('letters continue past Z without changing the saved option ID', () => {
+  const options = Array.from({ length: 27 }, (_, i) => ({ id: 'item-' + i, label: 'Layout ' + i }));
+  const { rows } = summarize(
+    { ...review, decisions: [{ ...list, options }] },
+    { 'list/first': { choice: 'item-26' } },
+  );
+  expect(rows[0].data).toMatchObject({ choice: 'item-26', letter: 'AA' });
 });

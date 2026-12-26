@@ -31,9 +31,18 @@ export type TreeProps = {
   items: ReadonlyArray<TreeItem>;
   label: string;
   onChange: (id: string) => void;
+  selectBranches?: boolean;
   value: string;
 };
-export function Tree({ defaultExpanded = [], items, label, onChange, value }: TreeProps) {
+export function Tree({
+  defaultExpanded = [],
+  items,
+  label,
+  onChange,
+  selectBranches = true,
+  value,
+}: TreeProps) {
+  const [focused, setFocused] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(() => new Set(defaultExpanded));
   function flatten(
     nodes: ReadonlyArray<TreeItem>,
@@ -46,7 +55,8 @@ export function Tree({ defaultExpanded = [], items, label, onChange, value }: Tr
     ]);
   }
   const visible = flatten(items);
-  const selected = visible.some((row) => row.item.id === value) ? value : visible[0]?.item.id;
+  const entry = visible.some((row) => row.item.id === value) ? value : visible[0]?.item.id;
+  const selected = selectBranches ? entry : value;
   return (
     <div aria-label={label} className="nkzw-tree" role="tree">
       {visible.map(
@@ -55,6 +65,7 @@ export function Tree({ defaultExpanded = [], items, label, onChange, value }: Tr
           index,
         ) => {
           const branch = !!children?.length;
+          const selectable = selectBranches || !branch;
           const open = branch && expanded.has(id);
           const Folder = open ? FolderOpenIcon : FolderIcon;
           function toggle() {
@@ -74,11 +85,16 @@ export function Tree({ defaultExpanded = [], items, label, onChange, value }: Tr
               aria-expanded={branch ? open : undefined}
               aria-level={level}
               aria-posinset={position}
-              aria-selected={selected === id}
+              aria-selected={selectable ? selected === id : undefined}
               aria-setsize={size}
               key={id}
+              onBlur={selectBranches ? undefined : () => setFocused(null)}
               onClick={(e) => {
                 e.currentTarget.focus();
+                if (!selectable) {
+                  toggle();
+                  return;
+                }
                 onChange(id);
                 if (
                   branch &&
@@ -87,6 +103,7 @@ export function Tree({ defaultExpanded = [], items, label, onChange, value }: Tr
                   toggle();
                 }
               }}
+              onFocus={selectBranches ? undefined : () => setFocused(id)}
               onKeyDown={(e) => {
                 let target = index;
                 switch (e.key) {
@@ -121,13 +138,16 @@ export function Tree({ defaultExpanded = [], items, label, onChange, value }: Tr
                 }
                 e.preventDefault();
                 if (target !== index && visible[target]) {
-                  onChange(visible[target].item.id);
+                  const next = visible[target].item;
+                  if (selectBranches || !next.children?.length) {
+                    onChange(next.id);
+                  }
                   e.currentTarget.parentElement!.querySelectorAll('button')[target].focus();
                 }
               }}
               role="treeitem"
               style={{ paddingInlineStart: 4 + 16 * (level - 1) }}
-              tabIndex={selected === id ? 0 : -1}
+              tabIndex={(focused ?? entry) === id ? 0 : -1}
               type="button"
             >
               <span className="nkzw-caret">

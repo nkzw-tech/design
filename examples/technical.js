@@ -63,12 +63,15 @@ const suggestions = candidates.filter(tag =&gt; !selected.has(tag));</code></pre
   <h2>Time to filter 2,048 candidates</h2>
   <div class="nkzw-panel" data-nkzw-bars="times" data-unit="µs" data-order="ascending"></div>
   <p><code>${rows[0].name}</code> took ${Math.round(100 * (1 - rows[0].median / rows[1].median))}% less time than ${rows[1].name === 'Binary search' ? 'binary search' : rows[1].name} at the median.</p>
-  <details><summary>Measurements and method</summary>
+  <div class="nkzw-report-table">
     <table id="times">
       <caption>Microseconds per filter</caption>
       <thead><tr><th scope="col">Approach</th><th scope="col">Median</th><th scope="col">p95</th></tr></thead>
       <tbody>${rows.map(({ median, name, p95 }) => `<tr><th scope="row">${name}</th><td>${median.toFixed(2)}</td><td>${p95.toFixed(2)}</td></tr>`).join('')}</tbody>
     </table>
+  </div>
+  <h2>How we measured filtering</h2>
+  <div class="nkzw-panel nkzw-stack">
     <p>We timed JavaScript in Node.js ${environment} using <code>performance.now()</code>.
     Each filter took the same synthetic list of numeric IDs and removed every sixteenth entry.
     We verified that all four returned the same 1,920 IDs in the same order.</p>
@@ -77,5 +80,5 @@ const suggestions = candidates.filter(tag =&gt; !selected.has(tag));</code></pre
     The median and nearest-rank p95 describe these batch averages. Individual calls can take longer.</p>
     <p>The demo uses names for readability. String keys, smaller selections and browser rendering can change the result.</p>
     <a class="nkzw-link" download="timings.json" href="data:application/json;charset=utf-8,${encodeURIComponent(JSON.stringify(timings, null, 2))}">Download timing samples</a>
-  </details>
+  </div>
 </main>`;
