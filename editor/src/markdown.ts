@@ -1,14 +1,23 @@
-import { Extension, InputRule, Node, type JSONContent } from '@tiptap/core';
+import { Extension, InputRule, Node, wrappingInputRule, type JSONContent } from '@tiptap/core';
 import { CodeBlock } from '@tiptap/extension-code-block';
 import { Image } from '@tiptap/extension-image';
-import { TaskItem, TaskList } from '@tiptap/extension-list';
+import { BulletList, bulletListInputRegex, TaskItem, TaskList } from '@tiptap/extension-list';
 import { TableCell, TableHeader, TableKit } from '@tiptap/extension-table';
+import { Plugin } from '@tiptap/pm/state';
 import { StarterKit } from '@tiptap/starter-kit';
-import type { BlockContent, Definition, ListItem, PhrasingContent, Root, RootContent } from 'mdast';
+import type {
+  BlockContent,
+  Definition,
+  List,
+  ListItem,
+  PhrasingContent,
+  Root,
+  RootContent,
+} from 'mdast';
 import { fromMarkdown } from 'mdast-util-from-markdown';
 import { frontmatterFromMarkdown } from 'mdast-util-frontmatter';
 import { gfmFromMarkdown, gfmToMarkdown } from 'mdast-util-gfm';
-import { toMarkdown } from 'mdast-util-to-markdown';
+import { defaultHandlers, toMarkdown } from 'mdast-util-to-markdown';
 import { frontmatter } from 'micromark-extension-frontmatter';
 import { gfm } from 'micromark-extension-gfm';
 
@@ -52,6 +61,7 @@ export const MarkdownImage = Image.configure({ allowBase64: true, inline: true }
 
 const baseExtensions = [
   StarterKit.configure({
+    bulletList: false,
     codeBlock: false,
     link: { linkOnPaste: false, openOnClick: false },
     trailingNode: false,
@@ -79,6 +89,33 @@ const baseExtensions = [
               },
             }),
       );
+    },
+  }),
+  // Keep source conventions on each list, including nested lists. They are
+  // editor metadata and should never appear as attributes in the rendered HTML.
+  Extension.create({
+    addGlobalAttributes() {
+      return [
+        {
+          attributes: {
+            bullet: { default: null, rendered: false },
+            spread: { default: false, rendered: false },
+          },
+          types: ['bulletList', 'orderedList', 'taskList'],
+        },
+      ];
+    },
+    name: 'markdownListStyle',
+  }),
+  BulletList.extend({
+    addInputRules() {
+      return [
+        wrappingInputRule({
+          find: bulletListInputRegex,
+          getAttributes: (match) => ({ bullet: match[1] }),
+          type: this.type,
+        }),
+      ];
     },
   }),
   FencedCode,
@@ -113,9 +150,84 @@ const baseExtensions = [
   }),
 ];
 
+// Give list and table keymaps the first chance to handle Tab. At a
+// boundary (e.g. the first list item), keep the caret in the document.
+const documentTab = Extension.create({
+  addProseMirrorPlugins() {
+    let escape = false;
+    const reset = () => {
+      escape = false;
+      return false;
+    };
+    return [
+      new Plugin({
+        props: {
+          handleDOMEvents: {
+            blur: reset,
+            keydown(view, event) {
+              const leave = escape;
+              if (event.key !== 'Shift') {
+                escape = event.key === 'Escape' && !event.isComposing;
+              }
+              // Skip all keymaps without preventing native focus navigation.
+              return (
+                event.key === 'Tab' &&
+                (leave ||
+                  !view.editable ||
+                  event.target !== view.dom ||
+                  event.ctrlKey ||
+                  event.metaKey ||
+                  event.altKey ||
+                  event.isComposing)
+              );
+            },
+            pointerdown: reset,
+          },
+          handleKeyDown(view, event) {
+            if (event.key !== 'Tab') {
+              return false;
+            }
+            const { $from, $to, empty } = view.state.selection;
+            if ($from.parent.type.name !== 'codeBlock' || !$from.sameParent($to)) {
+              return true;
+            }
+            const { tr } = view.state;
+            if (empty && !event.shiftKey) {
+              tr.insertText('  ');
+            } else {
+              // Edit only line prefixes so the selection and surrounding blocks survive.
+              const text = $from.parent.textContent;
+              let start = text.slice(0, $from.parentOffset).lastIndexOf('\n') + 1;
+              do {
+                const pos = tr.mapping.map($from.start() + start);
+                if (event.shiftKey) {
+                  const width = /^(?: {1,2}|\t)/.exec(text.slice(start))?.[0].length ?? 0;
+                  if (width) {
+                    tr.delete(pos, pos + width);
+                  }
+                } else {
+                  tr.insertText('  ', pos, pos);
+                }
+                start = text.indexOf('\n', start) + 1;
+              } while (start && start < $to.parentOffset);
+            }
+            if (tr.docChanged) {
+              view.dispatch(tr.scrollIntoView());
+            }
+            return true;
+          },
+        },
+      }),
+    ];
+  },
+  name: 'documentTab',
+  priority: 1,
+});
+
 // ProseMirror makes selected atoms draggable, even in a read-only document.
 export const markdownExtensions = [
   ...baseExtensions,
+  documentTab,
   sourceNode(false, true),
   sourceNode(true, true),
 ];
@@ -299,13 +411,14 @@ export function parseEditorMarkdown(source: string, hideHtml = false): JSONConte
               ? [raw(node, false, [], nested)]
               : [
                   {
-                    attrs: { start: node.start },
+                    attrs: { spread: node.spread, start: node.start },
                     content: node.children.map((item) => readItem(item, false)),
                     type: 'orderedList',
                   },
                 ];
           }
           // TaskList and BulletList use distinct item nodes. Preserve mixed lists in order.
+          const attrs = { bullet: source[node.position?.start.offset ?? 0], spread: node.spread };
           const lists: Array<JSONContent> = [];
           for (const item of node.children) {
             const task = item.checked != null;
@@ -314,7 +427,7 @@ export function parseEditorMarkdown(source: string, hideHtml = false): JSONConte
             if (last?.type === type) {
               last.content?.push(readItem(item, task));
             } else {
-              lists.push({ content: [readItem(item, task)], type });
+              lists.push({ attrs, content: [readItem(item, task)], type });
             }
           }
           return lists;
@@ -426,8 +539,13 @@ function formatInline(nodes: Array<JSONContent>): Array<PhrasingContent> {
   return content;
 }
 
-const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> =>
-  nodes.flatMap((node): Array<RootContent> => {
+type MarkdownList = List & { bullet?: string };
+
+const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> => {
+  let previous: MarkdownList | undefined;
+  return nodes.flatMap((node): Array<RootContent> => {
+    const last = previous;
+    previous = undefined;
     switch (node.type) {
       case 'paragraph':
         return [{ children: formatInline(children(node)), type: 'paragraph' }];
@@ -458,22 +576,30 @@ const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> =>
         ];
       case 'bulletList':
       case 'orderedList':
-      case 'taskList':
-        return [
-          {
-            children: children(node).map((item) => ({
-              checked: item.attrs?.checked,
-              children: formatBlocks(children(item)) as ListItem['children'],
-              spread: children(item).some(
-                (block, index) => index > 0 && block.type === 'paragraph',
-              ),
-              type: 'listItem',
-            })),
-            ordered: node.type === 'orderedList',
-            start: node.attrs?.start,
-            type: 'list',
-          },
-        ];
+      case 'taskList': {
+        const list: MarkdownList = {
+          bullet: node.attrs?.bullet,
+          children: children(node).map((item) => ({
+            checked: item.attrs?.checked,
+            children: formatBlocks(children(item)) as ListItem['children'],
+            spread: children(item).some((block, index) => index > 0 && block.type === 'paragraph'),
+            type: 'listItem',
+          })),
+          ordered: node.type === 'orderedList',
+          spread: node.attrs?.spread ?? false,
+          start: node.attrs?.start,
+          type: 'list',
+        };
+        // A mixed checklist is split into separate nodes in the editor.
+        // Rejoin its runs before Markdown chooses a new marker between lists.
+        if (list.bullet && last?.bullet === list.bullet && last.spread === list.spread) {
+          last.children.push(...list.children);
+          previous = last;
+          return [];
+        }
+        previous = list;
+        return [list];
+      }
       case 'table':
         return [
           {
@@ -496,6 +622,7 @@ const formatBlocks = (nodes: Array<JSONContent>): Array<RootContent> =>
         return [];
     }
   });
+};
 
 function printMarkdown(content: Root['children']): string {
   const tree: Root = { children: content, type: 'root' };
@@ -503,6 +630,20 @@ function printMarkdown(content: Root['children']): string {
     bullet: '-',
     extensions: [gfmToMarkdown()],
     fences: true,
+    handlers: {
+      list(node, parent, state, info) {
+        const previous = state.options.bullet;
+        state.options.bullet =
+          node.bullet === '*' || node.bullet === '+' || node.bullet === '-'
+            ? node.bullet
+            : previous;
+        try {
+          return defaultHandlers.list(node, parent, state, info);
+        } finally {
+          state.options.bullet = previous;
+        }
+      },
+    },
     listItemIndent: 'one',
     rule: '-',
   }).replace(/\n$/, '');

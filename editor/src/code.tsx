@@ -11,6 +11,7 @@ import {
 } from '@codemirror/view';
 import { useRef, useLayoutEffect, useTransition, type ComponentProps } from 'react';
 import { codeFormatting } from './codeFormatting.js';
+import { updateSource } from './updateSource.js';
 import '#styles/code';
 
 export type CodeEditorProps = Pick<
@@ -165,11 +166,8 @@ export function CodeEditor(props: CodeEditorProps) {
   }, [filename, label, numbered, readOnly, wrap]);
   useLayoutEffect(() => {
     const editor = view.current;
-    if (editor && editor.state.doc.toString() !== value) {
-      editor.dispatch({
-        annotations: [Transaction.remote.of(true), Transaction.addToHistory.of(false)],
-        changes: { from: 0, insert: value, to: editor.state.doc.length },
-      });
+    if (editor) {
+      updateSource(editor, value);
     }
   }, [value, filename]);
   return (

@@ -64,6 +64,7 @@
   align-items: flex-start;
   display: flex;
   gap: var(--nkzw-space-8);
+  min-height: 24px;
 }
 
 .nkzw-markdown-content li[data-checked] > div {
@@ -179,9 +180,12 @@
   min-height: 100%;
 }
 .nkzw-markdown-content .nkzw-checkbox {
-  min-height: 1.6em;
   --nkzw-checkbox-size: 16px;
+  /* Center the hit target on the first line, including when the text wraps. */
+  font: inherit;
   gap: 0;
+  height: 1lh;
+  min-height: 0;
 }
 @media (forced-colors: none) {
   .nkzw-markdown-content .nkzw-checkbox input {

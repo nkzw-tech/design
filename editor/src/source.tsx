@@ -7,6 +7,7 @@ import type { MarkdownEditorProps } from './index.js';
 import { LinkPopup, type LinkTarget } from './LinkPopup.js';
 import { sourceCommands } from './sourceCommands.js';
 import { sourceFormatting } from './sourceFormatting.js';
+import { updateSource } from './updateSource.js';
 import '#styles/source';
 
 export type MarkdownSourceProps = Pick<
@@ -127,13 +128,9 @@ export function MarkdownSource(input: MarkdownSourceProps) {
 
   useLayoutEffect(() => {
     const editor = view.current;
-    if (!editor || value === undefined || editor.state.sliceDoc() === value) {
-      return;
+    if (editor && value !== undefined) {
+      updateSource(editor, value);
     }
-    editor.dispatch({
-      annotations: [Transaction.remote.of(true), Transaction.addToHistory.of(false)],
-      changes: { from: 0, insert: value, to: editor.state.doc.length },
-    });
   }, [value]);
 
   useImperativeHandle(

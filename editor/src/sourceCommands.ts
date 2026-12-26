@@ -1,5 +1,5 @@
 import { isolateHistory } from '@codemirror/commands';
-import { syntaxTree } from '@codemirror/language';
+import { getIndentUnit, syntaxTree } from '@codemirror/language';
 import { EditorSelection, Text, type EditorState, type ChangeSpec } from '@codemirror/state';
 import { EditorView, keymap, type Command, type KeyBinding } from '@codemirror/view';
 import { pastedURL, type LinkTarget } from './LinkPopup.js';
@@ -106,6 +106,70 @@ function selectedLines(state: EditorState) {
   return Array.from({ length: end - start + 1 }, (_, i) => state.doc.line(start + i));
 }
 
+function editLines(view: EditorView, changes: ChangeSpec) {
+  const changeSet = view.state.changes(changes);
+  const { anchor, head } = view.state.selection.main;
+  return apply(
+    view,
+    changeSet,
+    EditorSelection.single(changeSet.mapPos(anchor, 1), changeSet.mapPos(head, 1)),
+  );
+}
+
+function indent(outdent: boolean): Command {
+  return (view) => {
+    const { state } = view;
+    if (state.readOnly) {
+      return false;
+    }
+    const lines = selectedLines(state);
+    const first = lines[0];
+    const offset = first.text.length - first.text.trimStart().length;
+    const marker = syntaxTree(state).resolveInner(first.from + offset, 1);
+    const item = marker.parent;
+    let width = getIndentUnit(state);
+    if (marker.name === 'ListMark' && item?.name === 'ListItem') {
+      // Align with the previous item's content or the parent item's marker.
+      // A numbered marker can take more than two columns.
+      const target = (outdent ? item.parent?.parent : item.prevSibling)?.getChild('ListMark');
+      if (target) {
+        const line = state.doc.lineAt(target.from);
+        const after = line.text.slice(target.to - line.from);
+        const spaces = Math.max(1, after.length - after.trimStart().length);
+        const distance = outdent
+          ? offset - (target.from - line.from)
+          : target.to - line.from + spaces - offset;
+        if (distance > 0) {
+          width = distance;
+        }
+      }
+
+      // Move continuation lines and nested items with their selected parents.
+      let last = item;
+      while (
+        last.nextSibling?.name === 'ListItem' &&
+        last.nextSibling.from < state.selection.main.to
+      ) {
+        last = last.nextSibling;
+      }
+      const stop = state.doc.lineAt(last.to).number;
+      for (let i = first.number + lines.length; i <= stop; i++) {
+        lines.push(state.doc.line(i));
+      }
+    }
+    return editLines(
+      view,
+      lines
+        .filter((line) => lines.length === 1 || line.text.length)
+        .map(({ from, text }) =>
+          outdent
+            ? { from, to: from + Math.min(width, text.length - text.trimStart().length) }
+            : { from, insert: ' '.repeat(width) },
+        ),
+    );
+  };
+}
+
 const list = /^(?:[-*+]|\d+[.)])\s+(?:\[[ xX]\]\s+)?/;
 function prefix(
   pattern: RegExp,
@@ -126,13 +190,7 @@ function prefix(
       const insert = remove ? '' : typeof marker === 'string' ? marker : marker(i);
       return { from: start, insert, to: start + length };
     });
-    const changeSet = state.changes(changes);
-    const { anchor, head } = state.selection.main;
-    return apply(
-      view,
-      changeSet,
-      EditorSelection.single(changeSet.mapPos(anchor, 1), changeSet.mapPos(head, 1)),
-    );
+    return editLines(view, changes);
   };
 }
 
@@ -228,6 +286,7 @@ function linkTarget(view: EditorView): LinkTarget {
 export function sourceCommands(openLink: (target: LinkTarget) => void) {
   const headings = /^#{1,6}(?:\s+|$)/;
   const shortcuts: Array<KeyBinding> = [
+    { key: 'Tab', run: indent(false), shift: indent(true) },
     { key: 'Mod-b', run: inline('StrongEmphasis', '**') },
     { key: 'Mod-i', run: inline('Emphasis', '*') },
     { key: 'Mod-e', run: inline('InlineCode', '`') },

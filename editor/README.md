@@ -32,6 +32,8 @@ The editor reads Markdown and emits normalized Markdown on edits. It supports he
 
 ## Formatting shortcuts
 
+In the document editor, use Tab and Shift+Tab to nest and lift list items, indent and outdent code, or move between table cells. In Markdown source, the same keys indent and outdent list items or selected lines. In either editor, press Escape followed by Tab or Shift+Tab to move focus out.
+
 Use Command on macOS and Ctrl on Windows or Linux in both editors. Paste a web URL over selected text to keep the text as the link label. A blank or whitespace-only selection uses ordinary paste.
 
 | Keys with Command or Ctrl  | Action                               |
