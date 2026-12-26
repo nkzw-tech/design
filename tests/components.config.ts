@@ -44,6 +44,7 @@ export default defineConfig({
       viewport: { height: 720, width: 1024 },
     },
     include: ['tests/components/**/*.test.tsx'],
-    maxWorkers: 2,
+    // Avoid competing browser processes during focus changes on Linux CI.
+    maxWorkers: process.env.CI ? 1 : 2,
   },
 });

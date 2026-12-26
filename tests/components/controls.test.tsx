@@ -448,10 +448,11 @@ function Dialogs({ nested }: { nested: boolean }) {
 }
 
 const button = (name: string) => page.getByRole('button', { exact: true, name });
-const checkStack = async (count: number) => {
+const checkStack = async (count: number, focus = 'Close') => {
   const dialog = page.getByRole('dialog', { name: 'Dialog ' + count });
   await expect.element(dialog).toBeVisible();
-  await expect.poll(() => dialog.element().contains(document.activeElement)).toBe(true);
+  // Use the browser assertion budget for WebKit focus handoff between portals.
+  await expect.element(dialog.getByRole('button', { exact: true, name: focus })).toHaveFocus();
   await expect.poll(() => document.querySelectorAll('.nkzw-dialog').length).toBe(count);
   const backdrops = [...document.querySelectorAll('.nkzw-backdrop')].filter(
     (node) => getComputedStyle(node).visibility === 'visible',
@@ -481,10 +482,9 @@ test.for([false, true])(
       await checkStack(index + 1);
     }
     await userEvent.keyboard('{Escape}');
-    const backdrop = await checkStack(2);
-    await expect.element(button('Confirm')).toHaveFocus();
+    const backdrop = await checkStack(2, 'Confirm');
     await userEvent.click(backdrop, { position: { x: 10, y: 10 } });
-    await checkStack(1);
+    await checkStack(1, 'Continue');
     await userEvent.keyboard('{Escape}');
     await expect.poll(() => document.querySelectorAll('.nkzw-backdrop').length).toBe(0);
   },
