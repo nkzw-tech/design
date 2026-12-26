@@ -27,7 +27,8 @@
 .nkzw-code-editor .cm-editor .cm-scroller {
   font-family: var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
   font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
-  line-height: 1.65;
+  line-height: 1.5;
+  -webkit-font-smoothing: auto;
   scrollbar-width: thin;
   overscroll-behavior: contain;
 }

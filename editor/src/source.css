@@ -27,12 +27,12 @@
 }
 .nkzw-markdown-source-editor .cm-editor .cm-scroller {
   container: markdown-source / inline-size;
-  font: 400 1em/1.715 var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
+  font: 400 1em/1.5 var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
   font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
   letter-spacing: normal;
   overflow: auto;
   overscroll-behavior-x: contain;
-  -webkit-font-smoothing: antialiased;
+  -webkit-font-smoothing: auto;
 }
 /* A plain editor can grow with its content inside a scrolling document. */
 .nkzw-markdown-source-editor[data-variant='embedded'] .cm-scroller {

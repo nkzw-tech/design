@@ -1,4 +1,5 @@
 import { MarkdownEditor, type MarkdownEditorHandle } from '@nkzw/design-editor';
+import { CodeEditor } from '@nkzw/design-editor/code';
 import { MarkdownSource } from '@nkzw/design-editor/source';
 import { Path } from '@nkzw/design/path';
 import { createRef } from 'react';
@@ -34,6 +35,34 @@ function paste(text: string) {
   });
   document.activeElement!.dispatchEvent(event);
 }
+
+test('source and code share line spacing and native font smoothing', async ({ onTestFinished }) => {
+  onTestFinished(
+    mount(
+      <div
+        style={
+          {
+            '--nkzw-source-size': '14px',
+            WebkitFontSmoothing: 'antialiased',
+          } as React.CSSProperties
+        }
+      >
+        <MarkdownSource aria-label="Markdown" value="Note" />
+        <CodeEditor aria-label="Code" filename="note.txt" value="Note" />
+      </div>,
+    ),
+  );
+  for (const name of ['Markdown', 'Code']) {
+    const editor = page.getByRole('textbox', { name });
+    await expect.element(editor).toBeVisible();
+    const style = getComputedStyle(editor.element());
+    expect(style.fontSize).toBe('14px');
+    expect(style.lineHeight).toBe('21px');
+    if (CSS.supports('-webkit-font-smoothing', 'auto')) {
+      expect(style.getPropertyValue('-webkit-font-smoothing')).toBe('auto');
+    }
+  }
+});
 
 for (const Editor of [MarkdownSource, MarkdownEditor]) {
   const name = Editor === MarkdownSource ? 'Markdown' : 'Document';

@@ -379,6 +379,31 @@ test('tag edits stay interactive and save in order, rolling back only uncommitte
   await expect.element(page.getByRole('button', { name: 'Remove UI' })).toBeEnabled();
 });
 
+test('quiet copy icons match other quiet buttons while copy links keep the accent', ({
+  onTestFinished,
+}) => {
+  onTestFinished(
+    mount(
+      <>
+        <Button variant="quiet">Dismiss</Button>
+        <CopyButton iconOnly text="Review" variant="quiet">
+          Copy review
+        </CopyButton>
+        <CopyButton text="Link" variant="quiet">
+          Copy link
+        </CopyButton>
+      </>,
+    ),
+  );
+  const muted = getComputedStyle(page.getByRole('button', { name: 'Dismiss' }).element()).color;
+  expect(getComputedStyle(page.getByRole('button', { name: 'Copy review' }).element()).color).toBe(
+    muted,
+  );
+  expect(
+    getComputedStyle(page.getByRole('button', { name: 'Copy link' }).element()).color,
+  ).not.toBe(muted);
+});
+
 test('canonical and legacy props agree for tags, copy controls and image sizing', async ({
   onTestFinished,
 }) => {

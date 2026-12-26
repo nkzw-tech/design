@@ -11,7 +11,9 @@ declare module 'vitest/browser' {
 
 export default defineConfig({
   // Scan the linked package before opening the browser, including imports reached through re-exports.
-  optimizeDeps: { entries: ['tests/components/**/*.test.tsx', 'design/dist/index.js'] },
+  optimizeDeps: {
+    entries: ['tests/components/**/*.test.tsx', 'design/dist/index.js', 'editor/dist/code.js'],
+  },
   resolve: { dedupe: ['react', 'react-dom'] },
   test: {
     attachmentsDir: '.local/test-results/components',

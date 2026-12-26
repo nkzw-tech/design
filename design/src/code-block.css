@@ -17,9 +17,6 @@
   flex: none;
   align-items: end;
 }
-.nkzw-code-toolbar .nkzw-copy {
-  color: var(--nkzw-muted);
-}
 .nkzw-code-toolbar .nkzw-input {
   position: absolute;
   inset: 48px 12px auto;

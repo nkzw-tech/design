@@ -613,10 +613,8 @@
     color: var(--nkzw-accent);
     box-shadow: none;
   }
-  .nkzw-button.nkzw-copy[data-variant='quiet'] {
+  .nkzw-button.nkzw-copy[data-variant='quiet']:not([data-icon-only]) {
     color: var(--nkzw-accent);
-    border-color: transparent;
-    background: transparent;
   }
   .nkzw-avatar {
     border-radius: var(--nkzw-avatar-radius);
