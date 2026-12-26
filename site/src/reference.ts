@@ -281,6 +281,21 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
     ],
     ['ligatures', 'boolean', 'Override the inherited Fira Code ligature setting.'],
   ],
+  CodeEditor: [
+    ['filename', 'string', 'Select syntax highlighting from the filename.'],
+    ['value', 'string', 'The current source text.'],
+    ['onChange', '(value: string) => void', 'Update the controlled value on each edit.'],
+    [
+      'action',
+      '(value: string) => void | Promise<void>',
+      'Run an asynchronous action after each edit.',
+    ],
+    ['lineNumbers', 'boolean', 'Show the line number gutter.'],
+    ['wrap', 'boolean', 'Wrap long lines.'],
+    ['readOnly', 'boolean', 'Allow selection without editing.'],
+    ['autoFocus', 'boolean', 'Focus the editor when mounted.'],
+    ['variant', "'embedded' | 'plain'", 'Use a bordered field or an unframed editor.'],
+  ],
   CommandPalette: [
     ...popup,
     [
@@ -847,6 +862,16 @@ export const reference: Record<ExampleName | 'MarkdownSource', Array<Row>> = {
       'reveal',
       'inline | above',
       'Hover, tap or use the arrow keys to reveal a name in place or above the path.',
+    ],
+    [
+      'inline',
+      'boolean',
+      'Fit the full display path up to the available width. By default the path fills its row.',
+    ],
+    [
+      'focusable',
+      'boolean',
+      'Set to false inside a button or label to leave focus and keyboard input with the parent. Hover and right-click copying still work.',
     ],
     ['copyValue', 'string', 'Copy this value when the displayed path uses a friendly alias.'],
     ['abbreviateHome', 'boolean', 'Replace a home directory with ~ by default.'],

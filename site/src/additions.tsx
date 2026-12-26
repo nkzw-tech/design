@@ -67,7 +67,7 @@ import {
   SharingToolbar,
   ViewTabs,
 } from './Gallery.js';
-import { ChangedFiles, Notebook } from './PathPreview.js';
+import { ChangedFiles, Notebook, PinFile } from './PathPreview.js';
 import { prints } from './prints.js';
 export const additions = {
   AdaptiveSelect: example(
@@ -562,6 +562,8 @@ export const additions = {
     'Path',
     {
       abbreviateHome: true,
+      focusable: true,
+      inline: false,
       path: '~/Projects/studio/packages/editor/src/CommandMenu.tsx',
       reveal: pick('inline', 'above'),
       shortening: pick('parent-first', 'fish', 'middle-ellipsis'),
@@ -572,6 +574,7 @@ export const additions = {
       ['Parent first', { shortening: 'parent-first' }],
       ['Fish', { shortening: 'fish' }],
       ['Middle ellipsis', { shortening: 'middle-ellipsis' }],
+      ['Inline button', () => <PinFile />],
     ],
     { previewWidth: 472 },
   ),

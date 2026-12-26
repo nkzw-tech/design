@@ -791,6 +791,8 @@ Import each interaction from its own entry point. The root entry leaves these mo
 | `@nkzw/design/image-accent`         | `useImageAccent` and `ImageAccent` map an image to an Apollo accent with a fallback for unreadable or neutral images. |
 | `@nkzw/design/generative-mark`      | `GenerativeMark` draws a decorative SVG from a seed.                                                                  |
 
+Use `<Path inline path={path} />` to leave room for neighboring controls. Inside a button, add `focusable={false}` so the button owns keyboard focus while the path still supports hover and right-click to copy.
+
 `CardStack` and `Scrubber` take a controlled `value` with either `onChange` or an async React `action`. Set `arrangement="row"` to show a selected card above its thumbnails, or add `rowPreview={false}` for just the strip. `InteractiveEquation` follows the same pattern with a controlled `index`. Use `onChange` for live calculations. With `action`, dragging previews a change and releasing the pointer submits it once.
 
 `DirectManipulation`, `SelectiveUndo`, `SharedFraming` and `ElasticBudget` also accept a controlled `value` with either `onChange` or `action`. The host renders the scene, applies edits and decides how to use the crop bounds or allocated units. For portable reports, see the [offline interaction recipes](../design/skills/report/references/interactions.md).

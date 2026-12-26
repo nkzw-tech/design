@@ -4,5 +4,5 @@
     "outDir": "dist",
     "rootDir": "src"
   },
-  "include": ["src/index.tsx", "src/source.tsx"]
+  "include": ["src/code.tsx", "src/index.tsx", "src/source.tsx"]
 }

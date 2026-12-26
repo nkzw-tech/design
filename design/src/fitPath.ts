@@ -50,9 +50,12 @@ function full({ letters, name, separator }: Part) {
   return { name, separator, text: name, width: letters.length };
 }
 
+const size = (part: Part) => part.separator.length + part.letters.length;
+
+export const pathColumns = (parts: Array<Part>) => parts.reduce((sum, part) => sum + size(part), 0);
+
 function fitMiddle(parts: Array<Part>, columns: number) {
-  const size = (part: Part) => part.separator.length + part.letters.length;
-  if (parts.reduce((sum, part) => sum + size(part), 0) <= columns) {
+  if (pathColumns(parts) <= columns) {
     return parts.map(full);
   }
 

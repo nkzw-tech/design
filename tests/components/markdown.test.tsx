@@ -96,30 +96,60 @@ test('source finishes a mark at the caret and keeps the original line endings', 
   await expect.poll(() => ref.current?.getMarkdown()).toBe('a\r\nb**old**!');
 });
 
-test('a path fits immediately and copies the full value on right-click', async ({
-  onTestFinished,
-}) => {
-  const copy = vi.fn().mockResolvedValue(undefined);
-  const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
-  Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: copy } });
-  onTestFinished(() => {
-    if (clipboard) {
-      Object.defineProperty(navigator, 'clipboard', clipboard);
-    } else {
-      Reflect.deleteProperty(navigator, 'clipboard');
+test.for([false, true])(
+  'a path fits and copies on right-click (inside button: %s)',
+  async (insideButton, { onTestFinished }) => {
+    const copy = vi.fn().mockResolvedValue(undefined);
+    const clipboard = Object.getOwnPropertyDescriptor(navigator, 'clipboard');
+    Object.defineProperty(navigator, 'clipboard', {
+      configurable: true,
+      value: { writeText: copy },
+    });
+    onTestFinished(() => {
+      if (clipboard) {
+        Object.defineProperty(navigator, 'clipboard', clipboard);
+      } else {
+        Reflect.deleteProperty(navigator, 'clipboard');
+      }
+    });
+    const path = 'iCloud Drive/Design/Projects/Notes/Trip.md';
+    const full =
+      '/Users/Example/Library/Mobile Documents/com~apple~CloudDocs/Design/Projects/Notes/Trip.md';
+    const click = vi.fn();
+    const label = (
+      <Path
+        copyValue={full}
+        focusable={!insideButton}
+        inline={insideButton}
+        path={path}
+        shortening="middle-ellipsis"
+      />
+    );
+    onTestFinished(
+      mount(
+        insideButton ? (
+          <button onClick={click} style={{ width: '100%' }} type="button">
+            {label}
+          </button>
+        ) : (
+          label
+        ),
+      ),
+    );
+    const row = page.getByRole('group', { name: path });
+    await expect.element(row).toBeVisible();
+    const el = row.element();
+    expect(getComputedStyle(el.querySelector('.nkzw-path-name')!).transitionDuration).toBe('0s');
+    await row.getByText('…', { exact: true }).hover();
+    await expect.poll(() => el.querySelector('.nkzw-path-peek')?.textContent).toContain('Projects');
+    await row.click({ button: 'right' });
+    expect(copy).toHaveBeenCalledWith(full);
+    expect(click).not.toHaveBeenCalled();
+    await expect.poll(() => el.querySelector('.nkzw-path-peek')?.textContent).toBe('Copied');
+    if (insideButton) {
+      expect(el.hasAttribute('tabindex')).toBe(false);
+      await row.click();
+      expect(click).toHaveBeenCalledOnce();
     }
-  });
-  const path = 'iCloud Drive/Design/Projects/Notes/Trip.md';
-  const full =
-    '/Users/Example/Library/Mobile Documents/com~apple~CloudDocs/Design/Projects/Notes/Trip.md';
-  onTestFinished(mount(<Path copyValue={full} path={path} shortening="middle-ellipsis" />));
-  const row = page.getByRole('group', { name: path });
-  await expect.element(row).toBeVisible();
-  const el = row.element();
-  expect(getComputedStyle(el.querySelector('.nkzw-path-name')!).transitionDuration).toBe('0s');
-  await row.getByText('…', { exact: true }).hover();
-  await expect.poll(() => el.querySelector('.nkzw-path-peek')?.textContent).toContain('Projects');
-  await row.click({ button: 'right' });
-  expect(copy).toHaveBeenCalledWith(full);
-  await expect.poll(() => el.querySelector('.nkzw-path-peek')?.textContent).toBe('Copied');
-});
+  },
+);

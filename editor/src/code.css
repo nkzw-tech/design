@@ -1,0 +1,82 @@
+.nkzw-code-editor {
+  min-width: 0;
+  min-height: 0;
+  color: var(--nkzw-text);
+  background: var(--nkzw-surface);
+  font-size: var(--nkzw-code-size, 14px);
+}
+.nkzw-code-editor .nkzw-md-token {
+  color: light-dark(var(--hls-light), var(--hls-dark));
+}
+.nkzw-code-editor[data-variant='embedded'] {
+  overflow: hidden;
+  border-radius: var(--nkzw-panel-radius);
+  border: 1px solid var(--nkzw-border);
+}
+.nkzw-code-editor[data-variant='embedded']:focus-within {
+  border-color: var(--nkzw-muted);
+}
+.nkzw-code-editor .cm-editor {
+  height: 100%;
+  min-height: 120px;
+  outline: none;
+}
+.nkzw-code-editor .cm-editor.cm-focused {
+  outline: none;
+}
+.nkzw-code-editor .cm-editor .cm-scroller {
+  font-family: var(--nkzw-mono, 'Fira Code', ui-monospace, monospace);
+  font-variant-ligatures: var(--nkzw-ligatures, common-ligatures contextual);
+  line-height: 1.65;
+  scrollbar-width: thin;
+  overscroll-behavior: contain;
+}
+.nkzw-code-editor .cm-editor .cm-content {
+  padding: 16px 0;
+  caret-color: var(--nkzw-accent);
+}
+.nkzw-code-editor .cm-editor .cm-line {
+  padding-inline: 12px 16px;
+}
+.nkzw-code-editor .cm-editor .cm-gutters {
+  background: var(--nkzw-surface);
+  border: 0;
+  color: var(--nkzw-muted);
+}
+.nkzw-code-editor .cm-editor .cm-lineNumbers .cm-gutterElement {
+  min-width: 42px;
+  padding-right: 6px;
+  opacity: 0.8;
+}
+.nkzw-code-editor .cm-editor :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: transparent;
+}
+.nkzw-code-editor .cm-focused :is(.cm-activeLine, .cm-activeLineGutter) {
+  background: var(--nkzw-selected);
+}
+.nkzw-code-editor .cm-focused .cm-activeLineGutter {
+  color: var(--nkzw-accent);
+}
+.nkzw-code-editor .cm-editor .cm-panels {
+  background: var(--nkzw-canvas);
+  color: inherit;
+  border-color: var(--nkzw-border);
+  font: 13px var(--nkzw-font);
+}
+.nkzw-code-editor .cm-editor .cm-search :is(.cm-textfield, .cm-button) {
+  color: inherit;
+  background: var(--nkzw-surface);
+  border: 1px solid var(--nkzw-border);
+  border-radius: var(--nkzw-radius);
+  padding: 4px 8px;
+  font: inherit;
+  text-transform: none;
+}
+.nkzw-code-editor .cm-editor .cm-searchMatch {
+  background: var(--nkzw-orange-surface);
+  outline: 1px solid var(--nkzw-orange-text);
+}
+.nkzw-code-editor .cm-editor .cm-searchMatch-selected {
+  background: var(--nkzw-selected);
+  outline: 2px solid var(--nkzw-accent);
+}

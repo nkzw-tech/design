@@ -952,9 +952,9 @@ body {
 .gallery[data-gallery='Path'] .variant {
   width: 100%;
 }
-@container (width >= 800px) {
+@container (width >= 636px) {
   .gallery[data-gallery='Path'] .variant {
-    flex: 1;
+    flex: 0 1 calc(50% - var(--nkzw-space-12));
     min-width: 0;
   }
 }
@@ -962,18 +962,36 @@ body {
   container-type: inline-size;
 }
 .path-notebook,
+.path-pin,
 .path-files {
   width: 100%;
   box-sizing: border-box;
 }
+.path-pin {
+  display: grid;
+  place-items: center;
+  max-width: 408px;
+  min-height: 72px;
+  padding: var(--nkzw-space-12);
+}
+.path-pin button {
+  max-width: 100%;
+  min-width: 0;
+}
+.path-pin svg {
+  flex: none;
+}
+.path-pin [aria-pressed='true'] svg {
+  color: var(--nkzw-accent);
+}
 .path-notebook,
 .path-file {
-  display: grid;
   align-items: center;
-  grid-template-columns: auto minmax(0, 1fr) auto;
   gap: var(--nkzw-space-12);
 }
 .path-notebook {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
   max-width: 408px;
   padding: var(--nkzw-space-12);
 }
@@ -1002,9 +1020,15 @@ body {
   border-bottom: 1px solid var(--nkzw-border);
 }
 .path-file {
+  display: flex;
   min-height: 36px;
 }
+.path-file > label[for] {
+  display: contents;
+  cursor: pointer;
+}
 .path-counts {
+  flex: none;
   font: 600 12px var(--nkzw-mono);
   color: var(--nkzw-success);
   white-space: nowrap;

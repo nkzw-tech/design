@@ -23,6 +23,7 @@ const chartNames = new Set<ExampleName>([
 const optional: Partial<Record<ExampleName, string>> = {
   AnimatedNumber: '@nkzw/design/animated-number',
   CardStack: '@nkzw/design/card-stack',
+  CodeEditor: '@nkzw/design-editor/code',
   ComparisonLens: '@nkzw/design/comparison-lens',
   DirectManipulation: '@nkzw/design/direct-manipulation',
   ElasticBudget: '@nkzw/design/elastic-budget',
@@ -271,6 +272,14 @@ export function source(
               ...attrs('wide'),
               'options={' + options + '.map(value => ({ label: value, value }))}',
             ]);
+      }
+      case 'CodeEditor': {
+        state('code', quote('export const speed = 1.5;'));
+        return element([
+          'value={code}',
+          'onChange={setCode}',
+          ...attrs('filename', 'lineNumbers', 'readOnly', 'wrap'),
+        ]);
       }
       case 'MarkdownEditor':
       case 'EmojiPicker': {

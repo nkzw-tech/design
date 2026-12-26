@@ -61,6 +61,7 @@ export type ComponentName =
   | 'CodeBlock'
   | 'Markdown'
   | Extract<keyof typeof import('@nkzw/design/charts'), Capitalize<string>>
+  | 'CodeEditor'
   | 'MarkdownEditor'
   | 'EmojiPicker'
   | Exclude<
@@ -86,6 +87,7 @@ const placement = {
   ChangeChart: 'top',
   Checkbox: 'center',
   CodeBlock: 'top',
+  CodeEditor: 'top',
   CommandPalette: 'top',
   ComparisonLens: 'center',
   CopyButton: 'top',

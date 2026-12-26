@@ -1,7 +1,7 @@
 {
   "name": "@nkzw/design-editor",
   "version": "1.3.0",
-  "description": "An optional Tiptap Markdown editor for Apollo.",
+  "description": "Optional Markdown and code editors for Apollo.",
   "homepage": "https://design.nakazawa.tech/",
   "bugs": {
     "url": "https://github.com/nkzw-tech/design/issues"
@@ -17,6 +17,7 @@
   ],
   "type": "module",
   "sideEffects": [
+    "./dist/code.js",
     "./dist/index.js",
     "./dist/source.js",
     "**/*.css"
@@ -36,6 +37,10 @@
     "./source": {
       "types": "./dist/source.d.ts",
       "default": "./dist/source.js"
+    },
+    "./code": {
+      "types": "./dist/code.d.ts",
+      "default": "./dist/code.js"
     }
   },
   "publishConfig": {
@@ -48,8 +53,17 @@
   "dependencies": {
     "@base-ui/react": "^1.10.0",
     "@codemirror/commands": "^6.11.2",
+    "@codemirror/lang-css": "^6.3.1",
+    "@codemirror/lang-html": "^6.4.12",
+    "@codemirror/lang-javascript": "^6.2.5",
+    "@codemirror/lang-json": "^6.0.2",
     "@codemirror/lang-markdown": "^6.5.3",
+    "@codemirror/lang-python": "^6.2.1",
+    "@codemirror/lang-rust": "^6.0.2",
+    "@codemirror/lang-sql": "^6.10.0",
+    "@codemirror/lang-yaml": "^6.1.4",
     "@codemirror/language": "^6.13.1",
+    "@codemirror/search": "^6.7.3",
     "@codemirror/state": "^6.7.6",
     "@codemirror/view": "^6.44.5",
     "@lezer/markdown": "^1.8.3",

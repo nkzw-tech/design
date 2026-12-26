@@ -9,6 +9,7 @@ import {
   type ViewUpdate,
 } from '@codemirror/view';
 import { GFM } from '@lezer/markdown';
+import { decorateTokens, type Tokenize } from './codeFormatting.js';
 
 // Use the Markdown parser's delimiter stack so escapes, code spans and nesting still work.
 const highlight = { resolve: 'Highlight' };
@@ -70,8 +71,6 @@ const styles = new Map(
     StrongEmphasis: 'strong',
   }),
 );
-
-type Tokenize = typeof import('@nkzw/design/code').highlightCodeTokens;
 
 class SourceFormatting {
   decorations: DecorationSet;
@@ -136,29 +135,7 @@ class SourceFormatting {
     if (this.fence?.source !== source || this.fence.language !== language) {
       this.fence = { language, source, tokens: this.tokenize(source, language) };
     }
-    for (const tokens of this.fence.tokens) {
-      for (const token of tokens) {
-        const light = token.htmlStyle?.['--hls-light'];
-        const dark = token.htmlStyle?.['--hls-dark'];
-        const pos = start + token.offset;
-        if (pos > view.viewport.to) {
-          return;
-        }
-        if (
-          light &&
-          dark &&
-          token.content.length &&
-          pos + token.content.length > view.viewport.from
-        ) {
-          decorations.push(
-            Decoration.mark({
-              attributes: { style: '--hls-light:' + light + ';--hls-dark:' + dark },
-              class: 'nkzw-md-token',
-            }).range(pos, pos + token.content.length),
-          );
-        }
-      }
-    }
+    decorateTokens(view, decorations, start, this.fence.tokens);
   }
 
   private format(view: EditorView) {

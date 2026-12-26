@@ -68,7 +68,7 @@ import { SquaresFourIcon } from '@phosphor-icons/react/SquaresFour';
 import { SwatchesIcon } from '@phosphor-icons/react/Swatches';
 import { TableIcon } from '@phosphor-icons/react/Table';
 import { TextTIcon } from '@phosphor-icons/react/TextT';
-import { Suspense, useState, type ReactNode } from 'react';
+import { lazy, Suspense, useState, type ReactNode } from 'react';
 import { profile } from '../examples/avatar.js';
 import { Loading } from '../examples/Loading.js';
 import { additions } from './additions.js';
@@ -77,6 +77,26 @@ import { example, pick, scrub, type ComponentName } from './example.js';
 import { ChoiceStrip, MenuChoice } from './Gallery.js';
 import { MarkdownSource } from './MarkdownSource.js';
 
+const CodeEditor = lazy(async () => ({
+  default: (await import('@nkzw/design-editor/code')).CodeEditor,
+}));
+function CodeDemo(props: {
+  filename: string;
+  lineNumbers: boolean;
+  readOnly: boolean;
+  wrap: boolean;
+}) {
+  const [value, set] = useState(
+    props.filename === 'notes.txt'
+      ? 'Play the recording at 1.5× speed.'
+      : 'export const speed = 1.5;',
+  );
+  return (
+    <Suspense fallback={null}>
+      <CodeEditor {...props} onChange={set} value={value} />
+    </Suspense>
+  );
+}
 const reactions = { approved: '✅', idea: '💡', launch: '🚀', thanks: '🙌' };
 function EmojiDemo({
   custom,
@@ -1284,6 +1304,15 @@ const examples = [
         ],
       ),
       additions.CodeBlock,
+      example(
+        'CodeEditor',
+        { filename: 'playback.ts', lineNumbers: true, readOnly: false, wrap: true },
+        (props) => <CodeDemo {...props} />,
+        [
+          ['Numbered', {}],
+          ['Plain text', { filename: 'notes.txt', lineNumbers: false }],
+        ],
+      ),
       example(
         'MarkdownEditor',
         {

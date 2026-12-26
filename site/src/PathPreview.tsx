@@ -1,7 +1,8 @@
-import { Box, Checkbox, CopyButton } from '@nkzw/design';
+import { Box, Button, Checkbox, CopyButton } from '@nkzw/design';
 import type { PathProps } from '@nkzw/design/path';
 import { GitDiffIcon } from '@phosphor-icons/react/GitDiff';
-import { useState } from 'react';
+import { StarIcon } from '@phosphor-icons/react/Star';
+import { useId, useState } from 'react';
 import { Demo as Path } from './demos/Path.js';
 
 export function Notebook({ shortening }: Pick<PathProps, 'shortening'>) {
@@ -35,17 +36,33 @@ export function Notebook({ shortening }: Pick<PathProps, 'shortening'>) {
   );
 }
 
+export function PinFile() {
+  const [pinned, setPinned] = useState(false);
+  const path = '~/Projects/Studio/Notes.md';
+  return (
+    <Box className="path-pin">
+      <Button aria-label={'Pin ' + path} aria-pressed={pinned} onClick={() => setPinned(!pinned)}>
+        <StarIcon aria-hidden size={16} weight={pinned ? 'fill' : 'regular'} />
+        <Path focusable={false} inline path={path} />
+      </Button>
+    </Box>
+  );
+}
+
 function FileRow({ added, removed, ...props }: PathProps & { added: number; removed: number }) {
   const [included, setIncluded] = useState(true);
+  const id = useId();
+  const path = <Path {...props} />;
   return (
     <div className="path-file" data-included={included}>
       <Checkbox
         aria-label={'Include ' + props.path}
         checked={included}
+        id={id}
         label={null}
         onChange={setIncluded}
       />
-      <Path {...props} />
+      {props.focusable === false ? <label htmlFor={id}>{path}</label> : path}
       <span className="path-counts">
         +{added} <span>−{removed}</span>
       </span>
@@ -64,15 +81,10 @@ export function ChangedFiles(props: PathProps) {
       <FileRow
         {...props}
         added={18}
-        path="/Users/maya/Projects/studio/packages/search/src/CommandMenu.tsx"
+        path="/Users/maya/Projects/studio/packages/search/src/SearchField.tsx"
         removed={4}
       />
-      <FileRow
-        {...props}
-        added={6}
-        path="/Users/maya/Projects/studio/packages/search/src/useResults.ts"
-        removed={2}
-      />
+      <FileRow {...props} added={6} path="~/src/useResults.ts" removed={2} />
     </Box>
   );
 }

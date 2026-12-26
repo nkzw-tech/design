@@ -1,5 +1,5 @@
 import { useLayoutEffect, useRef, useState } from 'react';
-import { fitPath, splitPath, type Shortening } from './fitPath.js';
+import { fitPath, pathColumns, splitPath, type Shortening } from './fitPath.js';
 import { useMessages } from './locale.js';
 import { useCopiedState } from './useCopiedState.js';
 import '#styles/tokens';
@@ -9,6 +9,10 @@ export type PathProps = {
   abbreviateHome?: boolean;
   className?: string;
   copyValue?: string;
+  /** Set to false inside a button or label so the parent owns keyboard focus. */
+  focusable?: boolean;
+  /** Size to the unshortened display path, up to the available width. */
+  inline?: boolean;
   path: string;
   reveal?: 'inline' | 'above';
   shortening?: Shortening;
@@ -19,6 +23,8 @@ export function Path({
   className,
   path,
   copyValue = path,
+  focusable = true,
+  inline = false,
   reveal = 'inline',
   shortening = 'parent-first',
 }: PathProps) {
@@ -83,6 +89,7 @@ export function Path({
     <span
       aria-label={path}
       className={className ? 'nkzw-path ' + className : 'nkzw-path'}
+      data-nkzw-inline={inline || undefined}
       data-nkzw-revealing={active ? true : undefined}
       dir="ltr"
       onBlur={() => setActive(null)}
@@ -105,11 +112,14 @@ export function Path({
         event.clipboardData.setData('text/plain', copyValue);
       }}
       onFocus={(event) => {
-        if (event.currentTarget.matches(':focus-visible')) {
+        if (focusable && event.currentTarget.matches(':focus-visible')) {
           setActive({ index: last > 0 && visible[0].name === '~' ? 1 : 0, mode: 'keyboard' });
         }
       }}
       onKeyDown={(event) => {
+        if (!focusable) {
+          return;
+        }
         if (event.key === 'Escape' && active) {
           setActive(null);
         } else if (
@@ -132,7 +142,8 @@ export function Path({
       }}
       ref={row}
       role="group"
-      tabIndex={last >= 0 ? 0 : undefined}
+      style={inline ? { width: pathColumns(parts) + tail.length + 'ch' } : undefined}
+      tabIndex={focusable && last >= 0 ? 0 : undefined}
     >
       <span aria-hidden className="nkzw-path-unit" ref={gauge} />
       <span aria-hidden className="nkzw-path-line">
@@ -148,7 +159,7 @@ export function Path({
               }
             }}
             onPointerUp={(event) => {
-              if (event.pointerType !== 'mouse') {
+              if (focusable && event.pointerType !== 'mouse') {
                 row.current?.focus({ preventScroll: true });
                 setActive(active?.mode === 'tap' && i === index ? null : { index: i, mode: 'tap' });
               }

@@ -406,7 +406,7 @@ export async function checkControls(page, slug) {
     }
     case 'path': {
       const row = demo.locator('.nkzw-path').first();
-      await expect(page.locator('.gallery .nkzw-panel .nkzw-path')).toHaveCount(3);
+      await expect(page.locator('.gallery .nkzw-panel .nkzw-path')).toHaveCount(4);
       await expect(demo.locator('.nkzw-panel .nkzw-path')).toHaveCount(3);
       const active = row.locator('[data-nkzw-active] .nkzw-path-name');
       const folder = row.getByText('Projects', { exact: true });
@@ -448,6 +448,19 @@ export async function checkControls(page, slug) {
         .toBeGreaterThan(472);
       await width.press('End');
       await expect(row.locator('.nkzw-path-line')).toHaveText(path);
+      const full = await row.boundingBox();
+      await props.getByRole('switch', { name: 'Inline' }).click();
+      await expect.poll(async () => (await row.boundingBox()).width).toBeLessThan(full.width);
+      await expect(row.locator('.nkzw-path-line')).toHaveText(path);
+      await props.getByRole('switch', { name: 'Focusable' }).click();
+      await expect(row).not.toHaveAttribute('tabindex');
+      await row.click();
+      await expect(demo.getByRole('checkbox').first()).not.toBeChecked();
+      const pin = page.getByRole('button', { name: 'Pin ~/Projects/Studio/Notes.md' });
+      await pin.locator('.nkzw-path').click();
+      await expect(pin).toHaveAttribute('aria-pressed', 'true');
+      await pin.press('Space');
+      await expect(pin).toHaveAttribute('aria-pressed', 'false');
       await page.getByRole('button', { exact: true, name: 'Reset' }).click();
       await expect(demo).toHaveCSS('width', '472px');
       await page.setViewportSize(viewport);

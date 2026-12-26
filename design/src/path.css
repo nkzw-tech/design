@@ -12,6 +12,11 @@
     outline-offset: 2px;
     border-radius: var(--nkzw-radius);
   }
+  .nkzw-path[data-nkzw-inline] {
+    display: inline-block;
+    max-width: 100%;
+    vertical-align: middle;
+  }
   .nkzw-path:focus-visible {
     outline: 2px solid var(--nkzw-focus);
   }
@@ -36,6 +41,8 @@
   }
   .nkzw-path-part {
     flex: none;
+  }
+  .nkzw-path[tabindex] .nkzw-path-part {
     cursor: default;
     touch-action: manipulation;
   }

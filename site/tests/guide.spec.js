@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict';
+import { highlightCodeTokens } from '@nkzw/design/code';
 import { expect } from 'playwright/test';
 import { checkControls } from './controls.js';
 import { test, openGuide, slugs, property, chooseProperty } from './guide.js';
@@ -77,6 +78,10 @@ for (const route of slugs) {
     const stage = page.getByRole('group', { name: 'Live preview' });
     // Read the entire layout in one browser turn so all measurements describe the same frame.
     async function checkLayout(layoutMode) {
+      if (route === 'code-editor') {
+        await gallery.locator('.nkzw-code-editor .cm-editor').first().waitFor();
+        await stage.locator('.nkzw-code-editor .cm-editor').waitFor();
+      }
       if (route === 'text-editing') {
         await gallery.locator('.nkzw-markdown-source-editor .cm-editor').waitFor();
       }
@@ -268,6 +273,42 @@ for (const route of slugs) {
           await button('Reset').click();
           assert.deepEqual(await widths(), compactWidths);
           await expect(wide.getByRole('radio', { name: 'Month' })).toBeChecked();
+          break;
+        }
+        case 'code-editor': {
+          const content = demo.locator('.nkzw-code-editor .cm-content');
+          const tokens = content.locator('.nkzw-md-token');
+          const expected = highlightCodeTokens('export const speed = 1.5;', 'ts')[0];
+          await expect(tokens).toHaveCount(expected.length);
+          for (const scheme of ['light', 'dark']) {
+            await page.emulateMedia({ colorScheme: scheme });
+            const colors = await tokens.evaluateAll((nodes) =>
+              nodes.map((node) => [node.textContent, getComputedStyle(node).color]),
+            );
+            assert.deepEqual(
+              colors,
+              expected.map((token) => {
+                const hex = token.htmlStyle['--hls-' + scheme];
+                return [
+                  token.content,
+                  'rgb(' +
+                    hex
+                      .slice(1)
+                      .match(/../g)
+                      .map((pair) => Number.parseInt(pair, 16))
+                      .join(', ') +
+                    ')',
+                ];
+              }),
+            );
+          }
+          await page.emulateMedia({ colorScheme: 'light' });
+          await content.click();
+          await page.keyboard.press('End');
+          await page.keyboard.type(' // edited');
+          await expect(content).toContainText('// edited');
+          await expect(tokens.last()).toContainText('// edited');
+          await expect(gallery).not.toContainText('// edited');
           break;
         }
         case 'code-block': {
