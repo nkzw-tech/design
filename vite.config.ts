@@ -3,6 +3,9 @@ import nkzw from '@nkzw/oxlint-config/vite-plus/with-sorting';
 import { defineConfig } from 'vite-plus';
 import { fastForks } from 'vitest-pool-fastforks';
 
+// The Linux runner stalls WebKit frames when all three browser suites overlap.
+// Let the component tests finish while the other two suites build their fixtures.
+const afterComponents = process.env.CI ? ['test:components'] : [];
 const generated = ['.local/', 'design/docs/', 'coverage/', '**/dist/'];
 
 export default defineConfig({
@@ -124,7 +127,7 @@ export default defineConfig({
           output: [],
         },
         command: 'playwright test -c tests/playwright.config.ts',
-        dependsOn: ['build:fixtures'],
+        dependsOn: ['build:fixtures', ...afterComponents],
       },
       'test:bundle': {
         command: 'node scripts/test-bundle.js',
@@ -171,7 +174,7 @@ export default defineConfig({
               output: [],
             },
         command: 'playwright test -c tests/pack.config.ts',
-        dependsOn: ['build:docs'],
+        dependsOn: ['build:docs', ...afterComponents],
       },
       'test:package': {
         command: [],
