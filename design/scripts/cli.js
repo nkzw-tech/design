@@ -28,7 +28,7 @@ const agents = new Map([
   ['opencode', join(process.env.XDG_CONFIG_HOME || join(home, '.config'), 'opencode')],
   ['agy', join(home, '.gemini/config')],
 ]);
-const skills = ['design', 'report', 'mockup'];
+const skills = ['design', 'docs', 'report', 'mockup'];
 const usage = `pnpx @nkzw/design install [--agent <${[...agents.keys()].join('|')}>]
   Install or update ${skills.join(', ')} for detected agents or one named agent.
 
@@ -40,6 +40,9 @@ pnpx @nkzw/design uninstall [--agent <name>]
 
 pnpx @nkzw/design mockup <review.html> [--port <number>]
   Serve one local review and save feedback beside it as <review>.decisions.json.
+
+pnpx @nkzw/design docs --new <directory>
+  Create a docs site from Markdown. Build to static HTML with search and llms.txt.
 
 pnpx @nkzw/design report --new <directory> [performance|architecture|planning|debugging|comparison|budget]
   Create a clean React workspace or name an example to copy. Build to one offline HTML file.
@@ -194,6 +197,9 @@ try {
   } else if (command === 'mockup') {
     const { serveMockup } = await import('./mockup.js');
     await serveMockup(args);
+  } else if (command === 'docs' && args[0] === '--new') {
+    const { createDocs } = await import('../skills/docs/scripts/create.mjs');
+    createDocs(args.slice(1));
   } else if (command === 'report' && args[0] === '--new') {
     const { createReport } = await import('../skills/report/scripts/create.mjs');
     createReport(args.slice(1));

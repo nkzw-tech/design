@@ -5,6 +5,7 @@ Use the repository’s skills as the source of truth. Explicit requests take pre
 - Read [`$design`](design/skills/design/SKILL.md) for all visual work, including the component library, reports, mockups and presentations.
 - Follow the [writing guide](design/skills/design/writing.md) for copy, documentation and engineering estimates.
 - Use [`$report`](design/skills/report/SKILL.md) for recommendations, interactive explanations and evidence.
+- Use [`$docs`](design/skills/docs/SKILL.md) for documentation sites.
 - Use [`$mockup`](design/skills/mockup/SKILL.md) for design alternatives and review decisions.
 
 ## Workspace

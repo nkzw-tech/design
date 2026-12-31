@@ -60,7 +60,7 @@ test('installs durable copies for detected agents and can run again', async ({
   await setup();
   expect(existsSync(join(home, 'custom codex'))).toBe(false);
   for (const root of roots) {
-    for (const name of ['design', 'report', 'mockup']) {
+    for (const name of ['design', 'docs', 'report', 'mockup']) {
       const skill = join(home, root, 'skills', name);
       expect(realpathSync(skill)).toBe(join(realpathSync(home), root, 'skills', name));
       expect(readFileSync(join(skill, 'SKILL.md'), 'utf8')).toBe(
@@ -210,6 +210,7 @@ test('installed skills can find their guides and generate a portable interactive
     'report/references/live.md',
     'report/references/interactions.md',
     'mockup/SKILL.md',
+    'docs/SKILL.md',
   ]) {
     const path = join(root, guide);
     const markdown = readFileSync(path, 'utf8');
@@ -300,4 +301,22 @@ test('scaffolds editable React reports from the CLI and the installed skill', as
   );
   expect(existsSync(join(folder, 'build.mjs'))).toBe(true);
   expect(existsSync(join(folder, 'performance'))).toBe(false);
+});
+
+test('scaffolds a docs site from the CLI and the installed skill', async ({
+  cli: { home, invoke, run, setup },
+}) => {
+  const site = join(home, 'my docs');
+  await run('docs', '--new', site);
+  expect(readFileSync(join(site, 'docs.config.ts'), 'utf8')).toBe(
+    readFileSync('design/skills/docs/assets/react/docs.config.ts', 'utf8'),
+  );
+  expect(JSON.parse(readFileSync(join(site, 'package.json'), 'utf8')).scripts.build).toBe(
+    'node build.mjs',
+  );
+  await expect(run('docs', '--new', site)).rejects.toMatchObject({ code: 1 });
+  await setup('--agent', 'codex');
+  const copy = join(home, 'copy');
+  await invoke(join(home, 'custom codex/skills/docs/scripts/create.mjs'), copy);
+  expect(existsSync(join(copy, 'docs/index.md'))).toBe(true);
 });

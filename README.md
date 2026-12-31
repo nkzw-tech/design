@@ -60,7 +60,7 @@ pnpx @nkzw/design report body.html "Search performance" > report.html
 pnpx @nkzw/design install
 ```
 
-Restart your agent to use [`$design`](design/skills/design/SKILL.md) for apps, [`$report`](design/skills/report/SKILL.md) for reports and [`$mockup`](design/skills/mockup/SKILL.md) for design reviews. See [installation options](docs/guide.md#install-the-agent-skills) to target a specific agent or remove the skills.
+Restart your agent to use [`$design`](design/skills/design/SKILL.md) for apps, [`$report`](design/skills/report/SKILL.md) for reports, [`$mockup`](design/skills/mockup/SKILL.md) for design reviews and [`$docs`](design/skills/docs/SKILL.md) for documentation sites. See [installation options](docs/guide.md#install-the-agent-skills) to target a specific agent or remove the skills.
 
 ## License
 

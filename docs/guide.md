@@ -15,17 +15,18 @@ Setup prints installation instructions, JSX and an agent prompt without changing
 
 ## Install the agent skills
 
-Run one command to install or update all three skills for your detected agents.
+Run one command to install or update all four skills for your detected agents.
 
 ```sh
 pnpx @nkzw/design install
 ```
 
 - [`$design`](../design/skills/design/SKILL.md) builds apps with Apollo and defines the shared visual and interaction defaults.
+- [`$docs`](../design/skills/docs/SKILL.md) builds a static docs site from Markdown.
 - [`$report`](../design/skills/report/SKILL.md) turns findings into offline HTML or a live report.
 - [`$mockup`](../design/skills/mockup/SKILL.md) compares interactive alternatives and records decisions.
 
-All three skills share a [writing guide](../design/skills/design/writing.md) for interface copy, examples and engineering estimates.
+All four skills share a [writing guide](../design/skills/design/writing.md) for interface copy, examples and engineering estimates.
 
 Use `pnpx @nkzw/design install --agent codex` to target one agent. Supported names are `codex`, `claude`, `pi`, `opencode` and `agy`. Restart the agent to pick up new skills.
 
@@ -871,6 +872,19 @@ For live Markdown syntax, use the experimental [Markdown source editor](../edito
 Open **Text editing** in the library to switch between Document and Markdown while editing one draft. Document edits can normalize the Markdown. The API reference follows the selected view.
 
 For rich text, install [`@nkzw/design-editor`](../editor/README.md) alongside `@nkzw/design`. This separate package owns the Tiptap dependencies. Its `MarkdownEditor` accepts the same emoji map, supports inline shortcode completion and exchanges Markdown with the app.
+
+## Build a docs site
+
+Use `$docs` or start a static site with Vite+ and Apollo.
+
+```sh
+pnpx @nkzw/design docs --new my-docs
+cd my-docs
+pnpm install
+pnpm dev
+```
+
+Set the site’s address in `docs.config.ts` and edit the Markdown in `docs/`. Run `pnpm build` and upload `dist/` to any static host. The build includes search, `llms.txt` and a Markdown copy of each page.
 
 ## Generate a report
 

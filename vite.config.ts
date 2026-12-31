@@ -24,8 +24,8 @@ export default defineConfig({
     options: { typeCheck: true },
     overrides: [
       {
-        // Report starters are copied to standalone projects and import the public package.
-        files: ['design/skills/report/assets/**'],
+        // Starters are copied to standalone projects and import the public package.
+        files: ['design/skills/{docs,report}/assets/**'],
         rules: { 'workspaces/no-absolute-imports': 'off' },
       },
       {

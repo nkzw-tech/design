@@ -24,7 +24,7 @@ Keep these choices in one place and skip onboarding for routine changes, mockups
 - In a React app, install `@nkzw/design` locally. Import controls from `@nkzw/design` and set `data-nkzw="auto"` on a common ancestor. Follow system appearance. Show a picker only when switching is a feature.
 - For a custom design, use the unstyled exports from `@nkzw/design/unstyled` or import `@nkzw/design/tokens.css` alone. For plain HTML, bundle `@nkzw/design/apollo.css` and use the [markup guide](../report/references/html.md#use-the-shared-controls).
 - Use `nkzw-` for design system classes, `data-nkzw-` for namespaced attributes and `--nkzw-` for CSS variables. Use Apollo components for both the surrounding UI and the examples inside it. Prefer the real interaction over a visual imitation. For missing complex interactions, prefer unstyled Base UI primitives. Avoid shadcn/ui and generators that copy controls into the app. Keep rich text optional with `@nkzw/design-editor`.
-- Use [$report](../report/SKILL.md) for findings and [$mockup](../mockup/SKILL.md) for design choices.
+- Use [$report](../report/SKILL.md) for findings, [$mockup](../mockup/SKILL.md) for design choices and [$docs](../docs/SKILL.md) for documentation sites.
 - When asked to create a presentation, start with `pnpx create-remdx <project-name>` and use `@nkzw/design/remdx` for Apollo styling.
 
 ## Compose the page

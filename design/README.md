@@ -22,8 +22,10 @@ export function Save({ save }: { save: () => Promise<void> }) {
 
 Create an interactive React report with `pnpx @nkzw/design report --new my-report`. Edit `Report.tsx`, then run `pnpm install` and `pnpm build` in the new directory to produce a standalone `report.html`. See the [report examples](skills/report/SKILL.md).
 
+Create a static docs site from Markdown with `pnpx @nkzw/design docs --new my-docs`.
+
 For a trusted HTML fragment, use `renderReport` from `@nkzw/design/reports` to generate standalone HTML in Node.js. Install `@nkzw/design-editor` alongside `@nkzw/design` for rich text, Markdown editing or interactive design reviews with `@nkzw/design/mockups`.
 
 Serve a standalone mockup locally with `pnpx @nkzw/design mockup review.html`. Feedback is saved to `review.decisions.json` beside the HTML.
 
-Use Node 24 or newer for the CLI. Run `pnpx @nkzw/design install` to install the [design](skills/design/SKILL.md), [report](skills/report/SKILL.md) and [mockup](skills/mockup/SKILL.md) skills.
+Use Node 24 or newer for the CLI. Run `pnpx @nkzw/design install` to install the [design](skills/design/SKILL.md), [docs](skills/docs/SKILL.md), [report](skills/report/SKILL.md) and [mockup](skills/mockup/SKILL.md) skills.

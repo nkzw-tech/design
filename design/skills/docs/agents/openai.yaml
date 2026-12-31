@@ -1,0 +1,4 @@
+interface:
+  display_name: 'docs'
+  short_description: 'Build a static docs site from Markdown with search and llms.txt'
+  default_prompt: 'Use $docs to turn my Markdown into a static docs site with search, a sidebar and llms.txt.'
